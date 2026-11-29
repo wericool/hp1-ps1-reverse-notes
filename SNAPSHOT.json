@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-29",
+  "engine": "r713",
+  "accepted_component": "source-modal-primary-input",
+  "accepted_original_executable_sha256": "56AC67FE872F2BF96994147855F2893C24DD3C71DE822A6E56C166B5F2158931",
+  "translation_units": 178,
+  "runtime_source_files": 776,
+  "whole_game_frame_completed": false,
+  "accepted_gates": 9,
+  "gates_total": 20,
+  "readiness_percent": 45,
+  "portability_change": "one original workspace-specific GAM path replaced with the existing impl_->source_gam",
+  "candidate": "work-in-progress/mode-camera",
+  "game_assets_included": false
+}

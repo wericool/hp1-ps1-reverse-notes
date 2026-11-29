@@ -1,0 +1,19 @@
+{
+  "release": "HP1 PS1 PAL Europe EnFrDe;English-only validation",
+  "required_local_inputs": {
+    "extracted/disc/EURO1.GAM": {
+      "size": 432128,
+      "sha256": "40ACB339706BB15B5B50F4C0C1707A589E93835C2BF4F158490C57251E1D8133"
+    },
+    "extracted/disc/POTTER.DAT": {
+      "regenerate": "from your own CUE/BIN with tools/hp1_assets/extract_hp1.py"
+    },
+    "extracted/disc/POTTER.DIR": {
+      "regenerate": "from your own CUE/BIN with tools/hp1_assets/extract_hp1.py"
+    },
+    "extracted/archive/": {
+      "regenerate": "from your own disc with the bundled extractor;includes English text and WAD resources"
+    }
+  },
+  "files_included": false
+}

@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-29",
+  "source_variant": "source-modal-primary-input baseline + portable source_gam path",
+  "fresh_clean_build": {
+    "translation_units": 178,
+    "compiled": 178,
+    "compiler": "GCC16.2.0 WinLibs UCRT POSIX SEH",
+    "result": "passed"
+  },
+  "semantic_original_checks": {
+    "mode_pad_edges": {
+      "cases": 2048,
+      "checks": 22530,
+      "failures": 0
+    },
+    "pause_release": {
+      "cases": 48,
+      "checks": 3026,
+      "failures": 0
+    },
+    "modal_primary_and_resume": {
+      "cases": 512,
+      "checks": 10883,
+      "failures": 0
+    }
+  },
+  "actual_exported_executable": {
+    "sha256": "57739BB8270AB230A1D8AD75C13EBB11612FEA985374B5BDB6E35DD3111F9831",
+    "own_window_M004_updates": 120,
+    "menu_checks": 40,
+    "failures": 0,
+    "focus_loss_restore": true,
+    "save_open": "explicit diagnostic genuine1EC",
+    "save_close": "real keyboard",
+    "actor_and_audio_freeze_resume": true
+  },
+  "game_inputs": "owned local copy only;not exported",
+  "whole_game_complete": false,
+  "fresh_NewGame_M001_route": false,
+  "WIP_camera_accepted": false
+}

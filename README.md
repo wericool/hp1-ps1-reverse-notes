@@ -1,36 +1,32 @@
-# Harry Potter and the Philosopher's Stone (PS1) — reverse-engineering notes
+# HP1 PS1: native C++ port and reverse-engineering notes
 
-Notes collected while writing a native Windows port of the PS1 game (PAL, `EURO1.GAM`).
-They are meant to help other people who study the game or the Argonaut PS1 engine.
+Source-only recovery kit for the native Windows port of **Harry Potter and the Philosopher's Stone (PS1 PAL)**. C++17,D3D11,DirectWrite,XAudio2. The game is **not finished**:45% of the project readiness checklist,9/20 accepted gates. This is not the old68% address-mention metric.
 
-**No game data is included.** No executable, no disassembly listing, no WAD/DAT files, no assets, no saves.
-You need your own copy of the game. Everything here is our own description: addresses, names we gave, and notes.
+To an assistant,you can say **«Продолжай делать порт»** or **"Continue the port"**. Start with [AGENTS.md](AGENTS.md),[STATUS.md](STATUS.md),and [CONTINUE.md](CONTINUE.md). Current editable sources are in `engine/full-src`,not the historical r607 notes.
 
-## What is inside
+## Restore and build
 
-| Path | Contents |
-|---|---|
-| `data/game-functions.tsv` | 561 game functions (0x10000..0x5B2AF) called in `EURO1.GAM`; `ported` / `todo` status and short notes |
-| `data/asl-opcodes.tsv` | ASL (strat script) opcodes: number, extra words, handler address in `EURO1.GAM`, our name |
-| `data/psyq-sdk-functions.txt` | Sony PSY-Q SDK functions identified by signature (the SDK starts at 0x5B2B0) |
-| `data/sdk-hook-points.txt` | which game function calls which SDK function (pad, GPU, GTE, SPU, CD) |
-| `docs/asl-opcodes.md` | every opcode: name, handler, extra words, behaviour notes (228 of 359 with notes) |
-| `docs/functions.md` | every game function: status and behaviour notes (301 of 561 with notes) |
-| `docs/engine.md` | engine overview: memory layout, actor lists, frame loop, script VM, scene change |
-| `docs/progress.md` | coverage numbers |
-| `tools/psyq_match.py`, `tools/psyq_union.py` | match PSY-Q OBJ signatures against a PS1 executable |
+Install [Python](https://www.python.org/downloads/windows/) and a Windows x64 [WinLibs MinGW-w64](https://winlibs.com/) compiler. The original checked toolchain was GCC16.2.0,UCRT,POSIX,SEH. Git/GitHub links and optional research software are in [TOOLS](docs/TOOLS.md).
 
-## Address mapping
+```powershell
+python tools/verify_snapshot.py
+python tools/build.py --compiler C:/toolchains/mingw64/bin/g++.exe
+# Use YOUR OWN legally obtained PAL disc;no game download is provided.
+python tools/hp1_assets/extract_hp1.py --cue C:/my-disc/HP1.cue
+./build/native-pc-main.exe .
+```
 
-`EURO1.GAM` is a PS-X EXE: header 0x800 bytes, loaded at 0x80010000, so file offset = 0x800 + (addr - 0x10000).
-Addresses here are written without the 0x80000000 KSEG0 bit (0x10000 = 0x80010000). `SLES_036.62` is only a small loader.
+Building needs the compiler/Windows headers and libraries;no game file or historical object file is linked into the shipped program. Running/research needs your own data. See [RECOVERY](RECOVERY.md) for exact prerequisites and validation limits.
 
-## Credits / related work
+## Contents
 
-- PSY-Q signatures: [lab313ru/psx_psyq_signatures](https://github.com/lab313ru/psx_psyq_signatures)
-- File formats: [OverSurge/PS1-Argonaut-Reverse](https://github.com/OverSurge/PS1-Argonaut-Reverse),
-  [mateusfavarin/HP1-PS1-Tools](https://github.com/mateusfavarin/HP1-PS1-Tools), [joshbarrass/hptools](https://github.com/joshbarrass/hptools)
-- Early decompilation: [Argonaut-PS1-Reverse/hp1](https://github.com/Argonaut-PS1-Reverse/hp1)
+- `engine/`:178 translation units and their runtime include closure;existing menus/HUD are reused.
+- `docs/validated/`:recent precise source-recovery handoffs;`docs/validation/local-summary.json` distinguishes previously executed local checks from checks reproducible from a fresh clone.
+- `data/`:function-reference metadata,ASL handler registry,and PSY-Q mappings.
+- `tests/research/`:finite original-code reference tests that read your own executable;not a runtime emulator in the port.
+- `work-in-progress/mode-camera/`:separate unfinished2772C camera caller candidate. It compiled locally but has not passed gameplay/original-reference acceptance.
+- `docs/history/`:older notes,retained as historical research rather than current completion claims.
 
-Harry Potter is a trademark of Warner Bros. Entertainment Inc. This project is not affiliated with Warner Bros.,
-Electronic Arts, Argonaut Games or Sony. Notes are provided for research and interoperability.
+No disc,game executable,WAD/DAT,texture/font bitmap,audio,save,screenshot,raw ASM dump,credential or personal assistant-memory folder is included. `text_glyph_data.inc` contains only glyph IDs/Unicode/advance/blank metadata,not glyph pixels or a font atlas. Original resources are read from your own disc.
+
+Maintainer repositories:[public source and notes](https://github.com/wericool/hp1-ps1-reverse-notes),[owner's private recovery mirror](https://github.com/wericool/hp1native-port). No access to the private mirror is necessary to build this source tree. See [NOTICE](NOTICE.md) for attribution and licensing boundaries.

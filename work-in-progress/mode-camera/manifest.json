@@ -1,0 +1,23 @@
+{
+  "status": "compiled_in_original_workspace_not_gameplay_accepted",
+  "base": "source-modal-primary-input",
+  "files": {
+    "native-mode-camera-return.h": {
+      "base_sha256": null,
+      "candidate_sha256": "3119F2283B734794BA9CC750F08EFE3BB5005BBF34675BA79952BBB61E05E31E"
+    },
+    "native_cold_scene.cpp": {
+      "base_sha256": "C1767917611F3DC4FF9137A3CFB0FC1935CE6672621CEFB18FF42ABB49CC5FCE",
+      "candidate_sha256": "E29F6056A9F9AE6BF41D36D6CC0D82859D07BEA8797AF4D4AAE13E1C2A82B0AA"
+    },
+    "native_cold_scene.h": {
+      "base_sha256": "6658AFAC88048248E9EF525B6A4591B0BD298954CC552185010E486FA5AD7C49",
+      "candidate_sha256": "1F7D2A2E41EE1CE32CAE7D8C4E0C23C114063F57B251099E459883C8633A6B1C"
+    },
+    "native-pc-session.cpp": {
+      "base_sha256": "918AD6329A0CC13AE0A700F7692804D162F91DE29A5E1059D7B45CEB3DE9753A",
+      "candidate_sha256": "4CCF5B0BA438E29CEA7B8D71E8190C7D70D26A4493F1D45F3D6D36F9AD848614"
+    }
+  },
+  "portable_path_fix_applied_after_original_compile": true
+}

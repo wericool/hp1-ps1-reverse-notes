@@ -1,0 +1,15 @@
+{
+  "scope": "trace prefix through the next room after door 89",
+  "end_update": 11601,
+  "seed_sha256": "4809efb576891e1f1b1b1c34bb40ebf4e88a4b27b86bc1dabffdb1e2367d6fb8",
+  "diagnostic_exe_sha256": "4A75FDA4518CDAFBA18014010230513AA3B0E960B1CB9D2209004602E806F6C2",
+  "driver_header_sha256": "b9e98c154cdfaaa6568b63a3e7def9eec807fbc069a16e1d512b04ba700cb54e",
+  "route_sha256": "a2c43870171e4f0855e4d6e04002b2b4066901d53274470a3d3accbbb3e3e5e2",
+  "mirror_csv_sha256": "9d1b7fb5d093eaf49653f5dd1f80440192b61512f6b373de6f9fa0012f0fc6e1",
+  "zone_comparisons": 11618,
+  "cloak85": null,
+  "key88": "у ключа № 88 счётчик изменился с 0 на 1, обновление 7569, строка 3784",
+  "door89_unlock": 10593,
+  "door89_crossing": 10645,
+  "mirror_chain": 0
+}

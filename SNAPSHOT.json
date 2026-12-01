@@ -4,11 +4,11 @@
   "runtime_source_files": 825,
   "translation_units": 178,
   "canonical_workspace_build_sha256": "47b7961ff8f19e8c956707f3738f84557601879fec5717da3d9cb9ec69a94dcc",
-  "campaign": "M142/3, upper shelf key 88 obtained",
-  "next_campaign_check": "door 89",
+  "campaign": "M142/3, key 88 spent at door 89, waypoint 126 reached by two routes, then door 11 crossed",
+  "next_campaign_check": "reach key 82 and test door 83 on the route to the mirror",
   "mirror_story_events_confirmed": 0,
   "game_complete": false,
   "game_assets_included": false,
   "source_workspace_evidence": "docs/verification/acceptance.json",
-  "campaign_evidence": "docs/verification/m142-key88/run.json"
+  "campaign_evidence": "docs/verification/m142-cloak85-door89/run.json"
 }

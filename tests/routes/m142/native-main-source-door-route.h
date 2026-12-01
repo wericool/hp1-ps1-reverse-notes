@@ -1,5 +1,6 @@
 #pragma once
 #include "native-main-library-check.h"
+#include "native-main-route-save.h"
 #include <fstream>
 namespace hp1native {
 class NativeMainSourceDoorRoute {
@@ -7,12 +8,21 @@ class NativeMainSourceDoorRoute {
     NativeMainLibraryCheck nav_;
     std::vector<Step> path_;
     std::ofstream trace_;
+    std::filesystem::path output_;
+    void checkpoint(const NativePcSession& session,const char* name){
+        if(!std::getenv("HP1_MAIN_ROUTE_SAVE_CHECKPOINTS"))return;
+        std::string error;
+        if(!export_native_route_save(session,output_/name,error))throw std::runtime_error(error);
+    }
     bool enabled_,book_=false,returned_=false,was_locked_=false;
     std::size_t step_=0,attempt_=0,furthest_=0;
+    std::size_t ground_begin_=0,ground_end_=0,door89_=0;
+    bool picked_key88_=false,saved_door89_=false,picked_key82_=false,saved_door83_=false;
+    int previous_keys_=-1;
     unsigned mask_=0;
     std::uint64_t last_=0,changed_=0,control_=0,jump_until_=0;
 public:
-    NativeMainSourceDoorRoute(const std::filesystem::path& out,bool enabled):enabled_(enabled) {
+    NativeMainSourceDoorRoute(const std::filesystem::path& out,bool enabled):output_(out),enabled_(enabled) {
         if(!enabled)return;
         std::ifstream in(std::getenv("HP1_SOURCE_DOOR_ROUTE_CSV"));
         std::string line;std::getline(in,line);
@@ -22,6 +32,15 @@ public:
             path_.push_back(s);
         }
         if(path_.empty())throw std::runtime_error("M142 missing route");
+        const auto ground=std::find_if(path_.begin(),path_.end(),[](const Step& entry){return entry.kind=="ground89";});
+        if(ground!=path_.end()){
+            const auto shelf=std::find_if(ground,path_.end(),[](const Step& entry){return entry.kind!="ground89";});
+            const auto door=std::find_if(shelf,path_.end(),[](const Step& entry){return entry.kind=="door"&&entry.record==89;});
+            if(ground==path_.begin()||(ground-1)->kind!="door"||(ground-1)->record!=107||door==path_.end())
+                throw std::runtime_error("M142 ground route must connect doors 107 and 89");
+            ground_begin_=std::size_t(ground-path_.begin());ground_end_=std::size_t(shelf-path_.begin());
+            door89_=std::size_t(door-path_.begin());
+        }
         trace_.open(out/"mirror.csv");
         trace_<<"update,scene,activations,scene_update,step,kind,actor,x,y,z,raw_40,cam,locked,window,input,cursor,mirror_cursor,checkpoint,health,key,cloak_timer,bit9,bit160,request,gate_cursor,gate_local16,raw_13c,guard_x,guard_z,guard_cursor,attempt,scene31_child,return_control_updates\n";
     }
@@ -59,6 +78,27 @@ public:
             const auto at=std::size_t(it->slot-pools->normal.base);
             yaw=std::int32_t(callback_read(pools->normal.bytes,at+0x40,4));zone=int(callback_read(pools->normal.bytes,at+0x13c,4));
             cursor=player.state.cursor;mirror=cur(190);
+            const int keys=int(gp->scalars[30]);
+            // Placed records 78, 88 and 89 own these automatic progress slots
+            // in the European M142. The first update may load a previously
+            // collected or spent key. Read the same bits as their ASL entries.
+            bool key78Collected=false,key82Collected=false,key88Collected=false,door89Opened=false;
+            if(!hp1_native::gameplay::progress_bit(*gp,1813,key78Collected)||
+               !hp1_native::gameplay::progress_bit(*gp,1817,key82Collected)||
+               !hp1_native::gameplay::progress_bit(*gp,1819,key88Collected)||
+               !hp1_native::gameplay::progress_bit(*gp,1820,door89Opened))
+                throw std::runtime_error("M142 missing automatic progress slots");
+            if(previous_keys_<0&&key88Collected)picked_key88_=true;
+            if(!picked_key88_&&previous_keys_==0&&keys==1&&std::hypot(double(x-124928),double(z-112640))<=1024&&std::abs(y-6144)<=1024){
+                picked_key88_=true;
+                checkpoint(s,"key88-save");
+            }
+            if(!picked_key82_&&previous_keys_==0&&keys==1&&key82Collected&&
+               std::hypot(double(x-28672),double(z-8192))<=1200&&std::abs(y-1442)<=1400){
+                picked_key82_=true;
+                checkpoint(s,"key82-save");
+            }
+            previous_keys_=keys;
             NativeActorVmSnapshot guard;
             if(w->snapshot_actor_vm(gam,6,guard,e)){gx=guard.state.position_q12[0];gz=guard.state.position_q12[2];gcur=guard.state.cursor;}
             if(!activ&&step_>14&&path_[14].kind=="watch"&&std::hypot(double(x-67584),double(z-8192))<1400){
@@ -86,10 +126,11 @@ public:
                 const double dist=std::hypot(double(x-goal.x),double(z-goal.z));bool advanced=false;
                 if(goal.kind=="watch"){static const int patrolChoices[][2]={{104700,12160},{102528,13100},{118000,16128},{109800,16128},{98000,16384},{106800,12160}}; const auto& c=patrolChoices[attempt_%6];advanced=std::hypot(double(gx-c[0]),double(gz-c[1]))<700;}
                 else if(goal.kind=="door"){advanced=std::hypot(double(x-goal.wx),double(z-goal.wz))<3500;}
+                else if(goal.kind=="cloak"){advanced=g->values[41]>0&&dist<750&&std::abs(y-goal.y)<640;}
                 else if(goal.kind=="key"){
                     // A spent key may already have disappeared on a later pass.
                     const auto matches=[&](const auto& member){return member.record_index==unsigned(goal.record);};
-                    advanced=gp->scalars[30]!=0||(step_<furthest_&&
+                    advanced=(goal.record==78&&key78Collected)||(goal.record==82&&key82Collected)||(goal.record==88&&key88Collected)||keys!=0||(step_<furthest_&&
                         std::none_of(order.normal.begin(),order.normal.end(),matches)&&
                         std::none_of(order.hosted.begin(),order.hosted.end(),matches)&&
                         std::none_of(order.special.begin(),order.special.end(),matches));
@@ -97,7 +138,20 @@ public:
                 else if(goal.kind=="mirror"){advanced=mirror>18;}
                 else if(goal.kind=="running_jump"){advanced=dist<550&&std::abs(y-goal.y)<350;}
                 else advanced=dist<310&&std::abs(y-goal.y)<640;
-                if(advanced){++step_;furthest_=std::max(furthest_,step_);changed_=u;}
+                if(advanced){
+                    if(goal.kind=="door"&&goal.record==89&&!saved_door89_){
+                        checkpoint(s,"door89-save");saved_door89_=true;
+                    }
+                    if(goal.kind=="door"&&goal.record==83&&!saved_door83_){
+                        checkpoint(s,"door83-save");saved_door83_=true;
+                    }
+                    ++step_;
+                    if(ground_begin_&&step_==ground_begin_){
+                        if(!door89Opened&&(!picked_key88_||!keys))step_=ground_end_;
+                        else std::cout<<"M142_GROUND_TO_DOOR89 update="<<u<<" key="<<keys<<'\n';
+                    }else if(ground_end_&&step_==ground_end_)step_=door89_;
+                    furthest_=std::max(furthest_,step_);changed_=u;
+                }
                 else if(!locked&&goal.kind!="watch"){
                     nav_.reset_route_steering();mask_=nav_.steer_route_input(p,{goal.x,goal.z},pad->pad.camera_yaw,u);
                     if(goal.kind=="door"&&dist<1750&&u%30<2)mask_|=1u<<4;
@@ -106,7 +160,7 @@ public:
                         // Steer continuously to the landing. Press jump while
                         // still on the high shelf, crossing the take-off line.
                         const double dx=goal.x-goal.wx,dz=goal.z-goal.wz;
-                        if(y>=goal.y+1000&&u>jump_until_+30&&
+                        if(y>=goal.y+800&&u>jump_until_+30&&
                            std::hypot(double(x-goal.wx),double(z-goal.wz))<900&&
                            (x-goal.wx)*dx+(z-goal.wz)*dz>=0){
                             jump_until_=u+5;

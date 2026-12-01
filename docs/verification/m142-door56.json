@@ -1,0 +1,15 @@
+{
+  "map": "M142",
+  "parent": 56,
+  "child": 220,
+  "mode": 4,
+  "seed_sha256": "7859aef16fe755d02cf9b103bb37c41e7c1f080953593393abf55790044225dc",
+  "diagnostic_exe_sha256": "B889F3AB3E9C714553AE578314EC0583069A601EA4E846BD41A31B52CC48333A",
+  "sample": "M142_TRACE_SAMPLE update=3061 scene=T1L4M002.WAD activation=0",
+  "vm_words": [
+    "VMW actor=220 word=1322 op=7 sp=2 top=4096 pos=26624,5129,22528",
+    "VMW actor=220 word=1337 op=B6 sp=2 top=4096 pos=26624,5129,22528",
+    "VMW actor=220 word=1341 op=11 sp=2 top=1342 pos=26624,5129,22528"
+  ],
+  "interpretation": "The action reached the use handler with the lock field set. This trace does not establish an unlock."
+}

@@ -28,6 +28,27 @@ class StoryConditions(unittest.TestCase):
                             for pos, _, origin in scalars))
         self.assertTrue(any(pos == 0x13A0 and action == "write 8" for pos, action, _ in scalars))
 
+    def test_m142_key_pickup_in_registered_handler(self):
+        from script_search import MapScripts
+        from story_conditions import additional_scalar_writes
+        row = next(r for r in records(ROOT / "research/campaign/maps.tsv") if r["wad"] == "T1L4M002.WAD")
+        scripts = MapScripts(row, EuropeanASL(), origins=True)
+        placed = {item[1] for item in accesses(self.scan(row["wad"]), "scalar")}
+        hits = [item for item in additional_scalar_writes(scripts, placed) if item[0] == 30]
+        key = next(item for item in hits if item[1] == 0x79244)
+        self.assertEqual(key[3], "write 1")
+        self.assertIn("registered at script_0024 word 87", key[2])
+        self.assertIn("literal@0x79238", key[4])
+        self.assertNotIn(0x79508, [item[1] for item in hits])  # Already covered by LockedDoor.
+
+    def test_corridor_door_starts_locked_without_a_story_bit(self):
+        result = self.scan("T1L4M002.WAD")
+        doors = {door["actor"]: door for door in result["spawned_doors"]}
+        locked = doors[56]
+        self.assertEqual((locked["mode"], locked["guards"]), (4, []))
+        self.assertEqual(locked["startup_lock_or"], locked["child_entry"] + (1138 - 1380) * 4)
+        self.assertIsNone(doors[11]["startup_lock_or"])
+
     def test_corridor_wait(self):
         result = self.scan("T1L4M002.WAD")
         reads = {(name, actor, pos): origin for num, pos, _, name, actor, action, origin

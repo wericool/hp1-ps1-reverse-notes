@@ -36,5 +36,18 @@
     "termination": "diagnostic time limit",
     "shelf_pickup_replayed_in_this_short_run": false
   },
-  "full_shelf_run": "m142-key88/run.json"
+  "full_shelf_run": "m142-key88/run.json",
+  "door89_update": {
+    "clean_compiled_units": 178,
+    "production_files_compared_with_working_tree": 825,
+    "python_regression_tests_passed": 72,
+    "campaign_index_reproduced": true,
+    "checkpoint_sha256": "7859AEF16FE755D02CF9B103BB37C41E7C1F080953593393ABF55790044225DC",
+    "checkout_exe_sha256": "CC3B56AE9DCD78F5BC0332CDC2DC7C6D646DF6652CC74980B83FD2544AB3A98B",
+    "fresh_load": "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M002.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=121 front_frames=252",
+    "fresh_load_exit": 0,
+    "inventory_scalar_30": 0,
+    "key88_flag_1819": true,
+    "door89_flag_1820": true
+  }
 }

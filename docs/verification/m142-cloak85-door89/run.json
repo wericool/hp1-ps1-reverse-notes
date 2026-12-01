@@ -1,0 +1,55 @@
+{
+  "scope": "trace prefix through the next room after door 89",
+  "end_update": 9151,
+  "seed_sha256": "4809efb576891e1f1b1b1c34bb40ebf4e88a4b27b86bc1dabffdb1e2367d6fb8",
+  "diagnostic_exe_sha256": "3FA064BD16ED4D24FCD6E782601FC60BA5EB4BE21B4C11C016B77B6AF0E9262B",
+  "driver_header_sha256": "4ba3deed932357b647773ef241d3ba368669d275c0468a41990935bf18d32a80",
+  "route_sha256": "80e6858f95d99e5161ad940a24f969285796900cadb850179a9e7adf77633c92",
+  "mirror_csv_sha256": "1c630855e8095b97ff6682b10b877bf9deed9b86c9666cd4f104b9d05f1c4dd9",
+  "zone_comparisons": 9164,
+  "cloak85": 7493,
+  "key88": "у ключа № 88 счётчик изменился с 0 на 1, обновление 7651, строка 3825",
+  "door89_unlock": 7863,
+  "door89_crossing": 7915,
+  "mirror_chain": 0,
+  "restored_saves": {
+    "key88": {
+      "file": "source-m142-key88-ready.sav",
+      "sha256": "2e509a80368bf6f5638f0aa16974b850f2e19248e0977e055a3284aee6291b79",
+      "native_save": {
+        "scene": "T1L4M002.WAD",
+        "main_updates": 7651,
+        "scene_updates": 7651,
+        "source_fields_forced": 0,
+        "preparation": "33D88/17470",
+        "load_verified": false
+      },
+      "production_exe_sha256": "47B7961FF8F19E8C956707F3738F84557601879FEC5717DA3D9CB9EC69A94DCC",
+      "fresh_load": "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M002.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=121 front_frames=252",
+      "scalar30": 1,
+      "auto1819": true,
+      "auto1820": false,
+      "progress_bytes_known": true,
+      "native_progress_sha256": "53eaf29a65ede59adec38708a4ccf83b460eb5a1a515c681c478ca66e3987192"
+    },
+    "door89": {
+      "file": "source-m142-door89-ready.sav",
+      "sha256": "7859aef16fe755d02cf9b103bb37c41e7c1f080953593393abf55790044225dc",
+      "native_save": {
+        "scene": "T1L4M002.WAD",
+        "main_updates": 7915,
+        "scene_updates": 7915,
+        "source_fields_forced": 0,
+        "preparation": "33D88/17470",
+        "load_verified": false
+      },
+      "production_exe_sha256": "47B7961FF8F19E8C956707F3738F84557601879FEC5717DA3D9CB9EC69A94DCC",
+      "fresh_load": "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M002.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=121 front_frames=252",
+      "scalar30": 0,
+      "auto1819": true,
+      "auto1820": true,
+      "progress_bytes_known": true,
+      "native_progress_sha256": "9f55ce85a8ebeada64322b3867e9044440bd22e65a769b0630ec75792e26dfb7"
+    }
+  }
+}

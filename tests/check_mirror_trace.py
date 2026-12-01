@@ -92,6 +92,38 @@ class MirrorTraceTests(unittest.TestCase):
             with self.subTest(at=at, was=was, now=now):
                 self.assertEqual(compare(samples).shelf_key is not None, confirmed)
 
+    def test_two_native_door89_runs(self):
+        cloak = read_trace(ROOT / "docs/verification/m142-cloak85-door89")
+        self.assertEqual((cloak.shelf_cloak, cloak.door89_unlock, cloak.door89_crossing),
+                         (7493, 7863, 7915))
+        self.assertEqual(cloak.prefix, [])
+        ground = read_trace(ROOT / "docs/verification/m142-ground89")
+        self.assertIsNone(ground.shelf_cloak)
+        self.assertEqual((ground.door89_unlock, ground.door89_crossing), (10593, 10645))
+        self.assertEqual(ground.prefix, [])
+
+    def test_door89_unlock_and_transfer_are_separate(self):
+        names = (*FIELDS, "kind", "actor", "x", "z", "key", "gate_cursor")
+        def route(actor=89, dest=(104448, 63488), keys=(1, 0), gap=2, cursor=561):
+            out = io.StringIO()
+            writer = csv.writer(out)
+            writer.writerow(names)
+            for u, pos, key, pc in [(100, (120832, 125747), keys[0], 1478),
+                                    (102, (120832, 125747), keys[1], cursor),
+                                    (102 + gap, dest, keys[1], 1478)]:
+                writer.writerow((u, *COMPLETE[0][1:], "door", actor, *pos, key, pc))
+            out.seek(0)
+            return compare(out)
+        both = route()
+        self.assertEqual((both.door89_unlock, both.door89_crossing), (102, 104))
+        self.assertIsNone(route(actor=79).door89_crossing)
+        self.assertIsNone(route(dest=(67584, 8192)).door89_crossing)
+        self.assertIsNone(route(gap=50).door89_crossing)
+        self.assertIsNone(route(cursor=1478).door89_unlock)
+        reopened = route(keys=(0, 0))
+        self.assertIsNone(reopened.door89_unlock)
+        self.assertEqual(reopened.door89_crossing, 104)
+
     def test_each_prefix_and_evidence_locations(self):
         for count in range(6):
             with self.subTest(count=count):

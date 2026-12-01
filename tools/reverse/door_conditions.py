@@ -54,7 +54,12 @@ def spawned_doors(wad, result, view):
             if dest:
                 chapter = int(re.match(r"T(\d+)", wad)[1])
                 target = location_wad_name(compact_location_destination(values[0]), chapter)
+            # Startup words 1128..1138 OR the locked flag into actor field 27
+            # for effective modes 1 and 4, even without any progress-bit guard.
+            # Later events can change that field; this is an initial condition.
+            startup_lock = child + 4 * 1138 if effective in (1, 4) else None
             doors.append({"wad": wad, "actor": actor["index"], "own": own, "mode": mode,
+                          "startup_lock_or": startup_lock,
                           "target": target, "entrance": entrance, "guards": guards,
                           "spawn": parent + 4 * 28, "child_entry": entry, "arrival_read": child + 4 * 1451,
                           "request_site": child + 4 * 511 if dest else None})

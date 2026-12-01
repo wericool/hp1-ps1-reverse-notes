@@ -14,7 +14,7 @@ BOOK = "T1L1M007.WAD"
 STAGES = ("Запуск сцены 31", "Вход в M117/8", "Установка бита 160 в книге",
           "Возврат в M142/8", "Управление доступно 120 обновлений после возврата")
 REQUIRED = {"scene", "update", "activations", "checkpoint", "locked", "health", "bit160", "mirror_cursor"}
-OPTIONAL_INTS = {"scene31_child", "return_control_updates", "actor", "key", "x", "y", "z"}
+OPTIONAL_INTS = {"scene31_child", "return_control_updates", "actor", "key", "x", "y", "z", "gate_cursor", "cloak_timer"}
 SAMPLE = re.compile(r"M142_TRACE_SAMPLE update=(\d+) scene=(\S+) activation=(\d+)")
 VM_WORD = re.compile(r"VMW actor=190 word=(\d+) op=([A-F0-9]+) sp=(\d+) top=(-?\d+) pos=-?\d+,-?\d+,-?\d+")
 
@@ -89,6 +89,9 @@ class Comparison:
         self.control_start = None
         self.approach = None
         self.shelf_key = None
+        self.shelf_cloak = None
+        self.door89_unlock = None
+        self.door89_crossing = None
         self.partial_tail = False
         self.zones = MirrorZones()
 
@@ -112,6 +115,11 @@ class Comparison:
             if (prior == phase and row.get("kind") == "door" and row.get("actor") == 79
                     and prev.get("key") == 1 and row.get("key") == 0):
                 self.approach = f"у двери № 79 ключ изменился с 1 на 0, обновление {update}"
+            if (self.shelf_cloak is None and prior == phase and prev.get("cloak_timer") == 0
+                    and row.get("cloak_timer", 0) > 0 and all(k in row for k in ("x", "y", "z"))
+                    and (row["x"] - 116736)**2 + (row["z"] - 116736)**2 <= 1024**2
+                    and abs(row["y"] - 7168) <= 1024):
+                self.shelf_cloak = update
             # WAD record 88 is the DoorKey at (124928, 6144, 112640).
             # The pickup can execute during the jump, before the route target switches.
             if (self.shelf_key is None and prior == phase and prev.get("key") == 0 and row.get("key") == 1
@@ -119,6 +127,19 @@ class Comparison:
                     and (row["x"] - 124928)**2 + (row["z"] - 112640)**2 <= 1024**2
                     and abs(row["y"] - 6144) <= 1024):
                 self.shelf_key = f"у ключа № 88 счётчик изменился с 0 на 1, обновление {update}, строка {row['line']}"
+            # M142 record 89 shares the original LockedDoor program with 79.
+            # Its first waypoint (126) is the warp destination, across the room.
+            if prior == phase and row.get("kind") == "door" and row.get("actor") == 89:
+                def near(r, x, z, radius):
+                    return ("x" in r and "z" in r and
+                            (r["x"] - x)**2 + (r["z"] - z)**2 <= radius**2)
+                if (self.door89_unlock is None and prev.get("key") == 1 and row.get("key") == 0
+                        and row.get("gate_cursor") == 561 and near(row, 120832, 124928, 2048)):
+                    self.door89_unlock = update
+                if (self.door89_crossing is None and prev.get("actor") == 89
+                        and prev.get("kind") == "door" and update - prev["update"] <= 2
+                        and near(prev, 120832, 124928, 3072) and near(row, 104448, 63488, 1024)):
+                    self.door89_crossing = update
         if phase == (BOOK, 1):
             if prior == (CORRIDOR, 0) and entrance == 8:
                 self.mark(1, row, "активация 1, вход 8")
@@ -154,8 +175,14 @@ class Comparison:
             yield "Первое событие без подтверждения по порядку: " + STAGES[n]
         if self.approach:
             yield "До зеркала: " + self.approach
+        if self.shelf_cloak is not None:
+            yield f"У объекта № 85 включился плащ, обновление {self.shelf_cloak}."
         if self.shelf_key:
             yield "На книжной полке: " + self.shelf_key
+        if self.door89_unlock is not None:
+            yield f"У двери № 89 потрачен ключ, обновление {self.door89_unlock}."
+        if self.door89_crossing is not None:
+            yield f"Через дверь № 89 достигнута точка 126, обновление {self.door89_crossing}."
         yield from self.zones.report()
         r = self.last
         yield (f"Последнее наблюдение: обновление {r['update']}, {r['scene']}, вход {r['checkpoint']}, "

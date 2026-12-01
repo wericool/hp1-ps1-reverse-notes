@@ -53,6 +53,8 @@ def show_stops(value):
 def print_door(door):
     guards = ", ".join(f"bit {g['bit']} {'set' if g['required'] else 'clear'} @0x{g['read']:X}"
                        for g in door["guards"]) or "no progress bit in this lock test"
+    if door.get("startup_lock_or") is not None:
+        guards += f" | starts locked (actor field 27 at DPSX+0x{door['startup_lock_or']:X})"
     target = f"{door['target']}/{door['entrance']} @0x{door['request_site']:X}" if door["target"] else "no map request"
     print(f"{door['wad']} actor {door['actor']} door {door['own']} -> {target} | {guards}"
           f" | spawn 0x{door['spawn']:X}, child 0x{door['child_entry']:X}, initial mode {door['mode']}")

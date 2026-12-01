@@ -171,6 +171,40 @@ def accesses(result, kind):
                 yield number, pos, root, roots[root], actor["index"], action, origin + branch
 
 
+def additional_scalar_writes(scripts, placed_sites):
+    """Report writes reached from a registered handler or a spawned script entry."""
+    origins = scripts.origins
+    registrations = defaultdict(list)
+    for site, handler in scripts.triggers.items():
+        registrations[handler].append(site)
+    for pos, roots in sorted(origins.roots.items()):
+        if pos in placed_sites or scripts.ops[pos] != 0x175:
+            continue
+        for root in sorted(roots):
+            def previous(offset):
+                incoming = origins.incoming.get((root, offset), ())
+                if offset == root or len(incoming) != 1:
+                    return None
+                parent, kind = next(iter(incoming))
+                return origins.nodes[parent] if kind == "next" else None
+
+            match = scalar_write_at(pos, previous)
+            if match:
+                # The handler may run well after initialization. Keep locals
+                # symbolic unless the incoming instructions supply a literal.
+                number, action, origin = describe_scalar_write(match, {"initial_local_values": []}, set())
+            else:
+                number, action, origin = None, "write unknown", "unresolved stack operands"
+            via = []
+            for site in sorted(registrations[root]):
+                via.append(f"registered at {scripts.site(site)}")
+            entry = "/".join(sorted(scripts.entries[root]))
+            context = f"{entry} entry DPSX+0x{root:X}"
+            if via:
+                context += " (" + ", ".join(via) + ")"
+            yield number, pos, context, action, origin
+
+
 def show(kind, number, rows, details, writes_only=False):
     decoder = EuropeanASL()
     counts = Counter()
@@ -181,7 +215,8 @@ def show(kind, number, rows, details, writes_only=False):
         if cfg["stops"] or cfg["truncated"]:
             incomplete.append(row["wad"])
         grouped = defaultdict(list)
-        for found, pos, root, name, actor, action, origin in accesses(result, kind):
+        placed_accesses = list(accesses(result, kind))
+        for found, pos, root, name, actor, action, origin in placed_accesses:
             if writes_only and action == "read":
                 continue
             if found is None:
@@ -198,6 +233,23 @@ def show(kind, number, rows, details, writes_only=False):
             ids = ",".join(map(str, actors))
             print(f"{row['wad']} DPSX+0x{pos:X} | {name or '?'} @0x{root:X} actors {ids}"
                   f" | {kind} {label}: {action} | {origin}")
+        if kind == "scalar":
+            from script_search import MapScripts
+            scripts = MapScripts(row, decoder, origins=True)
+            placed_sites = {r[1] for r in placed_accesses}
+            if (scripts.stops or scripts.origins.truncated) and row["wad"] not in incomplete:
+                incomplete.append(row["wad"])
+            for found, pos, context, action, origin in additional_scalar_writes(scripts, placed_sites):
+                if found is None:
+                    counts["extra_unknown"] += 1
+                    if not details:
+                        continue
+                elif found != number:
+                    continue
+                else:
+                    counts["extra_matches"] += 1
+                print(f"{row['wad']} {scripts.site(pos)} | {scripts.label(scripts.bank(pos))} | {context}"
+                      f" | scalar {found if found is not None else '?'}: {action} | {origin}")
         for door in result["spawned_doors"]:
             if kind == "flag":
                 if writes_only:
@@ -218,6 +270,9 @@ def show(kind, number, rows, details, writes_only=False):
                     # The verified controller stores the entrance two words before the request.
                     print(f"{row['wad']} DPSX+0x{door['request_site'] - 8:X} | spawned Door from actor {door['actor']}"
                           f" | scalar 0: write {door['entrance']} on request for {door['target']}")
+    if kind == "scalar":
+        print(f"Additional script-entry writes: {counts['extra_matches']} matching site/entry pair(s), "
+              f"{counts['extra_unknown']} with unresolved index.")
     print(f"{len(rows)} WAD(s), {counts['matches']} matching actor/site pair(s), "
           f"{counts['door_reads']} spawned Door access(es), {counts['unknown']} placed pair(s) with unresolved index. "
           f"Partial CFGs: {', '.join(incomplete) or 'none'}.")

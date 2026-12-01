@@ -221,7 +221,8 @@
           36028
         ]
       },
-      "status": "Static candidate after the troll alert. The door itself has no bit160 requirement; the exact compulsory route from mirror return to the chase is unplayed."
+      "status": "Played from the post-mirror checkpoint. Doorway 139 opened M144/5; the original intro started the chase.",
+      "played_evidence": "docs/verification/m144-troll-start/run.json"
     }
   },
   "separate_played_branches": [

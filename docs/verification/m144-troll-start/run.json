@@ -1,0 +1,156 @@
+{
+  "region": "SLES-03662",
+  "seed": "source-m142-postmirror-ready.sav",
+  "seed_sha256": "80627b686733f16e7f5016cd144de701ddb13f12bc6173ab09279bc4518fdb35",
+  "production_exe_sha256": "6425df84ce9e6e09ed1c66ccd025055f965ff4c1f4404a931a4c39882f2f72cf",
+  "route_sha256": "1901a8b06cdde6fa37e596066b8e4f85ad432f27e89aa87c235bd5495cd110db",
+  "input_driver_sha256": "0e556bb853e3665b0ac2d8ab8a8afda666103dbcd3037903fed9484835b96542",
+  "diagnostic_exe_sha256": "51E8D41B7ECBA35E036E64C62E1C57D6C2D30C3B8D8D9FAAD835621ACB14D37E",
+  "native_exit": 0,
+  "archive_sha256": "1d768e8e7e8eaa6c73d1d508f5086e2fa0400eb008701e902e079986b1a716a9",
+  "transition": {
+    "source": "T1L4M002.WAD",
+    "doorway": 139,
+    "request_update": 370,
+    "target": "T1L4M004.WAD",
+    "entrance": 5,
+    "first_render_update": 371
+  },
+  "chase": {
+    "intro_record": 21,
+    "bank": 8,
+    "word": 317,
+    "dpsx": "0x3E988",
+    "scalar": 40,
+    "value": 1,
+    "observed_update": 1009,
+    "last_update": 1129,
+    "consumers": [
+      {
+        "update": "1007",
+        "scene_update": "637",
+        "entrance": "5",
+        "scalar40": "0",
+        "bit160": "1",
+        "intro_cursor": "277",
+        "chase_cursor": "767",
+        "camera_cursor": "979",
+        "hub_cursor": "1216",
+        "window": "0",
+        "input": "0"
+      },
+      {
+        "update": "1009",
+        "scene_update": "639",
+        "entrance": "5",
+        "scalar40": "1",
+        "bit160": "1",
+        "intro_cursor": "322",
+        "chase_cursor": "767",
+        "camera_cursor": "979",
+        "hub_cursor": "1216",
+        "window": "0",
+        "input": "0"
+      },
+      {
+        "update": "1129",
+        "scene_update": "759",
+        "entrance": "5",
+        "scalar40": "1",
+        "bit160": "1",
+        "intro_cursor": "-1",
+        "chase_cursor": "776",
+        "camera_cursor": "1021",
+        "hub_cursor": "1226",
+        "window": "0",
+        "input": "0"
+      }
+    ]
+  },
+  "earlier_failures": {
+    "bank_channel": "FAIL Main load check failed to reach the capture: Source Main audio: Bank toggle lost current native bank KEYOFF owner: physical=18 event_logical=684500 bound_logical=686400 clock=0 stream=0 admitted=0 released=0 queued=1 pending_on=1 source_state=1 keyon=262144 keyoff=7995391",
+    "fixed_audio_only": "FAIL M144 chase boundary; see chase.csv",
+    "fade_owner": {
+      "script_bank": 8,
+      "request_word": 304,
+      "argument_q12": 16384,
+      "callback": "0x2A0C0",
+      "selector": 101,
+      "wait_cursor": 277,
+      "stalled_scene_updates": 3501
+    }
+  },
+  "repeat": {
+    "diagnostic_exe_sha256": "BB755AF15EF24C013508D5505633AFA9CCEAAFB1430CBD763345DC85AE1F44F0",
+    "events": [
+      370,
+      371,
+      1009,
+      1129
+    ]
+  },
+  "checkpoints": {
+    "entry": {
+      "file": "tests/fixtures/saves/source-m144-troll-entry-ready.sav",
+      "sha256": "e88542ad0dd8959a228f48957f03fced9dc8f95c5bbdc0b40133fbef5de3c198",
+      "export": {
+        "scene": "T1L4M004.WAD",
+        "main_updates": 371,
+        "scene_updates": 1,
+        "source_fields_forced": 0,
+        "preparation": "33D88/17470",
+        "load_verified": false
+      },
+      "independent_load": "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M004.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=121 front_frames=252",
+      "entrance": 5,
+      "scalar40": 0,
+      "bit160": true
+    },
+    "chase": {
+      "file": "tests/fixtures/saves/source-m144-troll-chase-ready.sav",
+      "sha256": "0f08afcde80790a2d8209bf8fb1575113b012011b6f118b40fd106df15755372",
+      "export": {
+        "scene": "T1L4M004.WAD",
+        "main_updates": 1009,
+        "scene_updates": 639,
+        "source_fields_forced": 0,
+        "preparation": "33D88/17470",
+        "load_verified": false
+      },
+      "independent_load": "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M004.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=180 front_frames=252",
+      "entrance": 5,
+      "scalar40": 1,
+      "bit160": true
+    }
+  },
+  "sources_changed": {
+    "src/native_audio_startup.cpp": "88b339bacc95a39d076d53dccf0d99ace984a904ad31887764aa928b07369017",
+    "src/native_cold_scene.cpp": "da45328212b590321ba49ee45d8b2c8b7302e791b19ec48ae4fc6e467f7540c7",
+    "src/native-pc-session.cpp": "4b16c6537e9e9e8554b490972d0cc552a1e0c90eb8cca7dc9139eb1ed3e877d2"
+  },
+  "validation": {
+    "python_tests": 87,
+    "pal_wads": 59,
+    "asset_source_save_import_comparison": {
+      "checked": 23977,
+      "differences": [
+        "src/native-pc-session.cpp",
+        "src/native_audio_startup.cpp",
+        "src/native_cold_scene.cpp"
+      ]
+    }
+  },
+  "next_gameplay_boundary": {
+    "map": "T1L4M004.WAD",
+    "observed": "With no movement after the intro, the production run entered Game Over; the 1120-update neutral-input probe reached only 924 updates.",
+    "terminal_updates_without_input": 924,
+    "objective": "Escape the troll, then verify the original TrollChaseEnd actor 64 writes scalar 40=2 and requests T1L8M004.WAD.",
+    "saved_walk_probe": {
+      "checkpoint": "source-m144-troll-chase-ready",
+      "result": "FAIL Main load check wall timeout after 125s; completed_updates=285",
+      "game_over": true,
+      "walk_completed": false,
+      "policy": "Requires 30 controlled updates after update 120 before holding forward."
+    }
+  }
+}

@@ -3213,17 +3213,27 @@ bool NativeAudioStartupContext::execute_source_audio_frame_flush(NativeSourceAud
             if(event.physical<pool.coordinate||(event.physical-pool.coordinate)%84||(event.physical-pool.coordinate)/84>=24)
                 throw std::logic_error("Bank toggle detach outside actual physical pool");
             const auto index=(event.physical-pool.coordinate)/84,mask=1u<<index;
-            if(retirement_seen[index])throw std::logic_error("Bank toggle repeats detached physical slot");
-            retirement_seen[index]=true;
             // Original3/12 can detach then47F28/4808C can reuse the SAME slot
             // in one callback. KEYON cancels that slot's queued KEYOFF. Its
             // preimage is retained separately until the prepared swap commits.
             const auto replaced=std::find_if(output.keyon_replacements.begin(),output.keyon_replacements.end(),[&](const auto& old){return old.prepared.physical_coordinate==event.physical&&old.logical_member==event.logical;});
+            const auto bound=std::find_if(output.voices.begin(),output.voices.end(),[&](const auto& v){return v.prepared.physical_coordinate==event.physical;});
+            // 480F8 cancels an unsubmitted bank start. A later 480C4 in the
+            // same callback can reuse the channel for another member. Only
+            // that final KEYON reaches the SPU registers at 47D78.
+            if(replaced==output.keyon_replacements.end() && event.pending_keyon && event.keyoff_queued &&
+               event.source_state==1 && (f.keyon.mask&mask) && !(f.keyoff.mask&mask) &&
+               bound!=output.voices.end() && !bound->clock && !bound->stream &&
+               !bound->prepared.source_keyon_consumed && bound->logical_member!=event.logical &&
+               source_frame_word(pool,event.physical+8)==bound->logical_member){
+                continue;
+            }
+            if(retirement_seen[index])throw std::logic_error("Bank toggle repeats detached physical slot");
+            retirement_seen[index]=true;
             if(replaced!=output.keyon_replacements.end()){
                 if(!(f.keyon.mask&mask)||(f.keyoff.mask&mask))throw std::logic_error("Same-frame bank reuse lost original KEYON cancellation of KEYOFF");
                 continue;
             }
-            const auto bound=std::find_if(output.voices.begin(),output.voices.end(),[&](const auto& v){return v.prepared.physical_coordinate==event.physical;});
             if(bound==output.voices.end()){
                 // A source KEYON cancelled before native submission never
                 // created a host voice. Preserve the actual KEYOFF stores.
@@ -3236,7 +3246,13 @@ bool NativeAudioStartupContext::execute_source_audio_frame_flush(NativeSourceAud
             }else{
                 if(bound->clock||bound->stream||bound->logical_member!=event.logical||!bound->prepared.source_keyon_consumed||
                    (!bound->source_keyoff_consumed&&(!event.keyoff_queued||!f.has_keyoff||!(f.keyoff.mask&mask))))
-                    throw std::logic_error("Bank toggle lost current native bank KEYOFF owner");
+                    throw std::logic_error("Bank toggle lost current native bank KEYOFF owner: physical="+std::to_string(index)
+                        +" event_logical="+std::to_string(event.logical)+" bound_logical="+std::to_string(bound->logical_member)
+                        +" clock="+std::to_string(bound->clock)+" stream="+std::to_string(bound->stream)
+                        +" admitted="+std::to_string(bound->prepared.source_keyon_consumed)+" released="+std::to_string(bound->source_keyoff_consumed)
+                        +" queued="+std::to_string(event.keyoff_queued)+" pending_on="+std::to_string(event.pending_keyon)
+                        +" source_state="+std::to_string(event.source_state)+" keyon="+std::to_string(f.keyon.mask)
+                        +" keyoff="+std::to_string(f.has_keyoff?f.keyoff.mask:0));
                 stream_detached.push_back(event.physical);
             }
         }

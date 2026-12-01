@@ -139,6 +139,14 @@ def route_notes():
         if crossing is not None:
             note["played_evidence"] = mirror_receipt
             note["arrival_update"] = crossing
+        if "played_evidence" in edge:
+            evidence = edge["played_evidence"]
+            crossing = load(ROOT / evidence)["transition"]
+            if (crossing["source"], crossing["target"], crossing["entrance"], crossing["doorway"]) != (
+                    note["from"], note["to"], note["entrance"], note["record"]):
+                raise ValueError("Played doorway and original map record differ")
+            note["played_evidence"] = evidence
+            note["arrival_update"] = crossing["first_render_update"]
         notes.append(note)
     return notes
 

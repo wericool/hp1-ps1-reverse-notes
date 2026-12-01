@@ -9,10 +9,10 @@ class NativeMainSourceDoorRoute {
     std::vector<Step> path_;
     std::ofstream trace_;
     std::filesystem::path output_;
-    void checkpoint(const NativePcSession& session,const char* name){
+    void checkpoint(const NativePcSession& session,const char* name,unsigned minimum_frames=30){
         if(!std::getenv("HP1_MAIN_ROUTE_SAVE_CHECKPOINTS"))return;
         std::string error;
-        if(!export_native_route_save(session,output_/name,error))throw std::runtime_error(error);
+        if(!export_native_route_save(session,output_/name,error,minimum_frames))throw std::runtime_error(error);
     }
     bool enabled_,book_=false,returned_=false,was_locked_=false;
     std::size_t step_=0,attempt_=0;
@@ -20,6 +20,10 @@ class NativeMainSourceDoorRoute {
     std::size_t upper83_=0,token16_begin_=0,token16_end_=0,door81_=0;
     bool picked_key88_=false,saved_door89_=false,picked_key82_=false,saved_door83_=false;
     bool picked_key80_=false,saved_door81_=false;
+    bool chase_route_=false,requested_chase_=false,saved_chase_entry_=false;
+    std::ofstream chase_trace_;
+    int previous_chase_state_=-1;
+    std::uint64_t chase_started_=0;
     int previous_keys_=-1;
     unsigned mask_=0;
     std::uint64_t last_=0,changed_=0,control_=0,jump_until_=0;
@@ -53,12 +57,17 @@ public:
                 throw std::runtime_error("M142 token 16 detour must connect doors 51 and 81");
             token16_begin_=std::size_t(token-path_.begin());token16_end_=std::size_t(end-path_.begin());door81_=std::size_t(door-path_.begin());
         }
+        chase_route_=path_.back().kind=="chase_entry";
+        if(chase_route_){
+            chase_trace_.open(out/"chase.csv");
+            chase_trace_<<"update,scene_update,entrance,scalar40,bit160,intro_cursor,chase_cursor,camera_cursor,hub_cursor,window,input\n";
+        }
         trace_.open(out/"mirror.csv");
         trace_<<"update,scene,activations,scene_update,step,kind,actor,x,y,z,raw_40,cam,locked,window,input,cursor,mirror_cursor,checkpoint,health,key,cloak_timer,bit9,bit160,request,gate_cursor,gate_local16,raw_13c,guard_x,guard_z,guard_cursor,attempt,scene31_child,return_control_updates\n";
     }
     bool enabled()const noexcept{return enabled_;}
-    bool done()const noexcept{return returned_&&control_&&last_-control_>=120;}
-    bool destination_matches(const NativePcSession& s)const noexcept{return done()&&s.world()&&s.world()->entry()&&s.world()->entry()->filename=="T1L4M002.WAD"&&s.scene_activations()==2;}
+    bool done()const noexcept{return chase_route_ ? chase_started_ && last_-chase_started_>=120 : returned_&&control_&&last_-control_>=120;}
+    bool destination_matches(const NativePcSession& s)const noexcept{return done()&&s.world()&&s.world()->entry()&&s.world()->entry()->filename==(chase_route_?"T1L4M004.WAD":"T1L4M002.WAD")&&s.scene_activations()==(chase_route_?1:2);}
     unsigned input(const NativePcSession& s,const std::filesystem::path& gam) {
         const auto u=s.completed_frames();if(last_==u)return mask_;last_=u;mask_=0;
         const auto* w=s.world();if(!w||!w->entry())throw std::runtime_error("M142 no world");
@@ -74,6 +83,31 @@ public:
         unsigned health=0;for(unsigned i=0;i<4;i++){health|=unsigned(save->primary[0x560+i])<<(i*8);}
         int x=0,y=0,z=0,cursor=-1,mirror=-1,door=-1,dyaw=0,yaw=0,zone=0;bool locked=true;int gx=0,gz=0,gcur=-1;
         const auto cur=[&](unsigned rec){NativeActorVmSnapshot a;std::string e;return w->snapshot_actor_vm(gam,rec,a,e)?int(a.state.cursor):-1;};
+        if(chase_route_){
+            if(!bit160)throw std::runtime_error("M144 route requires the post-mirror flag");
+            if(scene=="T1L4M004.WAD"){
+                if(!requested_chase_||activ!=1||entrance!=5)
+                    throw std::runtime_error("M144 entry differs from doorway 139 request");
+                const int state=gp->scalars[40];
+                if(!saved_chase_entry_ && s.scene_completed_frames()>=1 && state==0){
+                    checkpoint(s,"chase-entry-save",1);
+                    saved_chase_entry_=true;
+                }
+                if(previous_chase_state_==0&&state==1){
+                    chase_started_=u;
+                    checkpoint(s,"chase-start-save");
+                }
+                previous_chase_state_=state;
+                if(win->active&&!win->delay_5c9&&u%45<2)mask_=1u<<4;
+                chase_trace_<<u<<','<<s.scene_completed_frames()<<','<<entrance<<','<<state<<','<<bit160
+                    <<','<<cur(21)<<','<<cur(3)<<','<<cur(1)<<','<<cur(2)<<','<<unsigned(win->active)<<','<<mask_<<std::endl;
+                if(!health||s.scene_completed_frames()>3500)throw std::runtime_error("M144 chase boundary; see chase.csv");
+                return mask_;
+            }
+            if(scene!="T1L4M002.WAD"||activ||(u<=1&&entrance!=8))
+                throw std::runtime_error("M144 route expected the post-mirror corridor");
+            if(request==144&&entrance==5&&goal.kind=="chase_entry")requested_chase_=true;
+        }
         int scene31Child=-1;
         if(scene=="T1L1M007.WAD"){
             if(activ!=1||entrance!=8)throw std::runtime_error("M142 unexpected book entry");
@@ -158,6 +192,7 @@ public:
                     default: throw std::runtime_error("M142 unrecognized key record");
                     }
                 }
+                else if(goal.kind=="chase_entry"){advanced=false;}
                 else if(goal.kind=="mirror"){advanced=mirror>18;}
                 else if(goal.kind=="running_jump"){advanced=dist<550&&std::abs(y-goal.y)<350;}
                 else advanced=dist<310&&std::abs(y-goal.y)<640;
@@ -188,7 +223,7 @@ public:
                 }
                 else if(!locked&&goal.kind!="watch"){
                     nav_.reset_route_steering();mask_=nav_.steer_route_input(p,{goal.x,goal.z},pad->pad.camera_yaw,u);
-                    if(goal.kind=="door"&&dist<1750&&u%30<2)mask_|=1u<<4;
+                    if((goal.kind=="door"||goal.kind=="chase_entry")&&dist<1750&&u%30<2)mask_|=1u<<4;
                     if((goal.kind=="jump"||goal.kind=="key")&&u%30<7)mask_|=1u<<5;
                     if(goal.kind=="running_jump"){
                         // Steer continuously to the landing. Press jump while

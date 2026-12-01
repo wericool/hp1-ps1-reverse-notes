@@ -67,5 +67,31 @@
       "termination": "configured wall timeout",
       "full_route_run_in": "canonical workspace"
     }
+  },
+  "troll_chase_start_update": {
+    "production_files_compared_with_both_exports": 825,
+    "public_incremental_build": {
+      "checked": 178,
+      "recompiled": 3
+    },
+    "python_regression_tests_passed": 87,
+    "index_wads_verified": 59,
+    "public_replay": {
+      "native_exit": 0,
+      "request": 370,
+      "first_render": 371,
+      "scalar40_write": 1011,
+      "last": 1131,
+      "diagnostic_exe_sha256": "77B2732E07BB41CBECE8F9DE7F56AF694517323D5AD8189A9A8ADB8BB8259027"
+    },
+    "public_fresh_load": {
+      "exit": 0,
+      "scene": "T1L4M004.WAD",
+      "updates": 180,
+      "location_matches": 1,
+      "source_fields_forced": 0,
+      "exe_sha256": "4592517BE336E57E93993222348C62831A162616F8E5A0AA9E1F0E57475408AC",
+      "seed_sha256": "0f08afcde80790a2d8209bf8fb1575113b012011b6f118b40fd106df15755372"
+    }
   }
 }

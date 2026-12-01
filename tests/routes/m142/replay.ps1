@@ -5,6 +5,8 @@ param(
     [string]$Compiler="g++",
     [string]$Python="python",
     [string]$CheckpointSave,
+    [string]$RouteCsv,
+    [switch]$TrollChase,
     [switch]$TraceDoorUse,
     [switch]$TracePlayerLedge,
     [switch]$TraceMirrorScene,
@@ -18,6 +20,11 @@ $s=Join-Path $root 'tests/fixtures/saves'
 $run=[IO.Path]::GetFullPath($OutputDirectory)
 if(Test-Path -LiteralPath $run){throw 'Use a new route output directory'}
 $seedHash='4809EFB576891E1F1B1B1C34BB40EBF4E88A4B27B86BC1DABFFDB1E2367D6FB8'
+if($RecordedRoute -and ($TrollChase -or $RouteCsv)){throw 'RecordedRoute selects its own route and driver'}
+if($TrollChase){
+    $seedHash='80627b686733f16e7f5016cd144de701ddb13f12bc6173ab09279bc4518fdb35'
+    if(!$CheckpointSave){$CheckpointSave=Join-Path $s 'source-m142-postmirror-ready.sav'}
+}
 if($CheckpointSave){
     $save=(Resolve-Path -LiteralPath $CheckpointSave).Path
     if($CheckpointSha256){$seedHash=$CheckpointSha256}
@@ -27,7 +34,11 @@ if($CheckpointSave){
 }
 if((Get-FileHash -LiteralPath $save).Hash -ne $seedHash){throw 'Source checkpoint differs'}
 $driver=Join-Path $PSScriptRoot 'native-main-source-door-route.h'
-$routeCsv=Join-Path $PSScriptRoot 'mirror-token-stool.csv'
+if(!$RouteCsv){
+    $routeName=if($TrollChase){'postmirror-to-troll.csv'}else{'mirror-token-stool.csv'}
+    $RouteCsv=Join-Path $PSScriptRoot $routeName
+}
+$routeCsv=(Resolve-Path -LiteralPath $RouteCsv).Path
 if($RecordedRoute){
     if($PreparedExecutable){throw 'RecordedRoute builds its own matching driver'}
     $record=Join-Path $root "docs/verification/$RecordedRoute"
@@ -36,7 +47,7 @@ if($RecordedRoute){
     $evidence=Get-Content -Raw -LiteralPath (Join-Path $record 'run.json') | ConvertFrom-Json
     if($seedHash -ne $evidence.seed_sha256 -or (Get-FileHash -LiteralPath $driver).Hash -ne $evidence.driver_header_sha256 -or (Get-FileHash -LiteralPath $routeCsv).Hash -ne $evidence.route_sha256){throw 'Recorded route, header or seed digest differs'}
 }
-if(([int]$TraceDoorUse.IsPresent+[int]$TracePlayerLedge.IsPresent+[int]$TraceMirrorScene.IsPresent) -gt 1){throw 'Select one ASL trace range per run'}
+if(([int]$TrollChase.IsPresent+[int]$TraceDoorUse.IsPresent+[int]$TracePlayerLedge.IsPresent+[int]$TraceMirrorScene.IsPresent) -gt 1){throw 'Select one ASL trace range per run'}
 if(!$RecordedRoute){
     $portals=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'portals.json') | ConvertFrom-Json
     $byChild=@{}
@@ -82,7 +93,7 @@ $settings=@{
     HP1_SOURCE_DOOR_ROUTE_CHECK='1'
     HP1_SOURCE_DOOR_ROUTE_CSV=$routeCsv
     HP1_SOURCE_DOOR_ROUTE_CONFIG=(Join-Path $PSScriptRoot 'portals.json')
-    HP1_TRACE_WORDS=$(if($TraceDoorUse){'1188,1342,1472'}elseif($TracePlayerLedge){'5320,5465,5727'}elseif($TraceMirrorScene){'113,125,267'}else{'14,16,72'})
+    HP1_TRACE_WORDS=$(if($TrollChase){'313,317,322'}elseif($TraceDoorUse){'1188,1342,1472'}elseif($TracePlayerLedge){'5320,5465,5727'}elseif($TraceMirrorScene){'113,125,267'}else{'14,16,72'})
     HP1_SOURCE_GAMEPLAY_GPU=$null
 }
 $previous=@{}
@@ -92,7 +103,7 @@ try {
         if($null -eq $settings[$name]){Remove-Item -LiteralPath ('Env:'+$name) -ErrorAction SilentlyContinue}
         else{[Environment]::SetEnvironmentVariable($name,$settings[$name])}
     }
-    & (Join-Path $root 'tests/scenarios/probe-source-new-game.ps1') -Route DadaLesson -Executable $exe -OutputDirectory $run -CheckpointSave $save -ExportCheckpoints -TraceProgress:$TraceMirrorScene -TimeoutSeconds $TimeoutSeconds
+    & (Join-Path $root 'tests/scenarios/probe-source-new-game.ps1') -Route DadaLesson -Executable $exe -OutputDirectory $run -CheckpointSave $save -ExportCheckpoints -TraceProgress:($TraceMirrorScene -or $TrollChase) -TimeoutSeconds $TimeoutSeconds
     $routeExit = $LASTEXITCODE
 } finally {
     foreach($name in $settings.Keys){
@@ -100,7 +111,8 @@ try {
         else{[Environment]::SetEnvironmentVariable($name,$previous[$name])}
     }
     if (Test-Path -LiteralPath (Join-Path $run 'mirror.csv')) {
-        & $Python -X utf8 -B (Join-Path $root 'tools/reverse/mirror_trace.py') $run
+        $analyzer=if($TrollChase){'tools/reverse/troll_trace.py'}else{'tools/reverse/mirror_trace.py'}
+        & $Python -X utf8 -B (Join-Path $root $analyzer) $run
         $comparisonExit = $LASTEXITCODE
     } else {
         Write-Warning 'No mirror.csv from this run.'

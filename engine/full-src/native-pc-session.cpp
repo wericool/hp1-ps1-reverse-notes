@@ -1528,16 +1528,17 @@ bool NativePcSession::advance_world(const NativeRawPad& raw,std::uint32_t platfo
             const bool frontEntryFade=!s.activations&&s.front_entry_fade;
             if((s.activations||frontEntryFade)&&!s.gameplay_gpu_frames){
                 const auto* globals=s.world->scene_transition_globals();
-                if(globals&&globals->callback_known&&globals->callback_789cc==0x2a230){
+                if(globals&&globals->callback_known&&(globals->callback_789cc==0x2a230||globals->callback_789cc==0x2a128)){
                     if(!s.world->advance_scene_transition_presentation(s.sequence,s.fade,error,frontEntryFade?nullptr:&s.source_view,s.gameplay_gpu_frames?s.renderer:nullptr))return false;
                     ++s.sequence;++s.entry_ticks;
                 }else if(globals&&globals->callback_known&&(globals->callback_789cc==0x28c9c||globals->callback_789cc==0x29088||globals->callback_789cc==0x2a178||globals->callback_789cc==0x2a1e0)){ // r607 item 215: + 2A178 / 2A1E0
                     if(!s.world->advance_iris_presentation(s.sequence,error))return false; // r607 item 127
                     ++s.sequence;
-                }else if(globals&&globals->callback_known&&globals->callback_789cc==0x2879c&&s.load_phase==Impl::LoadPhase::None&&!s.world->scene_transition_request()){
-                    // r607 item 221: an F9 case-1 fade-out with no 201 pending (in-scene DoorwayLong): 2879C runs every frame as original.
-                    if(s.gameplay_gpu_frames){if(!s.world->advance_scene_transition_presentation(s.sequence,s.fade,error,&s.source_view,s.renderer))return false;}
-                    else if(!s.world->advance_iris_presentation(s.sequence,error))return false;
+                }else if(globals&&globals->callback_known&&(globals->callback_789cc==0x2879c||globals->callback_789cc==0x2a0c0)&&
+                         s.load_phase==Impl::LoadPhase::None&&!s.world->scene_transition_request()){
+                    // F9 can close the screen inside a scene before its ASL
+                    // owner resumes at selector 101, without requesting a map.
+                    if(!s.world->advance_scene_transition_presentation(s.sequence,s.fade,error,frontEntryFade?nullptr:&s.source_view))return false;
                     ++s.sequence;
                 }else if(globals&&globals->callback_known&&globals->callback_789cc&&globals->callback_789cc!=0x2879c&&globals->callback_789cc!=0x2a0c0){
                     error="Native scene presentation callback not recovered: "+std::to_string(globals->callback_789cc);return false;

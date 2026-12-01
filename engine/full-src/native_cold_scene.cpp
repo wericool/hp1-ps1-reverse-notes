@@ -10463,13 +10463,15 @@ bool NativeColdSceneContext::advance_scene_transition_presentation(std::uint64_t
            !step_native_scene_entry_fade(profile,impl_->progress.generation,sequence,impl_->transition_globals,true,sourceView==nullptr,next,receipt,error))return false;
         return publish(next,receipt);
     }
-    if(!impl_||impl_->native_retired||!impl_->transition_request.handler_effects_complete||impl_->frame_prefix.active||impl_->post_actor.active||
+    const bool standalone=impl_&&!impl_->transition_request.handler_effects_complete&&impl_->transition_globals.callback_known&&
+        (impl_->transition_globals.callback_789cc==0x2879c||impl_->transition_globals.callback_789cc==0x2a0c0);
+    if(!impl_||impl_->native_retired||(!standalone&&!impl_->transition_request.handler_effects_complete)||impl_->frame_prefix.active||impl_->post_actor.active||
        impl_->frame_prefix.next_source_pc!=0x27748||impl_->post_actor.next_source_pc!=0x27748||sequence<impl_->sequence()){
-        error="Scene fade presentation requires completed current world frame and pending owned request";return false;
+        error="Scene fade presentation requires completed current world frame and owned fade callback";return false;
     }
     NativeSceneTransitionGlobals next;NativeSceneFadeReceipt receipt;
     if(!step_native_scene_fade(impl_->transition_fade_profile,impl_->progress.generation,sequence,impl_->transition_globals,true,
-        (sourceView?false:impl_->transition_request.native_projection_policy),next,receipt,error))return false;
+        (!sourceView&&(standalone||impl_->transition_request.native_projection_policy)),next,receipt,error))return false;
     return publish(next,receipt);
 }
 // r607 item 127: 0x28C9C (iris close): BD8 == 0 -> BDC += BE0; 2*BE0 + 256 < BDC (signed) -> 28760: BD8 := 1, GTE H := BE4 (the

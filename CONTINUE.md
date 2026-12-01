@@ -1,7 +1,15 @@
 # Continue the port
 
-1. Build r713 and extract your English PAL disc using the [README](README.md). The latest local player checkpoint is `source-m142-postmirror-ready.sav`. It resumes at M142 entrance 8 with story flag 160 set. Check the digest in the [run record](docs/verification/m142-mirror-return/run.json).
-2. Follow the exit to M144/5 and observe the original write of 1 to scalar 40 at the start of the chase. Save the first independent reload after the transition. [Campaign conditions](docs/CAMPAIGN.md)
+See [the Russian development handoff](CONTINUE_PORT_RU.md) for the full sequence and local project layout.
+
+1. Build r713 and extract your English PAL disc using the [README](README.md). The latest local player checkpoint is `source-m144-troll-chase-ready.sav`. It loads M144 entrance 5 with story flag 160 set and scalar 40 at 1. Check its digest in the [run record](docs/verification/m144-troll-start/run.json).
+2. From the first available updates, steer Harry through the chase. Verify actor 64 writing 2 to scalar 40 and requesting M184, observe actual arrival, then load the resulting checkpoint in a fresh production process. To replay the preceding intro from your own post-mirror checkpoint, run
+
+   ```powershell
+   pwsh -File tests/routes/m142/replay.ps1 -TrollChase -CheckpointSave "C:/my-saves/source-m142-postmirror-ready.sav" -OutputDirectory ./build/troll-intro
+   ```
+
+   To verify the captured intro without original game resources, run `python -X utf8 tools/reverse/troll_trace.py docs/verification/m144-troll-start`.
 3. To inspect the door and book crossings without a disc, run `python -X utf8 tools/reverse/mirror_trace.py docs/verification/m142-mirror-dispatch`. The CSV and its companion VM trace record the five stages in one run.
 4. To reproduce that input run, supply the local key-80 checkpoint. From the repository root run
 

@@ -15,9 +15,11 @@ class NativeMainSourceDoorRoute {
         if(!export_native_route_save(session,output_/name,error))throw std::runtime_error(error);
     }
     bool enabled_,book_=false,returned_=false,was_locked_=false;
-    std::size_t step_=0,attempt_=0,furthest_=0;
+    std::size_t step_=0,attempt_=0;
     std::size_t ground_begin_=0,ground_end_=0,door89_=0;
+    std::size_t upper83_=0,token16_begin_=0,token16_end_=0,door81_=0;
     bool picked_key88_=false,saved_door89_=false,picked_key82_=false,saved_door83_=false;
+    bool picked_key80_=false,saved_door81_=false;
     int previous_keys_=-1;
     unsigned mask_=0;
     std::uint64_t last_=0,changed_=0,control_=0,jump_until_=0;
@@ -40,6 +42,16 @@ public:
                 throw std::runtime_error("M142 ground route must connect doors 107 and 89");
             ground_begin_=std::size_t(ground-path_.begin());ground_end_=std::size_t(shelf-path_.begin());
             door89_=std::size_t(door-path_.begin());
+        }
+        const auto upper=std::find_if(path_.begin(),path_.end(),[](const Step& entry){return entry.kind=="upper83";});
+        if(upper!=path_.end())upper83_=std::size_t(upper-path_.begin());
+        const auto token=std::find_if(path_.begin(),path_.end(),[](const Step& entry){return entry.kind=="token16_begin";});
+        if(token!=path_.end()){
+            const auto end=std::find_if(token,path_.end(),[](const Step& entry){return entry.kind=="token16_end";});
+            const auto door=std::find_if(end,path_.end(),[](const Step& entry){return entry.kind=="door"&&entry.record==81;});
+            if(token==path_.begin()||(token-1)->record!=218||end==path_.end()||door==path_.end())
+                throw std::runtime_error("M142 token 16 detour must connect doors 51 and 81");
+            token16_begin_=std::size_t(token-path_.begin());token16_end_=std::size_t(end-path_.begin());door81_=std::size_t(door-path_.begin());
         }
         trace_.open(out/"mirror.csv");
         trace_<<"update,scene,activations,scene_update,step,kind,actor,x,y,z,raw_40,cam,locked,window,input,cursor,mirror_cursor,checkpoint,health,key,cloak_timer,bit9,bit160,request,gate_cursor,gate_local16,raw_13c,guard_x,guard_z,guard_cursor,attempt,scene31_child,return_control_updates\n";
@@ -79,12 +91,16 @@ public:
             yaw=std::int32_t(callback_read(pools->normal.bytes,at+0x40,4));zone=int(callback_read(pools->normal.bytes,at+0x13c,4));
             cursor=player.state.cursor;mirror=cur(190);
             const int keys=int(gp->scalars[30]);
-            // Placed records 78, 88 and 89 own these automatic progress slots
+            // Placed keys and doors own these automatic progress slots
             // in the European M142. The first update may load a previously
             // collected or spent key. Read the same bits as their ASL entries.
-            bool key78Collected=false,key82Collected=false,key88Collected=false,door89Opened=false;
+            bool key78Collected=false,key80Collected=false,key82Collected=false,key88Collected=false;
+            bool door81Opened=false,door83Opened=false,door89Opened=false;
             if(!hp1_native::gameplay::progress_bit(*gp,1813,key78Collected)||
+               !hp1_native::gameplay::progress_bit(*gp,1815,key80Collected)||
+               !hp1_native::gameplay::progress_bit(*gp,1816,door81Opened)||
                !hp1_native::gameplay::progress_bit(*gp,1817,key82Collected)||
+               !hp1_native::gameplay::progress_bit(*gp,1818,door83Opened)||
                !hp1_native::gameplay::progress_bit(*gp,1819,key88Collected)||
                !hp1_native::gameplay::progress_bit(*gp,1820,door89Opened))
                 throw std::runtime_error("M142 missing automatic progress slots");
@@ -97,6 +113,11 @@ public:
                std::hypot(double(x-28672),double(z-8192))<=1200&&std::abs(y-1442)<=1400){
                 picked_key82_=true;
                 checkpoint(s,"key82-save");
+            }
+            if(!picked_key80_&&previous_keys_==0&&keys==1&&key80Collected&&
+               std::hypot(double(x-47104),double(z-120832))<=1200&&std::abs(y-4538)<=1400){
+                picked_key80_=true;
+                checkpoint(s,"key80-save");
             }
             previous_keys_=keys;
             NativeActorVmSnapshot guard;
@@ -128,12 +149,14 @@ public:
                 else if(goal.kind=="door"){advanced=std::hypot(double(x-goal.wx),double(z-goal.wz))<3500;}
                 else if(goal.kind=="cloak"){advanced=g->values[41]>0&&dist<750&&std::abs(y-goal.y)<640;}
                 else if(goal.kind=="key"){
-                    // A spent key may already have disappeared on a later pass.
-                    const auto matches=[&](const auto& member){return member.record_index==unsigned(goal.record);};
-                    advanced=(goal.record==78&&key78Collected)||(goal.record==82&&key82Collected)||(goal.record==88&&key88Collected)||keys!=0||(step_<furthest_&&
-                        std::none_of(order.normal.begin(),order.normal.end(),matches)&&
-                        std::none_of(order.hosted.begin(),order.hosted.end(),matches)&&
-                        std::none_of(order.special.begin(),order.special.end(),matches));
+                    // These original owners persist even after a key has been spent.
+                    switch(goal.record){
+                    case 78: advanced=key78Collected; break;
+                    case 80: advanced=key80Collected; break;
+                    case 82: advanced=key82Collected; break;
+                    case 88: advanced=key88Collected; break;
+                    default: throw std::runtime_error("M142 unrecognized key record");
+                    }
                 }
                 else if(goal.kind=="mirror"){advanced=mirror>18;}
                 else if(goal.kind=="running_jump"){advanced=dist<550&&std::abs(y-goal.y)<350;}
@@ -145,12 +168,23 @@ public:
                     if(goal.kind=="door"&&goal.record==83&&!saved_door83_){
                         checkpoint(s,"door83-save");saved_door83_=true;
                     }
+                    if(goal.kind=="door"&&goal.record==81&&!saved_door81_){
+                        checkpoint(s,"door81-save");saved_door81_=true;
+                    }
                     ++step_;
+                    if(goal.kind=="door"&&goal.record==209&&upper83_&&key82Collected&&(keys>0||door83Opened)){
+                        std::cout<<"M142_KEY82_UPPER_ROUTE update="<<u<<" key="<<keys<<'\n';
+                        step_=upper83_;
+                    }
+                    if(token16_begin_&&step_==token16_begin_){
+                        if(!key80Collected||(!keys&&!door81Opened))step_=token16_end_+1;
+                        else std::cout<<"M142_TOKEN16_TO_DOOR81 update="<<u<<" key="<<keys<<'\n';
+                    }else if(token16_end_&&step_==token16_end_+1)step_=door81_;
                     if(ground_begin_&&step_==ground_begin_){
                         if(!door89Opened&&(!picked_key88_||!keys))step_=ground_end_;
                         else std::cout<<"M142_GROUND_TO_DOOR89 update="<<u<<" key="<<keys<<'\n';
                     }else if(ground_end_&&step_==ground_end_)step_=door89_;
-                    furthest_=std::max(furthest_,step_);changed_=u;
+                    changed_=u;
                 }
                 else if(!locked&&goal.kind!="watch"){
                     nav_.reset_route_steering();mask_=nav_.steer_route_input(p,{goal.x,goal.z},pad->pad.camera_yaw,u);
@@ -160,7 +194,8 @@ public:
                         // Steer continuously to the landing. Press jump while
                         // still on the high shelf, crossing the take-off line.
                         const double dx=goal.x-goal.wx,dz=goal.z-goal.wz;
-                        if(y>=goal.y+800&&u>jump_until_+30&&
+                        const bool onLaunchShelf=step_&&std::abs(y-path_[step_-1].y)<=192;
+                        if((y>=goal.y+800||onLaunchShelf)&&u>jump_until_+30&&
                            std::hypot(double(x-goal.wx),double(z-goal.wz))<900&&
                            (x-goal.wx)*dx+(z-goal.wz)*dz>=0){
                             jump_until_=u+5;

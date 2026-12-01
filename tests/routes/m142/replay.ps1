@@ -6,7 +6,9 @@ param(
     [string]$Python="python",
     [string]$CheckpointSave,
     [switch]$TraceDoorUse,
-    [ValidateSet('m142-cloak85-door89','m142-ground89')][string]$RecordedRoute,
+    [switch]$TracePlayerLedge,
+    [switch]$TraceMirrorScene,
+    [ValidateSet('m142-cloak85-door89','m142-ground89','m142-key82','m142-door83','m142-mirror-return')][string]$RecordedRoute,
     [ValidatePattern('^[0-9A-Fa-f]{64}$')][string]$CheckpointSha256,
     [ValidateRange(1,3600)][int]$TimeoutSeconds=1800
 )
@@ -33,6 +35,21 @@ if($RecordedRoute){
     $routeCsv=Join-Path $record 'route.csv'
     $evidence=Get-Content -Raw -LiteralPath (Join-Path $record 'run.json') | ConvertFrom-Json
     if($seedHash -ne $evidence.seed_sha256 -or (Get-FileHash -LiteralPath $driver).Hash -ne $evidence.driver_header_sha256 -or (Get-FileHash -LiteralPath $routeCsv).Hash -ne $evidence.route_sha256){throw 'Recorded route, header or seed digest differs'}
+}
+if(([int]$TraceDoorUse.IsPresent+[int]$TracePlayerLedge.IsPresent+[int]$TraceMirrorScene.IsPresent) -gt 1){throw 'Select one ASL trace range per run'}
+if(!$RecordedRoute){
+    $portals=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'portals.json') | ConvertFrom-Json
+    $byChild=@{}
+    foreach($portal in $portals.PSObject.Properties.Value){
+        $byChild[[int]$portal.child]=$portal
+    }
+    foreach($step in (Import-Csv -LiteralPath $routeCsv)){
+        if($step.kind -ne 'door'){continue}
+        $portal=$byChild[[int]$step.record]
+        if(!$portal -or [int]$step.dest_x -ne $portal.dest[0] -or [int]$step.dest_z -ne $portal.dest[2]){
+            throw "Door $($step.record): route destination differs from the original waypoint"
+        }
+    }
 }
 if(!$PreparedExecutable){
     $private=Join-Path ([IO.Path]::GetTempPath()) ('hp1-m142-input-'+[Guid]::NewGuid().ToString('N'))
@@ -61,18 +78,27 @@ if(!$PreparedExecutable){
     if($LASTEXITCODE){throw 'Route main link failed'}
 }
 $exe=(Resolve-Path -LiteralPath $PreparedExecutable).Path
-$env:HP1_SOURCE_DOOR_ROUTE_CHECK='1'
-$env:HP1_SOURCE_DOOR_ROUTE_CSV=$routeCsv
-$env:HP1_SOURCE_DOOR_ROUTE_CONFIG=Join-Path $PSScriptRoot 'portals.json'
-$previousWords = $env:HP1_TRACE_WORDS
-$env:HP1_TRACE_WORDS = if($TraceDoorUse){'1188,1342,1472'}else{'14,16,72'}
-Remove-Item Env:HP1_SOURCE_GAMEPLAY_GPU -ErrorAction SilentlyContinue
+$settings=@{
+    HP1_SOURCE_DOOR_ROUTE_CHECK='1'
+    HP1_SOURCE_DOOR_ROUTE_CSV=$routeCsv
+    HP1_SOURCE_DOOR_ROUTE_CONFIG=(Join-Path $PSScriptRoot 'portals.json')
+    HP1_TRACE_WORDS=$(if($TraceDoorUse){'1188,1342,1472'}elseif($TracePlayerLedge){'5320,5465,5727'}elseif($TraceMirrorScene){'113,125,267'}else{'14,16,72'})
+    HP1_SOURCE_GAMEPLAY_GPU=$null
+}
+$previous=@{}
+foreach($name in $settings.Keys){$previous[$name]=[Environment]::GetEnvironmentVariable($name)}
 try {
-    & (Join-Path $root 'tests/scenarios/probe-source-new-game.ps1') -Route DadaLesson -Executable $exe -OutputDirectory $run -CheckpointSave $save -ExportCheckpoints -TimeoutSeconds $TimeoutSeconds
+    foreach($name in $settings.Keys){
+        if($null -eq $settings[$name]){Remove-Item -LiteralPath ('Env:'+$name) -ErrorAction SilentlyContinue}
+        else{[Environment]::SetEnvironmentVariable($name,$settings[$name])}
+    }
+    & (Join-Path $root 'tests/scenarios/probe-source-new-game.ps1') -Route DadaLesson -Executable $exe -OutputDirectory $run -CheckpointSave $save -ExportCheckpoints -TraceProgress:$TraceMirrorScene -TimeoutSeconds $TimeoutSeconds
     $routeExit = $LASTEXITCODE
 } finally {
-    if ($null -eq $previousWords) { Remove-Item Env:HP1_TRACE_WORDS -ErrorAction SilentlyContinue }
-    else { $env:HP1_TRACE_WORDS = $previousWords }
+    foreach($name in $settings.Keys){
+        if($null -eq $previous[$name]){Remove-Item -LiteralPath ('Env:'+$name) -ErrorAction SilentlyContinue}
+        else{[Environment]::SetEnvironmentVariable($name,$previous[$name])}
+    }
     if (Test-Path -LiteralPath (Join-Path $run 'mirror.csv')) {
         & $Python -X utf8 -B (Join-Path $root 'tools/reverse/mirror_trace.py') $run
         $comparisonExit = $LASTEXITCODE

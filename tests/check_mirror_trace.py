@@ -1,5 +1,6 @@
 import csv
 import io
+import json
 from pathlib import Path
 import struct
 import sys
@@ -78,6 +79,17 @@ class MirrorTraceTests(unittest.TestCase):
         self.assertIsNone(run.zones.first_disagreement)
         self.assertEqual(run.prefix, [])
 
+    def test_cloak_refresh_requires_local_timer_increase(self):
+        names = (*FIELDS, "x", "y", "z", "cloak_timer")
+        for x, timer, expected in [(51200, 2027520, 3), (51200, 100000, None), (40000, 2027520, None)]:
+            out = io.StringIO()
+            writer = csv.writer(out)
+            writer.writerow(names)
+            for u, t in [(1, 200000), (3, timer)]:
+                writer.writerow((u, *COMPLETE[0][1:], x, 4129, 112640, t))
+            out.seek(0)
+            self.assertEqual(compare(out).cloak_pickups.get(16), expected)
+
     def test_shelf_pickup_requires_inventory_change_at_key(self):
         names = (*FIELDS, "x", "y", "z", "key")
         for at, was, now, confirmed in [((124796, 5650, 112966), 0, 1, True),
@@ -123,6 +135,118 @@ class MirrorTraceTests(unittest.TestCase):
         reopened = route(keys=(0, 0))
         self.assertIsNone(reopened.door89_unlock)
         self.assertEqual(reopened.door89_crossing, 104)
+
+    def test_route_door_destinations_match_placed_pal_waypoints(self):
+        from asl import read_wad_dpsx
+        from lookup import records
+        from inspect_dpsx import View, locate_actor_table, locate_level_header
+        wad = next(r for r in records(ROOT / "research/campaign/maps.tsv") if r["wad"] == CORRIDOR)
+        _, payload = read_wad_dpsx(wad)
+        view = View(payload)
+        flags, _, header = locate_level_header(view)
+        count, actors = locate_actor_table(view, flags, header)
+        waypoint_count = view.u32(header + 32)
+        waypoints = actors - waypoint_count * 36
+        base = ROOT / "tests/routes/m142"
+        portals = json.loads((base / "portals.json").read_bytes())
+        by_child = {}
+        for record, portal in portals.items():
+            self.assertLess(int(record), count)
+            offset = view.u32(actors + int(record) * 64 + 52)
+            self.assertLess(offset, waypoint_count * 36)
+            self.assertEqual(offset, portal["wp"] * 36)
+            position = struct.unpack_from("<3i", payload, waypoints + offset + 16)
+            self.assertEqual(list(position), portal["dest"])
+            self.assertNotIn(portal["child"], by_child)
+            by_child[portal["child"]] = position
+        with (base / "mirror-token-stool.csv").open(newline="") as stream:
+            for r in csv.DictReader(stream):
+                if r["kind"] == "door":
+                    x, _, z = by_child[int(r["record"])]
+                    self.assertEqual((int(r["dest_x"]), int(r["dest_z"])), (x, z))
+
+    def test_key82_capture_and_independent_door83_observations(self):
+        run = read_trace(ROOT / "docs/verification/m142-key82")
+        self.assertEqual(run.key_pickups.get(82), 3199)
+        self.assertIsNone(run.door_unlocks.get(83))
+        self.assertIsNone(run.door_crossings.get(83))
+        names = (*FIELDS, "kind", "actor", "x", "z", "key", "gate_cursor")
+        for destination, expected in [((79872, 43008), 104), ((71680, 38912), None)]:
+            out = io.StringIO()
+            writer = csv.writer(out)
+            writer.writerow(names)
+            for u, pos, key, pc in [(100, (47104, 6963), 1, 1478), (102, (47104, 6963), 0, 561),
+                                    (104, destination, 0, 1478)]:
+                writer.writerow((u, *COMPLETE[0][1:], "door", 83, *pos, key, pc))
+            out.seek(0)
+            result = compare(out)
+            self.assertEqual(result.door_unlocks.get(83), 102)
+            self.assertEqual(result.door_crossings.get(83), expected)
+            self.assertIsNone(result.door89_crossing)
+
+    def test_restore_key82_cross_door83_and_find_key80(self):
+        run = read_trace(ROOT / "docs/verification/m142-door83")
+        self.assertNotIn(82, run.key_pickups)  # Present in the input save.
+        self.assertEqual(run.cloak_pickups.get(55), 3105)
+        self.assertNotIn(16, run.cloak_pickups)
+        self.assertEqual(run.door_unlocks[83], 3363)
+        self.assertEqual(run.door_crossings[83], 3415)
+        self.assertEqual(run.key_pickups[80], 3987)
+        self.assertNotIn(81, run.door_crossings)
+        self.assertEqual(run.prefix, [])
+
+    def test_scene_dispatch_and_first_book_write_need_ordered_native_evidence(self):
+        def marker(update, scene, activation):
+            return f"M142_TRACE_SAMPLE update={update} scene={scene} activation={activation}\n"
+        target = "VMW actor=191 word=115 op=B1 sp=3 top=566968 pos=11501,4096,96260\n"
+        spawn = "VMW actor=191 word=117 op=D9 sp=1 top=265 pos=11501,4096,96260\n"
+        activate = f"PC_SCENE_ACTIVATED filename={BOOK} owner=1\n"
+        write = "PROGRESS_BIT id=160 value=1\n"
+        rows = [COMPLETE[0], (29, CORRIDOR, 0, 8, 1, 32768, 0, 52, -1, 0),
+                (30, BOOK, 1, 8, 1, 32768, 1, -1, -1, 0), *COMPLETE[4:]]
+        for vm, expected in [(target + spawn + activate + write, 5),
+                             (spawn + activate + write, 0),
+                             (target + marker(28, CORRIDOR, 0) + spawn + activate + write, 0),
+                             (target + spawn + write + activate, 2),
+                             (target + spawn + activate.replace(BOOK, CORRIDOR) + write, 2),
+                             (target + spawn + activate, 2)]:
+            zones = MirrorZones()
+            zones.read(io.StringIO(marker(29, CORRIDOR, 0) + vm + marker(30, BOOK, 1)))
+            self.assertEqual(len(compare(stream(rows), zones=zones).prefix), expected)
+        zones = MirrorZones()
+        zones.read(io.StringIO(marker(29, CORRIDOR, 0) + target + spawn + activate + write + marker(30, BOOK, 1)))
+        already_set = [rows[0], (*rows[1][:6], 1, *rows[1][7:]), *rows[2:]]
+        self.assertNotIn(2, compare(stream(already_set), zones=zones).observed)
+
+    def test_mirror_book_return_observed_from_key80(self):
+        run = read_trace(ROOT / "docs/verification/m142-mirror-return")
+        self.assertEqual(run.cloak_pickups[16], 3839)
+        self.assertEqual((run.door_unlocks[81], run.door_crossings[81]), (3993, 4045))
+        self.assertEqual(run.zones.first_equal[0], 4583)
+        self.assertEqual(run.last["return_control_updates"], 120)
+        self.assertEqual((run.last["scene"], run.last["checkpoint"], run.last["bit160"]), (CORRIDOR, 8, 1))
+        self.assertEqual(run.prefix, [])  # This capture has no direct scene 31 witness.
+
+    def test_recorded_mirror_dispatch_reaches_all_five_stages(self):
+        run = read_trace(ROOT / "docs/verification/m142-mirror-dispatch")
+        self.assertEqual(len(run.prefix), 5)
+        self.assertEqual(run.zones.dispatch.scene_spawn[0], 4583)
+        self.assertEqual(run.zones.dispatch.book_write[0], 5054)
+        self.assertEqual(run.last["return_control_updates"], 120)
+
+    def test_walk_approach_uses_current_attempt_and_reachable_height(self):
+        names = (*FIELDS, "step", "kind", "attempt", "x", "y", "z")
+        route = [("walk", 400, 1033, 0)]
+        out = io.StringIO()
+        writer = csv.writer(out)
+        writer.writerow(names)
+        for u, attempt, x, y in [(1, 0, 400, 1033), (3, 0, 399, 1033),
+                                  (5, 1, 400, 1033), (7, 1, 400, 4129), (9, 1, 800, 1033)]:
+            writer.writerow((u, *COMPLETE[0][1:], 0, "walk", attempt, x, y, 0))
+        out.seek(0)
+        result = compare(out, route)
+        self.assertEqual(result.walk.closest[0], 400)
+        self.assertEqual(result.walk.closest[1]["update"], 9)
 
     def test_each_prefix_and_evidence_locations(self):
         for count in range(6):

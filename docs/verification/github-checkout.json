@@ -49,5 +49,23 @@
     "inventory_scalar_30": 0,
     "key88_flag_1819": true,
     "door89_flag_1820": true
+  },
+  "mirror_return_update": {
+    "production_files_compared_with_both_exports": 825,
+    "python_regression_tests_passed": 80,
+    "campaign_index_reproduced": true,
+    "checkout_exe_sha256": "33B61461E196F1F8C0D10CF7E0D7382E69DE13493875A1CE2DC77A3F016A1FDF",
+    "checkpoint_sha256": "80627b686733f16e7f5016cd144de701ddb13f12bc6173ab09279bc4518fdb35",
+    "reload_exit": 0,
+    "reload": "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M002.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=121 front_frames=252",
+    "entrance": 8,
+    "flag160": true,
+    "recorded_five_stage_trace": "m142-mirror-dispatch",
+    "fresh_checkout_input_smoke": {
+      "limit_seconds": 60,
+      "last_update": 783,
+      "termination": "configured wall timeout",
+      "full_route_run_in": "canonical workspace"
+    }
   }
 }

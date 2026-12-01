@@ -1,0 +1,203 @@
+{
+  "seed_sha256": "73339b55bcbfed020bdfcd77592d7f5e9106ceb6a35a8000d6b9242bea18cd20",
+  "diagnostic_exe_sha256": "9E302EC208824EA550A9C2778DD1570E7B351EEA576CCCB2B114DFD9F64D5617",
+  "driver_header_sha256": "64521d66cf48bb7557ebb7a59628ee5e1ed87d43f62f25d8530969b774b39b97",
+  "route_sha256": "32a7b93c496d47b7840011128bbdf7f39f2a2f6b9ab6b9ad8fb36f55f51b8c61",
+  "events": {
+    "cloak16": {
+      "update": "3839",
+      "scene": "T1L4M002.WAD",
+      "checkpoint": "3",
+      "bit160": "0",
+      "key": "1",
+      "locked": "0",
+      "cloak_timer": "2084864",
+      "x": "50819",
+      "y": "4129",
+      "z": "112381",
+      "return_control_updates": "0"
+    },
+    "door81_spends_key": {
+      "update": "3993",
+      "scene": "T1L4M002.WAD",
+      "checkpoint": "3",
+      "bit160": "0",
+      "key": "0",
+      "locked": "1",
+      "cloak_timer": "1458176",
+      "x": "59392",
+      "y": "1033",
+      "z": "117555",
+      "return_control_updates": "0"
+    },
+    "door81_arrival": {
+      "update": "4045",
+      "scene": "T1L4M002.WAD",
+      "checkpoint": "3",
+      "bit160": "0",
+      "key": "0",
+      "locked": "1",
+      "cloak_timer": "1454080",
+      "x": "104448",
+      "y": "1033",
+      "z": "83968",
+      "return_control_updates": "0"
+    },
+    "last_corridor_sample": {
+      "update": "5053",
+      "scene": "T1L4M002.WAD",
+      "checkpoint": "8",
+      "bit160": "0",
+      "key": "0",
+      "locked": "1",
+      "cloak_timer": "0",
+      "x": "11840",
+      "y": "4105",
+      "z": "96252",
+      "return_control_updates": "0"
+    },
+    "book_arrival": {
+      "update": "5054",
+      "scene": "T1L1M007.WAD",
+      "checkpoint": "8",
+      "bit160": "1",
+      "key": "0",
+      "locked": "1",
+      "cloak_timer": "0",
+      "x": "0",
+      "y": "0",
+      "z": "0",
+      "return_control_updates": "0"
+    },
+    "corridor_return": {
+      "update": "6785",
+      "scene": "T1L4M002.WAD",
+      "checkpoint": "8",
+      "bit160": "1",
+      "key": "0",
+      "locked": "0",
+      "cloak_timer": "0",
+      "x": "69248",
+      "y": "1033",
+      "z": "15744",
+      "return_control_updates": "0"
+    },
+    "control_restored_120_updates": {
+      "update": "7229",
+      "scene": "T1L4M002.WAD",
+      "checkpoint": "8",
+      "bit160": "1",
+      "key": "0",
+      "locked": "0",
+      "cloak_timer": "0",
+      "x": "17760",
+      "y": "2057",
+      "z": "114749",
+      "return_control_updates": "120"
+    }
+  },
+  "checkpoints": {
+    "source-m142-door81-ready.sav": {
+      "sha256": "4ee72370f342ded64189e644996283d9457b86aaeb383896a376943e03ac6383",
+      "source_save": {
+        "scene": "T1L4M002.WAD",
+        "main_updates": 4045,
+        "scene_updates": 4045,
+        "source_fields_forced": 0,
+        "preparation": "33D88/17470",
+        "load_verified": false
+      },
+      "independent_load": "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M002.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=121 front_frames=252",
+      "production_sha256": "47B7961FF8F19E8C956707F3738F84557601879FEC5717DA3D9CB9EC69A94DCC",
+      "entrance": 3,
+      "keys": 0,
+      "progress_flags": {
+        "160": false,
+        "1815": true,
+        "1816": true,
+        "1817": true,
+        "1818": true,
+        "1819": true,
+        "1820": true
+      }
+    },
+    "source-m142-postmirror-ready.sav": {
+      "sha256": "80627b686733f16e7f5016cd144de701ddb13f12bc6173ab09279bc4518fdb35",
+      "source_save": {
+        "scene": "T1L4M002.WAD",
+        "main_updates": 7229,
+        "scene_updates": 445,
+        "source_fields_forced": 0,
+        "preparation": "33D88/17470",
+        "load_verified": false
+      },
+      "independent_load": "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M002.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=121 front_frames=252",
+      "production_sha256": "47B7961FF8F19E8C956707F3738F84557601879FEC5717DA3D9CB9EC69A94DCC",
+      "entrance": 8,
+      "keys": 0,
+      "progress_flags": {
+        "160": true,
+        "1815": true,
+        "1816": true,
+        "1817": true,
+        "1818": true,
+        "1819": true,
+        "1820": true
+      }
+    }
+  },
+  "strict_evidence_limits": [
+    "The first book sample already has flag 160 set. The CSV does not record the writing instruction.",
+    "No scene-31 child was sampled."
+  ],
+  "canonical_route_repeat": {
+    "driver_header_sha256": "7205415dff8d16cae2df86c6de7c53178cb2102774d0ae70395739dde9a80bfc",
+    "route_sha256": "36b5f1f2b2aee166b9f6b92aed12c58dc8f8f6d261f756209fba48bced50fe3c",
+    "diagnostic_exe_sha256": "9156916B63F691A1B8085FED3CB598D253DB2A47B75E56670443180A5FAD5CB0",
+    "book_update": "5054",
+    "returned_update": "6774",
+    "control_120_update": "7210"
+  },
+  "strict_sequence_replay": {
+    "seed_sha256": "73339b55bcbfed020bdfcd77592d7f5e9106ceb6a35a8000d6b9242bea18cd20",
+    "route_sha256": "36b5f1f2b2aee166b9f6b92aed12c58dc8f8f6d261f756209fba48bced50fe3c",
+    "driver_header_sha256": "7205415dff8d16cae2df86c6de7c53178cb2102774d0ae70395739dde9a80bfc",
+    "diagnostic_exe_sha256": "9156916B63F691A1B8085FED3CB598D253DB2A47B75E56670443180A5FAD5CB0",
+    "mirror_csv_sha256": "1646abc5346380a63173011a968505d0fa9f584042429c2b16a0ddf82b11d8d2",
+    "filtered_vm_sha256": "76653e4e8569380582824f76e90a23d9f21b764f559df9cd114f9e2d3f8ed03b",
+    "scene_owner": {
+      "placed_record": 191,
+      "script": 11,
+      "position": [
+        11501,
+        4096,
+        96260
+      ],
+      "local0_q12": 126976,
+      "scene_number": 31
+    },
+    "events": [
+      {
+        "event": "actual_cutscene_31_after_sample",
+        "update": 4583
+      },
+      {
+        "event": "M117_entrance8",
+        "update": 5054
+      },
+      {
+        "event": "progress_flag_160_write_after_book_activation",
+        "update": 5054
+      },
+      {
+        "event": "M142_entrance8",
+        "update": 6774
+      },
+      {
+        "event": "returned_control_120_updates",
+        "update": 7218
+      }
+    ],
+    "source_fields_forced": 0
+  }
+}

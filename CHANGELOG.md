@@ -2,6 +2,8 @@
 
 ## 2026-12-01
 
+Reached M142/8 after the mirror book, verified both new save states in separate processes, and expanded the door and ledge replay checks. [Mirror evidence](docs/verification/m142-mirror-return/run.json)
+
 Confirmed two routes through M142 door 89 and independent inventory/door-state reloads. Added trace checks, registered-handler scalar writes and door startup-lock detection. [Campaign evidence](docs/verification/m142-cloak85-door89/run.json)
 
 Updated the r713 engine to the M142 campaign baseline. Added the European ASL tools, campaign index, mirror traces, input route and original-code checks. [Current evidence](STATUS.md)

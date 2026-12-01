@@ -5487,6 +5487,8 @@
       "script": 43,
       "condition": "At 43:14-18 the actor waits until the player and the mirror have the same cell zone (actor field 110). It starts cutscene 31 and waits for its dialogue/cutscene sequence at 37-64.",
       "transition": "43:65-69 stores scalar 0 = entrance 8, requests scene 117. The mirror script has no independent cloak or bit160 check.",
+      "played_evidence": "docs/verification/m142-mirror-return/run.json",
+      "arrival_update": 5054,
       "pair_found_by_scan": true
     },
     {
@@ -5499,6 +5501,8 @@
       "condition": "1:64-69 compares entrance scalar 0 to local 3 = 8. Other StoryBook records have different selectors.",
       "progress": "1:77-81 writes bit 160 on entry to this branch, before the pages finish.",
       "transition": "1:224-228 writes entrance 8 and requests scene 142.",
+      "played_evidence": "docs/verification/m142-mirror-return/run.json",
+      "arrival_update": 6785,
       "pair_found_by_scan": true
     },
     {

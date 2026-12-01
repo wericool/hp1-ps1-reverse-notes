@@ -113,6 +113,14 @@ def route_notes():
     source = load(CAMPAIGN / "source-cloak-next-edges.json")
     receipt = "research/evidence/source-postcloak-book151-door3-result.json"
     played = load(ROOT / receipt)
+    mirror_receipt = "docs/verification/m142-mirror-return/run.json"
+    events = load(ROOT / mirror_receipt)["events"]
+    mirror_crossings = {}
+    for before, after in (("last_corridor_sample", "book_arrival"), ("book_arrival", "corridor_return")):
+        previous, arrival = events[before], events[after]
+        if int(previous["update"]) >= int(arrival["update"]) or int(arrival["bit160"]) != 1:
+            raise ValueError("Invalid mirror transition in the native run record")
+        mirror_crossings[previous["scene"], arrival["scene"], int(arrival["checkpoint"])] = int(arrival["update"])
     notes = []
     for edge in [*source["edges"], source["after_return"]["adjacent_candidate"]]:
         note = {"from": edge["from"] + ".WAD", "to": edge["to"] + ".WAD",
@@ -127,6 +135,10 @@ def route_notes():
                     and door["destination_entrance"] == 3):
                 raise ValueError("Post-cloak door evidence disagrees with the annotated route")
             note["played_evidence"] = receipt
+        crossing = mirror_crossings.get((note["from"], note["to"], note["entrance"]))
+        if crossing is not None:
+            note["played_evidence"] = mirror_receipt
+            note["arrival_update"] = crossing
         notes.append(note)
     return notes
 

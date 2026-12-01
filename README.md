@@ -1,6 +1,6 @@
 # Harry Potter and the Philosopher’s Stone (PS1) on Windows
 
-This repository contains the C++17 source for the native Windows port of the PAL PlayStation game, its reverse-engineering tools and campaign research. The current engine is r713. In the Forbidden Corridor, two input replays opened door 89 and reached waypoint 126. Harry then passed door 11. The next route under investigation leads to key 82 and door 83. [Run evidence](docs/verification/m142-cloak85-door89/run.json) · [Current status](STATUS.md)
+This repository contains the C++17 source for the native Windows port of the PAL PlayStation game, its reverse-engineering tools and campaign research. The current engine is r713. In the Forbidden Corridor, Harry passed doors 89, 83 and 81, entered the mirror book at M117/8 and returned to M142/8. A fresh process loaded the post-mirror checkpoint with story flag 160 set. [Gameplay and reload evidence](docs/verification/m142-mirror-return/run.json) · [Current status](STATUS.md)
 
 ## Build and play
 
@@ -18,7 +18,7 @@ The game stores this player's preferences and save in `local-data/player`. The s
 
 ## Continue development
 
-- [Current task](CONTINUE.md) and [campaign research](docs/CAMPAIGN.md). Check the recorded mirror run on a fresh checkout with `python -X utf8 tools/reverse/mirror_trace.py docs/verification/m142-cloak85-door89`. Exit 1 identifies an incomplete story sequence.
+- [Current task](CONTINUE.md) and [campaign research](docs/CAMPAIGN.md). Check the recorded mirror run on a fresh checkout with `python -X utf8 tools/reverse/mirror_trace.py docs/verification/m142-mirror-dispatch`. The report verifies all five events from cutscene 31 through the return of control.
 - [Engine](engine/full-src) and [production source list](engine/sources.json). These are shared by the public repository and private recovery mirror.
 - [Research tools](tools/reverse), [map transitions](research/campaign/transitions.json) and [EU ASL catalog](research/catalog/opcodes.tsv). Decoding script contents requires the extracted original game.
 - [Historical research](docs/history), [earlier validation](docs/validated) and [unfinished cold-start work](research/pending/cold-title/status.json).

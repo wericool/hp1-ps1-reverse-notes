@@ -22,12 +22,11 @@ struct NativeSceneActivationReceipt {
     std::string filename;
 };
 // Full Europe fingerprint qualifies the exact scalar/reset/dispatch words.
-inline bool plan_native_scene_entry(const std::filesystem::path& gam,std::uint64_t sequence,
+inline bool plan_native_scene_entry_reset_effects(const std::filesystem::path& gam,std::uint64_t sequence,
     const SelectedProgressImage& before,const NativeSceneTransitionGlobals& globals,
     SelectedProgressImage& after,NativeSceneTransitionGlobals& entry,std::string& error){
     SceneLoaderEntryProfile source;if(!prepare_scene_loader_entry(gam,source,error))return false;
-    if(!before.generation||globals.generation!=before.generation||!sequence||sequence<=before.last_sequence||sequence<=globals.last_sequence||!globals.known_78adc||globals.mode_78adc!=7||
-       !globals.callback_known||!globals.fade_known[0]||!globals.fade[0]){error="Native entry requires completed current mode7 source request";return false;}
+    if(!before.generation||globals.generation!=before.generation||!sequence||sequence<=before.last_sequence||sequence<=globals.last_sequence||!globals.known_78adc){error="Entry reset requires current source save/globals";return false;}
     NativeSceneEntryOrderProfile resetProfile;SelectedProgressImage raw;
     if(!prepare_native_scene_entry_order(gam,resetProfile,error)||!plan_native_scene_save_reset(resetProfile,before,sequence,raw,error))return false;
     auto shared=globals;
@@ -38,5 +37,23 @@ inline bool plan_native_scene_entry(const std::filesystem::path& gam,std::uint64
     for(unsigned i=0;i<3;++i)shared.fade_known[i]=1;
     shared.last_sequence=sequence;
     after=raw;entry=shared;error.clear();return true;
+}
+// Continue/ordinary admission still requires its original completed fade.
+inline bool plan_native_scene_entry_tail_effects(const std::filesystem::path& gam,std::uint64_t sequence,
+    const SelectedProgressImage& before,const NativeSceneTransitionGlobals& globals,
+    SelectedProgressImage& after,NativeSceneTransitionGlobals& entry,std::string& error){
+    SceneLoaderEntryProfile source;if(!prepare_scene_loader_entry(gam,source,error))return false;
+    if(!before.generation||globals.generation!=before.generation||!sequence||sequence<=before.last_sequence||sequence<=globals.last_sequence||!globals.known_78adc||
+       !globals.callback_known||!globals.fade_known[0]||!globals.fade[0]){error="Entry effects require current completed fade/source save";return false;}
+    return plan_native_scene_entry_reset_effects(gam,sequence,before,globals,after,entry,error);
+}
+// Full Europe fingerprint qualifies the exact scalar/reset/dispatch words.
+inline bool plan_native_scene_entry(const std::filesystem::path& gam,std::uint64_t sequence,
+    const SelectedProgressImage& before,const NativeSceneTransitionGlobals& globals,
+    SelectedProgressImage& after,NativeSceneTransitionGlobals& entry,std::string& error){
+    SceneLoaderEntryProfile source;if(!prepare_scene_loader_entry(gam,source,error))return false;
+    if(!before.generation||globals.generation!=before.generation||!sequence||sequence<=before.last_sequence||sequence<=globals.last_sequence||!globals.known_78adc||globals.mode_78adc!=7||
+       !globals.callback_known||!globals.fade_known[0]||!globals.fade[0]){error="Native entry requires completed current mode7 source request";return false;}
+    return plan_native_scene_entry_tail_effects(gam,sequence,before,globals,after,entry,error);
 }
 }

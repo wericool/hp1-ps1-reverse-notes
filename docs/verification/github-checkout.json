@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-01",
+  "checkout": "public source kit; identical production source in the private mirror",
+  "build": {
+    "clean_compiled_units": 178,
+    "production_source_files": 825
+  },
+  "recreated_menu_images_pixel_hashes_verified": 3,
+  "normal_player_profile": {
+    "window": "Harry Potter",
+    "responded": true,
+    "close_exit": 0
+  },
+  "python_regression_tests_passed": 68,
+  "campaign_index_rebuilt": {
+    "wads": 59,
+    "request_sites": 312,
+    "door_parents": 117,
+    "candidate_transitions": 103,
+    "partial_wads": 2
+  },
+  "original_reference_checks": {
+    "mode_pad_edges": 22530,
+    "pause_release": 3026,
+    "modal_primary": 10883,
+    "load_menu_entry": 731650,
+    "load_menu_screen_init": 2049,
+    "signed_remainder": 49184,
+    "failures": 0
+  },
+  "short_replay": {
+    "start": "M142/3",
+    "time_limit_seconds": 25,
+    "last_update": 207,
+    "zone_comparisons": 208,
+    "termination": "diagnostic time limit",
+    "shelf_pickup_replayed_in_this_short_run": false
+  },
+  "full_shelf_run": "m142-key88/run.json"
+}

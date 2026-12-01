@@ -33,4 +33,8 @@ bool load_source_camera_tables(const std::filesystem::path&,SourceCameraTables&,
 // waypoint interpolation is guessed. Failure leaves output unchanged.
 bool prepare_source_camera_view(const SourceCameraTables&,const ActorInstancePose&,
                                 SourceCameraView&,std::string& error);
+// Original13C90 alone consumes the already-written78994 eye cache. It does
+// not run240D4 or derive a new eye from this frame's camera focus.
+bool prepare_source_camera_view_from_eye(const SourceCameraTables&,const ActorInstancePose&,
+    const std::array<std::int32_t,3>& eye,SourceCameraView&,std::string& error);
 } // namespace hp1native

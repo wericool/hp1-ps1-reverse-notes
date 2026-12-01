@@ -1,3 +1,4 @@
+#include "native-ui-tail-stamp.h"
 #include "process_frame_budget.h"
 #include "front_end_heap.h"
 #include "trop_load.h"
@@ -114,6 +115,13 @@ bool begin_process_main_frame_loop(const ProcessFrameBudgetProfile& p,const Proc
     auto next=before;next.budget=256;next.previous_sample=c.presentation_counter_78afc;
     next.main_loop_entry_sequence=next.last_sequence=c.order.sequence;ProcessFrameBudgetAccess::state(owner)=next;error.clear();return true;
 }
+bool stamp_process_frame_previous(const ProcessFrameBudgetProfile& source,const ProcessMainStampCall& call,OwnedProcessFrameBudget& owner,std::string& error){
+    if(!admit(source,call.order,owner,0x54094,error))return false;
+    const auto& old=owner.snapshot();
+    if(!call.sample_known||old.step_open||old.loop_open||call.order.sequence==UINT64_MAX){error="UI54094 requires actual sample and same closed process";return false;}
+    auto next=old;next.previous_sample=call.presentation_counter_78afc;next.last_sequence=call.order.sequence;
+    ProcessFrameBudgetAccess::state(owner)=std::move(next);error.clear();return true;
+}
 bool initialize_process_native_random(const ProcessFrameBudgetProfile& profile,std::uint64_t process,
     std::uint32_t seed,OwnedProcessFrameBudget& owner,std::string& error){
     const auto& before=owner.snapshot();
@@ -228,7 +236,7 @@ bool inherit_process_word167(const ProcessFrameBudgetProfile& p,const OwnedProce
 }
 bool store_front_end_word_7b584(const ProcessFrameBudgetProfile& p,const ProcessBudgetCall& c,std::uint32_t value,OwnedProcessFrameBudget& owner,std::string& e){
     e.clear();const auto& s=owner.snapshot();
-    if(!ProcessFrameBudgetAccess::ready(p)||!c.observed||(c.source_pc!=0x1271c&&c.source_pc!=0x1280c&&c.source_pc!=0x244d8&&c.source_pc!=0x25d50)||
+    if(!ProcessFrameBudgetAccess::ready(p)||!c.observed||(c.source_pc!=0x1271c&&c.source_pc!=0x1280c&&c.source_pc!=0x24478&&c.source_pc!=0x244d8&&c.source_pc!=0x25d50)||
        !s.initialized||!c.process_id||s.process_id!=c.process_id||c.sequence<=s.last_sequence||s.step_open||s.loop_open)
         return fail(e,"Title word 0x7B584 requires the initialized process at a closed boundary");
     auto next=s;next.word_7b584_known=true;next.word_7b584=value;next.last_sequence=c.sequence;
@@ -237,9 +245,9 @@ bool store_front_end_word_7b584(const ProcessFrameBudgetProfile& p,const Process
 bool set_process_motor_words(const ProcessFrameBudgetProfile& p,const ProcessBudgetCall& c,std::uint32_t timer,
     std::uint32_t level,std::uint32_t delta,OwnedProcessFrameBudget& owner,std::string& e){
     e.clear();const auto& s=owner.snapshot();
-    if(!ProcessFrameBudgetAccess::ready(p)||!c.observed||(c.source_pc!=0x2b5c8&&c.source_pc!=0x2b698)||!s.initialized||!s.actor_tail_known||
+    if(!ProcessFrameBudgetAccess::ready(p)||!c.observed||(c.source_pc!=0x2b5c8&&c.source_pc!=0x2b698&&c.source_pc!=0x318b8)||(c.source_pc==0x318b8&&(timer||level||delta))||!s.initialized||!s.actor_tail_known||
        !c.process_id||s.process_id!=c.process_id||c.sequence<=s.last_sequence||s.step_open||s.loop_open)
-        return fail(e,"Pause motor words require the initialized process at a closed boundary");
+        return fail(e,"Menu motor words require the initialized process at a closed boundary");
     auto next=s;next.timer_78e0c=timer;next.brightness_78df8=level;next.brightness_delta_78dfc=delta;next.last_sequence=c.sequence;
     ProcessFrameBudgetAccess::state(owner)=next;return true;
 }

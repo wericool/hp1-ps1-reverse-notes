@@ -19,7 +19,10 @@ public:
         const auto* pools=w->actor_pools();const auto* g=w->actor_globals();const auto* pad=w->primary_input();const auto* text=w->dialogue_window();const auto* save=w->progress();NativeActorUpdateOrder order;std::string error;
         if(!pools||!g||!pad||!pad->pad_known||!text||!save||!w->snapshot_actor_update_order(order,error))throw std::runtime_error("Attic current source owners unavailable");
         const auto m=std::find_if(order.normal.begin(),order.normal.end(),[&](const auto& a){return a.slot==pools->shared_words[9][1];});NativeActorVmSnapshot player,table,race;
-        if(m==order.normal.end()||!w->snapshot_actor_vm(gam,m->record_index,player,error)||player.state.local_count<=63||!w->snapshot_actor_vm(gam,135,table,error)||table.entry.script_index!=26||!w->snapshot_actor_vm(gam,24,race,error)||race.entry.script_index!=7||race.state.local_count<6)throw std::runtime_error("Attic actual player/lift/Peeves unavailable: "+error);
+        if(m==order.normal.end()||!w->snapshot_actor_vm(gam,m->record_index,player,error)||player.state.local_count<=63||!w->snapshot_actor_vm(gam,135,table,error)||table.entry.script_index!=26)throw std::runtime_error("Attic actual player/lift unavailable: "+error);
+        const bool raceKnown=w->snapshot_actor_vm(gam,24,race,error)&&race.entry.script_index==7&&race.state.local_count>=6;
+        // The race observer checks the winning script and the spawned cloak once Peeves retires.
+        if(!raceKnown&&!race_input_.active())throw std::runtime_error("Attic original Peeves unavailable before race");
         bool statue_done=statue_.done();if(race_input_.enabled()){const auto* progress=w->gameplay_progress();NativeActorVmSnapshot completed;bool a=false,b=false;if(!progress||!hp1_native::gameplay::progress_bit(*progress,1731,a)||!a||!hp1_native::gameplay::progress_bit(*progress,1732,b)||!b||!w->snapshot_actor_vm(gam,134,completed,error)||completed.entry.script_index!=25||completed.state.local_count!=82||completed.state.locals[46]!=4096)throw std::runtime_error("Peeves saved upper statue/table progress differs");statue_done=true;}
         const auto& p=player.state.position_q12;const auto& q=table.state.position_q12;const bool locked=g->values[4]||g->values[12]||g->script_frame_counter||text->active||player.state.locals[63];
         const auto& pool=pools->normal;const auto at=std::size_t(player.slot-pool.base);if(!callback_bytes_known(pool.bytes,pool.byte_known,at+0xe8,4)||!callback_bytes_known(pool.bytes,pool.byte_known,at+0xee,2))throw std::runtime_error("Attic real floor unknown");
@@ -30,8 +33,8 @@ public:
         if(top_&&!landed_&&(type&3)==1&&floor>20000&&p[2]>61000&&std::abs(p[1]-floor)<200&&g->values[16]<=0){landed_=true;std::cout<<"PC_MAIN_ATTIC_HIGH_LANDING update="<<u<<" floor="<<floor<<" source_fields_forced=0\n";}
         if(top_&&!warp_){NativeActorVmSnapshot door;if(!w->snapshot_actor_vm(gam,25,door,error)||door.entry.script_index!=11||door.state.local_count<17||door.state.locals[0]!=0||door.state.locals[1]!=21*4096)throw std::runtime_error("Original automatic attic Doorway21 unavailable");if(!used_&&locked&&std::hypot(double(p[0])-door.state.position_q12[0],double(p[2])-door.state.position_q12[2])<2000&&std::abs(p[1]-door.state.position_q12[1])<2500){used_=true;std::cout<<"PC_MAIN_ATTIC_AUTO_DOOR_ENTER update="<<u<<" door_cursor="<<door.state.cursor<<" source_floor="<<floor<<" source_fields_forced=0\n";}}
         if(used_&&!warp_&&p[0]>85000&&p[2]>120000&&p[1]>16000&&p[1]<19000){warp_=u;std::cout<<"PC_MAIN_ATTIC_SOURCE_WARP update="<<u<<" destination_wp112=1 source_fields_forced=0\n";}
-        if(warp_){saw_lock_=saw_lock_||locked;if(race.state.cursor!=1006&&!race_started_){race_started_=true;std::cout<<"PC_MAIN_ATTIC_RACE_ENTERED update="<<u<<" cursor="<<race.state.cursor<<" source_fields_forced=0\n";}if(locked)control_.reset();else if(saw_lock_&&race_started_&&!control_){control_=u;std::cout<<"PC_MAIN_ATTIC_RACE_CONTROL update="<<u<<" source_fields_forced=0\n";}}
-        if(race_input_.enabled()&&(race_input_.active()||(warp_&&control_)))mask_=race_input_.input(s,gam,player,locked);
+        if(warp_&&raceKnown){saw_lock_=saw_lock_||locked;if(race.state.cursor!=1006&&!race_started_){race_started_=true;std::cout<<"PC_MAIN_ATTIC_RACE_ENTERED update="<<u<<" cursor="<<race.state.cursor<<" source_fields_forced=0\n";}if(locked)control_.reset();else if(saw_lock_&&race_started_&&!control_){control_=u;std::cout<<"PC_MAIN_ATTIC_RACE_CONTROL update="<<u<<" source_fields_forced=0\n";}}
+        if(race_input_.enabled()&&(race_input_.active()||(warp_&&control_)))mask_=race_input_.input(s,gam,player,locked,order);
         else if(!statue_done)mask_=statue_.input(s,gam,player,locked);
         else if(!locked&&!warp_){
             std::array<std::int32_t,2> goal;
@@ -40,7 +43,7 @@ public:
             navigation_.reset_route_steering();mask_|=navigation_.steer_route_input(p,goal,pad->pad.camera_yaw,u);
         }
         std::uint32_t health=0;for(unsigned b=0;b<4;++b){if(!save->primary_known[0x560+b])throw std::runtime_error("Attic health unknown");health|=std::uint32_t(save->primary[0x560+b])<<(8*b);}
-        trace_<<u<<','<<p[0]<<','<<p[1]<<','<<p[2]<<','<<locked<<','<<mask_<<','<<statue_done<<','<<boarded_<<','<<top_<<','<<landed_<<','<<used_<<','<<bool(warp_)<<','<<floor<<','<<type<<','<<support<<','<<q[0]<<','<<q[1]<<','<<q[2]<<','<<race.state.cursor<<','<<race_started_<<','<<race.state.locals[5]<<','<<bool(control_)<<','<<health<<'\n';trace_.flush();
+        trace_<<u<<','<<p[0]<<','<<p[1]<<','<<p[2]<<','<<locked<<','<<mask_<<','<<statue_done<<','<<boarded_<<','<<top_<<','<<landed_<<','<<used_<<','<<bool(warp_)<<','<<floor<<','<<type<<','<<support<<','<<q[0]<<','<<q[1]<<','<<q[2]<<','<<(raceKnown?std::to_string(race.state.cursor):"")<<','<<race_started_<<','<<(raceKnown?std::to_string(race.state.locals[5]):"")<<','<<bool(control_)<<','<<health<<'\n';trace_.flush();
         if(!health||u>7500)throw std::runtime_error("Attic ordinary input death/budget boundary");
         return mask_;
     }

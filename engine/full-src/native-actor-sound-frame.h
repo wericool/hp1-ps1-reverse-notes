@@ -6,7 +6,8 @@
 #include "source_angles.h"
 #include <vector>
 namespace hp1native {
-// Source 0x3684C for one actor whose group is active (B8!=0, BC!=0, A0&0x800000 clear).
+// Source3684C for an active group. A0&800000 first needs the live mode-kept
+// comparison above; the remaining positional/group logic is shared unchanged.
 // Exactly recovered here: listener distance (0x4CF7C), near/far high-bit selection,
 // the 0x4B784 whole-group walk and its returned active-channel mask (members with a
 // descriptor and member+0x1C&8), and the B8 lifecycle: 369AC..369DC store the returned mask
@@ -23,11 +24,27 @@ namespace hp1native {
 // Voice completion (clearing member+0x1C&8): scene-manager streams since item 79
 // (NativeAudioStartupContext::complete_native_stream_member); other voices stay active.
 struct QuantumActorSoundFrame {
+    NativeAudioStartupContext* mode_owner=nullptr; // borrowed current owner, not another mode/global copy
+    unsigned mode_kept_groups=0;
+    static bool mode_kept(void* p,const ActorPoolRegion&,std::size_t,std::uint32_t,std::string& error){
+        auto& self=*static_cast<QuantumActorSoundFrame*>(p);std::uint32_t mask=0,index=0;
+        if(!self.mode_owner||!self.mode_owner->read_sound_mode_mask(mask,error)){
+            if(error.empty())error="Actor mode comparison lacks actual4CA0C owner";
+            return false;
+        }
+        if(!mask||!self.mode_owner->remap_index(index)||mask!=(1u<<(index&31u))){
+            error="Actor mode group was not kept by actual36898 mask/index comparison";return false;
+        }
+        ++self.mode_kept_groups;error.clear();return true;
+    }
     bool cold_start_listener=false;unsigned cold_start_distances=0; // r607 item 136
     const SourceAudioSpatialProfile* spatial=nullptr;
     const SourceAudioListener* listener=nullptr;
     const NativeAudioStartupSnapshot* audio=nullptr; // same live managers, selected by original actor AF
     std::uint64_t process_id=0,primary_lifetime=0,actor_pass_ordinal=0;
+    bool listener_limit_known=false;
+    std::uint64_t listener_limit=0;
+    std::uint64_t listener_observation_limit()const noexcept{return listener_limit_known?listener_limit:actor_pass_ordinal-1;}
     const std::vector<NativeFrontEndSoundRequest>* front_end=nullptr; // committed ASL 0xD0 requests
     const SourceAngleTable* angles=nullptr;   // 5D734 table for the 4CF7C angle
     mutable std::vector<NativeStreamGain> stream_gains; // manager-2 groups' 3684C / 4D0EC volume pairs this pass
@@ -97,7 +114,7 @@ struct QuantumActorSoundFrame {
             else if(self.spatial&&self.listener&&self.angles&&rd(0x34,pos[0])&&rd(0x38,pos[1])&&rd(0x3c,pos[2])){
                 const auto* listener=self.listener;std::uint32_t distance=0;std::string why;std::int32_t angle=0;
                 const auto shift6=[](std::uint32_t a,std::int32_t b){const auto d=std::int32_t(a-std::uint32_t(b));return d>=0?d/64:-((-d+63)/64);};
-                if(listener->known&&listener->owner==self.process_id&&listener->generation==self.primary_lifetime&&listener->quantum+1==self.actor_pass_ordinal&&
+                if(source_audio_listener_owned_at(*listener,self.process_id,self.primary_lifetime,self.listener_observation_limit())&&
                    source_audio_distance(*self.spatial,*listener,{std::int32_t(pos[0]),std::int32_t(pos[1]),std::int32_t(pos[2])},distance,why)&&
                    source_atan2(*self.angles,shift6(pos[0],listener->position[0]),shift6(pos[2],listener->position[2]),angle))
                     self.effect_gains.push_back({slot,stream_gain(slot,distance,nearDistance,farDistance,(angle-listener->angles[1])&0xfff)});
@@ -128,7 +145,7 @@ struct QuantumActorSoundFrame {
             const auto* listener=self.listener;
             // r607 item 136 NATIVE POLICY: a cold start (no pass has produced the 0x240D4 cache yet) treats every live sound as at the
             // listener (distance 0) for that one pass; every later pass uses the real cache.
-            const bool liveListener=listener->known&&listener->owner==self.process_id&&listener->generation==self.primary_lifetime&&listener->quantum+1==self.actor_pass_ordinal;
+            const bool liveListener=source_audio_listener_owned_at(*listener,self.process_id,self.primary_lifetime,self.listener_observation_limit());
             if(!liveListener&&self.cold_start_listener){++self.cold_start_distances;}else{
             if(!liveListener)return refuse("retained listener (0x240D4 cache) unavailable or foreign for this pass");
             for(unsigned axis=0;axis<3;++axis)if(!word(region.bytes,region.byte_known,at+0x34+4*axis,4,pos[axis]))return refuse("actor position unknown");

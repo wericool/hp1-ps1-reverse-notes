@@ -44,9 +44,9 @@ struct NativeWorldBlendDomain {
 // suffix therefore restores the descriptor TPAGE, including on the
 // flag4 quad branch which uses a second textured darkening packet.
 // No other submission can occur between these two linked packets.
-// The A0 bit10 first pass (21440..21838) remains a separate proof domain.
-inline bool native_actor_material_suffix_known(bool fade_observed,std::uint32_t fade,std::uint32_t flags_a0)noexcept{
-    return fade_observed&&(fade==4096||(fade<4096&&!(flags_a0&0x10u)));
+// Callers also account for the optional reflection prepass independently.
+inline bool native_actor_material_suffix_known(bool fade_observed,std::uint32_t fade)noexcept{
+    return fade_observed&&fade<=4096;
 }
 inline bool observe_native_map_blends(const DpsxLoadPrefixSnapshot& scene,const std::vector<std::array<std::uint8_t,12>>& descriptors,
     NativeWorldBlendDomain& domain,std::string& error){

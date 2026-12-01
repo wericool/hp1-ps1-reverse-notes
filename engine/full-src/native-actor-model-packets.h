@@ -2,6 +2,8 @@
 #include "native-actor-normal-packets.h"
 #include "native-actor-environment-uv.h"
 namespace hp1native {
+// 21440..21838 writes this TPAGE into every emitted reflection triangle or quad.
+inline constexpr std::uint16_t native_actor_reflection_tpage=0x3f;
 class NativeActorEnvironmentPacketProfile {
     bool ready_=false;
     friend bool prepare_native_actor_environment_packets(const std::filesystem::path&,NativeActorEnvironmentPacketProfile&,std::string&);
@@ -41,7 +43,7 @@ inline bool plan_native_actor_environment_packets(const NativeRigidActorOrderPro
             if((source.pass_flags&2u)?(face.flags&1u):(source.pass_flags&4u))selected.bucket+=512;
             if(selected.bucket>=1024||!next.table.known.test(selected.bucket)){return fail("Environment OT head unknown/outside current owner");}next.keys.push_back(selected);
             for(unsigned j=0;j<count;++j){const auto vertex=face.indices[j];if(!source.environment_uv||!source.environment_known||source.environment_uv->size()!=source.environment_known->size()||vertex>=source.environment_uv->size()||!source.environment_known->at(vertex))return fail("Environment UV producer halfword unknown");emit(12+12*j,2,source.environment_uv->at(vertex));}
-            emit(26,2,0x3f);emit(14,2,0x503c);
+            emit(26,2,native_actor_reflection_tpage);emit(14,2,0x503c);
             for(unsigned j=1;j<count;++j){emit(4+12*j,4,0x00808080);}emit(4,4,quad?0x3e808080u:0x36808080u);const auto old=next.table.words[selected.bucket];emit(0,4,old|(quad?0x0c000000u:0x09000000u));next.table.words[selected.bucket]=next.cursor;next.cursor+=quad?52:40;++next.emitted;if(std::uint64_t(next.cursor-in.cursor)>in.capacity)return fail("Environment packet cursor exceeds SAME arena");
         }
         out=std::move(next);error.clear();return true;

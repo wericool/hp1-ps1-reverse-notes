@@ -2,6 +2,7 @@
 #include "selected_wad_stream.h"
 #include "native_font_palette.h"
 #include <array>
+#include <optional>
 namespace hp1native {
 class RendererD3D11;
 class OwnedTpsxLoadPrefix;
@@ -49,6 +50,21 @@ class OwnedFinuLoadPrefix {
     friend struct NativeFinuRuntimeAccess;
 public:const FinuLoadPrefixSnapshot& snapshot()const noexcept{return state_;}
 };
+// Only a privately admitted native mode2 entry can bind this capability to
+//its actual FINU/TPSX/archive/heap and retained process policy. Default and
+//foreign tokens confer no handler-return admission.
+class NativeMode2FinuPolicy {
+    const OwnedTpsxLoadPrefix* texture_=nullptr;const OwnedFrontEndHeap* heap_=nullptr;
+    const OwnedSelectedWadStream* stream_=nullptr;const OwnedFinuLoadPrefix* font_=nullptr;
+    std::uint64_t process_=0,entry_=0;std::uint32_t policy_=0;
+    NativeMode2FinuPolicy(const OwnedTpsxLoadPrefix& texture,const OwnedFrontEndHeap& heap,
+        const OwnedSelectedWadStream& stream,const OwnedFinuLoadPrefix& font,std::uint64_t process,std::uint64_t entry,std::uint32_t policy)
+        :texture_(&texture),heap_(&heap),stream_(&stream),font_(&font),process_(process),entry_(entry),policy_(policy){}
+    friend class NativeColdSceneContext;
+    friend bool complete_finu_resource_mode2(const FinuLoadPrefixProfile&,std::uint64_t,RendererD3D11&,
+        const OwnedTpsxLoadPrefix&,const OwnedFrontEndHeap&,OwnedSelectedWadStream&,OwnedFinuLoadPrefix&,const NativeMode2FinuPolicy&,std::string&);
+public:NativeMode2FinuPolicy()=default;
+};
 bool prepare_finu_load_prefix(const std::filesystem::path&,FinuLoadPrefixProfile&,std::string&);
 // Actual17B1C..17B80: declared read and three107D4 allocations. PendingFINU
 // remains blocked; no font/GPU/caller completion is minted. Native RAM/budget
@@ -80,5 +96,11 @@ bool upload_finu_icons(const FinuLoadPrefixProfile&,std::uint64_t sequence,Rende
 // Only this private completed FINU owner can acknowledge the exact stream.
 bool complete_finu_resource(const FinuLoadPrefixProfile&,std::uint64_t sequence,RendererD3D11&,
     const OwnedTpsxLoadPrefix&,const OwnedFrontEndHeap&,OwnedSelectedWadStream&,OwnedFinuLoadPrefix&,std::string&);
+bool complete_finu_resource_mode2(const FinuLoadPrefixProfile&,std::uint64_t sequence,RendererD3D11&,
+    const OwnedTpsxLoadPrefix&,const OwnedFrontEndHeap&,OwnedSelectedWadStream&,OwnedFinuLoadPrefix&,
+    const NativeMode2FinuPolicy&,std::string&);
+// Pure original17DEC..17E54 scalar branch;does not qualify live resources.
+bool plan_finu_mode_tail(const FinuLoadPrefixProfile&,std::uint32_t mode,const std::optional<std::uint32_t>& policy,
+    std::vector<FinuWrite>& writes,std::string&);
 
 }

@@ -29,6 +29,7 @@ inline bool arm_native_menu_pulse(const NativeMenuTextProfile& profile,NativeMen
 }
 struct NativeMenuTextRequest {
     std::uint32_t callee=0,value=0,current=0,flags=0,x=0;
+    std::uint32_t blue=0,alignment=0; //19D98: red=value,green=current,blue;nonzero alignment=right.
 };
 struct NativeMenuTextPlan {NativeFinuStringPlan text;NativeMenuPulseState pulse;std::vector<FinuWrite> writes;unsigned shade=0;};
 inline bool plan_native_menu_text(const NativeMenuTextProfile& profile,const NativeFinuGlyphProfile& glyphProfile,
@@ -37,6 +38,7 @@ inline bool plan_native_menu_text(const NativeMenuTextProfile& profile,const Nat
     if(!profile.ready()){error="Menu text source unqualified";return false;}
     try{NativeMenuTextPlan next;next.pulse=pulse;bool centered=false,right=false;unsigned shade=128;
         if(call.callee==0x1a044)centered=true;
+        else if(call.callee==0x19d98){right=call.alignment!=0;shade=call.value&255;}
         else if(call.callee==0x19ecc){centered=true;shade=call.value==call.current?140:80;}
         else if(call.callee==0x19f44){right=(call.flags&1)!=0;
             if(call.value!=call.current)shade=64;
@@ -54,7 +56,8 @@ inline bool plan_native_menu_text(const NativeMenuTextProfile& profile,const Nat
         next.shade=shade;
         if(centered){if(!plan_native_hud_centered(profile.centered,glyphProfile,input,text,next.text,error,shade*0x010101u))return false;}
         else{NativeWindowTextPlan raw;if(!input.font){error="Menu raw text needs actual FINU owner";return false;}raw.font=*input.font;raw.cursor=input.cursor;raw.head=input.head;
-            if(!append_native_window_flat_text(glyphProfile,input,text,call.x,input.y,shade,right,raw,error))return false;
+            const auto colour=call.callee==0x19d98?((call.value&255)|((call.current&255)<<8)|((call.blue&255)<<16)):(shade&255)*0x010101u;
+            if(!append_native_window_colour_text(glyphProfile,input,text,call.x,input.y,colour,right,raw,error))return false;
             std::uint32_t width=0;for(const auto g:text){if(!g)break;width+=native_finu_detail::read(input.font->payload,16ull+8ull*g,1);}
             next.text.font=std::move(raw.font);next.text.writes=std::move(raw.writes);next.text.glyph_commands=std::move(raw.glyph_commands);next.text.cursor=raw.cursor;next.text.head=raw.head;next.text.final_x=right?call.x:call.x+width;next.text.glyphs=raw.glyphs;next.text.emitted=raw.emitted;next.text.hits=raw.hits;next.text.misses=raw.misses;next.text.full=raw.full;next.text.known=true;
         }
@@ -69,12 +72,13 @@ inline bool plan_native_menu_text_calls(const NativeMenuTextProfile& profile,con
     const NativeMenuPulseState& pulse,NativeMenuTextCallsPlan& out,std::string& error){
     if(!profile.ready()||!input.font||!common.source_bytes||calls.calls.size()>4096){error="Menu call stream needs qualified source/FINU/common text and bounded calls";return false;}
     try{NativeMenuTextCallsPlan next;next.rendered.pulse=pulse;next.rendered.text.font=*input.font;next.rendered.text.cursor=input.cursor;next.rendered.text.head=input.head;
-        for(const auto& call:calls.calls){if(call.pc!=native_menu_text&&call.pc!=native_menu_option&&call.pc!=native_options_option4){
+        for(const auto& call:calls.calls){if(call.pc!=native_menu_text&&call.pc!=native_menu_option&&call.pc!=native_options_option4&&call.pc!=0x19d98){
                 if(call.pc==native_menu_sound||call.pc==native_menu_sound_play||call.pc==native_options_volume||call.pc==native_options_sound_mode||call.pc==native_options_display){next.effects.push_back(call);continue;}
                 error="Menu GPU text stream has remaining non-text draw/caller: "+std::to_string(call.pc);return false;
             }
             if(call.a[0]>=common.entries.size()){error="Menu common string id out of source bounds";return false;}
             NativeMenuTextRequest request{call.pc,call.a[2],call.a[3],call.a[4],call.a[5]};
+            if(call.pc==0x19d98){request.blue=call.a[4];request.alignment=call.a[5];request.x=call.arg6;}
             input.font=&next.rendered.text.font;input.cursor=next.rendered.text.cursor;input.head=next.rendered.text.head;input.y=call.a[1];NativeMenuTextPlan label;
             if(!plan_native_menu_text(profile,glyphProfile,input,common.entries[call.a[0]].glyphs,request,next.rendered.pulse,label,error))return false;
             next.rendered.pulse=label.pulse;next.rendered.shade=label.shade;next.rendered.writes.insert(next.rendered.writes.end(),label.writes.begin(),label.writes.end());

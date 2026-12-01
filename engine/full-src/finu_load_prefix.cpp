@@ -131,9 +131,20 @@ bool initialize_finu_glyph_metadata(const FinuLoadPrefixProfile& p,std::uint64_t
         out=std::move(next);return true;
     }catch(const std::bad_alloc&){return fail(e,"FINU metadata allocation refused before publication");}
 }
-bool complete_finu_resource(const FinuLoadPrefixProfile& p,std::uint64_t sequence,RendererD3D11& renderer,
+bool plan_finu_mode_tail(const FinuLoadPrefixProfile& p,std::uint32_t mode,const std::optional<std::uint32_t>& policy,
+    std::vector<FinuWrite>& writes,std::string& e){
+    if(!FinuLoadPrefixAccess::ready(p))return fail(e,"FINU mode tail source unavailable");
+    if(mode==2&&!policy)return fail(e,"FINU17E0C requires actual known7944C producer before mode2 test");
+    const bool publish=std::uint32_t(mode-3u)<2u||(mode==2&&*policy!=0);
+    try{
+        std::vector<FinuWrite> next;
+        if(publish)next={{0x17E3C,0x78E90,0x1ED800,4},{0x17E44,0x78E94,0x1EB000,4},{0x17E48,0x79190,1,4}};
+        writes=std::move(next);e.clear();return true;
+    }catch(const std::bad_alloc&){return fail(e,"FINU scalar-tail allocation refused before publication");}
+}
+static bool complete_finu_resource_impl(const FinuLoadPrefixProfile& p,std::uint64_t sequence,RendererD3D11& renderer,
     const OwnedTpsxLoadPrefix& tpsx,const OwnedFrontEndHeap& heap,OwnedSelectedWadStream& archive,
-    OwnedFinuLoadPrefix& out,std::string& e){
+    OwnedFinuLoadPrefix& out,const std::optional<std::uint32_t>& mode2Policy,std::string& e){
     e.clear();const auto& f=out.snapshot();const auto& t=tpsx.snapshot();const auto& a=archive.snapshot();
     const auto& bytes=SelectedWadStreamAccess::image(archive);
     if(!FinuLoadPrefixAccess::ready(p)||!f.known||!f.icons_uploaded||f.handler_returned||f.next_source_address!=0x17DEC||
@@ -147,24 +158,29 @@ bool complete_finu_resource(const FinuLoadPrefixProfile& p,std::uint64_t sequenc
        !std::equal(f.original_bytes.begin(),f.original_bytes.end(),bytes->begin()+static_cast<std::size_t>(a.payload_offset))||
        !sequence||sequence<=f.last_sequence||sequence<=a.last_sequence||sequence<=t.last_sequence||sequence<=heap.snapshot().last_sequence)
         return fail(e,"FINU actual completed resources/current stream/TPSX/heap/order unavailable");
-    // Original unsigned(mode-3)<2 bypasses the7944C load for3/4 only. An
-    // actual producer for that word is still absent; no default-zero receipt.
-    // r607: any other mode than 2 skips the writes on BOTH 7944C outcomes (17E14 zero -> 17A1C, 17E1C mode != 2 -> 17A1C).
-    if(t.input_mode==2)return fail(e,"FINU17E0C requires actual known7944C producer before mode2 test");
-    const bool publish=std::uint32_t(t.input_mode-3u)<2u;
+    std::vector<FinuWrite> modeWrites;
+    if(!plan_finu_mode_tail(p,t.input_mode,mode2Policy,modeWrites,e))return false;
     try {
         auto next=out;auto next_archive=archive;auto& state=FinuLoadPrefixAccess::state(next);
-        if(publish){
-        state.writes.push_back({0x17E3C,0x78E90,0x1ED800,4});
-        state.writes.push_back({0x17E44,0x78E94,0x1EB000,4});
-        state.writes.push_back({0x17E48,0x79190,1,4});
-        }
+        state.writes.insert(state.writes.end(),modeWrites.begin(),modeWrites.end());
         state.handler_returned=true;state.last_sequence=sequence;state.next_source_address=0x17A1C;
         auto& ar=SelectedWadStreamAccess::state(next_archive);ar.pending=false;ar.last_sequence=sequence;ar.next_source_address=0x17A1C;
         static_assert(std::is_nothrow_move_assignable<OwnedSelectedWadStream>::value,"FINU stream publication must not allocate");
         static_assert(std::is_nothrow_move_assignable<OwnedFinuLoadPrefix>::value,"FINU publication must not allocate");
         out=std::move(next);archive=std::move(next_archive);return true;
     }catch(const std::bad_alloc&){return fail(e,"FINU completion native allocation refused before publication");}
+}
+bool complete_finu_resource(const FinuLoadPrefixProfile& p,std::uint64_t sequence,RendererD3D11& renderer,
+    const OwnedTpsxLoadPrefix& tpsx,const OwnedFrontEndHeap& heap,OwnedSelectedWadStream& archive,
+    OwnedFinuLoadPrefix& out,std::string& e){
+    return complete_finu_resource_impl(p,sequence,renderer,tpsx,heap,archive,out,{},e);
+}
+bool complete_finu_resource_mode2(const FinuLoadPrefixProfile& p,std::uint64_t sequence,RendererD3D11& renderer,
+    const OwnedTpsxLoadPrefix& tpsx,const OwnedFrontEndHeap& heap,OwnedSelectedWadStream& archive,
+    OwnedFinuLoadPrefix& out,const NativeMode2FinuPolicy& policy,std::string& e){
+    if(!policy.process_||!policy.entry_||policy.texture_!=&tpsx||policy.heap_!=&heap||policy.stream_!=&archive||policy.font_!=&out||
+       tpsx.snapshot().input_mode!=2)return fail(e,"FINU mode2 needs actual private same-process entry/resource policy proof");
+    return complete_finu_resource_impl(p,sequence,renderer,tpsx,heap,archive,out,policy.policy_,e);
 }
 bool upload_finu_icons(const FinuLoadPrefixProfile& p,std::uint64_t sequence,RendererD3D11& renderer,
     const OwnedTpsxLoadPrefix& tpsx,const OwnedFrontEndHeap& heap,OwnedFinuLoadPrefix& out,std::string& e){

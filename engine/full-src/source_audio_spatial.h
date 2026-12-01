@@ -5,11 +5,19 @@
 namespace hp1native {
 struct SourceAudioListener {
     bool known=false;
+    // Source camera RAM outlives actor visits. quantum identifies its last
+    // full camera write, not a required write on every actor iteration.
+    bool process_cache=false,yaw_known=false;
     std::uint64_t owner=0,generation=0,quantum=0;
     int camera_actor_id=-1;
     std::array<std::int16_t,2> angles{};
     std::array<std::int32_t,3> position{};
 };
+inline bool source_audio_listener_owned_at(const SourceAudioListener& value,
+    std::uint64_t owner,std::uint64_t lifetime,std::uint64_t quantum)noexcept{
+    return value.known&&owner&&lifetime&&value.owner==owner&&value.generation==lifetime&&
+        (value.process_cache?value.quantum<=quantum:value.quantum==quantum);
+}
 struct SourceAudioRequestScalars {
     std::uint32_t distance=0,volume=0;
     std::int32_t pitch=0;

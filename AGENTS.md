@@ -2,7 +2,7 @@
 
 When asked «Продолжай делать порт» or "Continue the port",read STATUS.md,CONTINUE.md,RECOVERY.md and SNAPSHOT.json first. Inspect current files/git status;these documents do not authorize overwriting another person's uncommitted changes.
 
-The default engine is the accepted r713 source-modal-primary-input baseline plus the documented portable data-path fix. Only engine/sources.json defines runtime TUs. Historical notes are not a second engine. The camera candidate is explicitly WIP;finish or correct it with evidence rather than assuming it passed.
+The active engine is r713 in engine/full-src. engine/sources.json is the production translation-unit list. Follow CONTINUE.md for the M142 campaign checkpoint. The November mode-camera candidate is archived.
 
 Goal:the complete playable native Windows game,not a viewer,an MVP,or a set of passing isolated functions. Reuse translated functions and existing PC menus/HUD. Preserve actual source control,data knownness,owner/lifetime and caller order. Never force flags,ready counters,process budget,actor epochs,or transitions to bypass a refusal.
 

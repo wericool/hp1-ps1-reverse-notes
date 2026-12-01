@@ -1,0 +1,53 @@
+{
+  "map": "T1L4M002.WAD",
+  "start_save": "source-postcloak-door3-m142-ready.sav",
+  "start_sha256": "4809efb576891e1f1b1b1c34bb40ebf4e88a4b27b86bc1dabffdb1e2367d6fb8",
+  "exe_sha256": "F3F8B2CE7EB529BE0AAFFA1CF08152276D6AB52EBAECD6AF8868E3E6D0B560E4",
+  "route_sha256": "e3a24a9be0550ca3dd5eecb04d1583669e0b73cef3ea442031b95da8d678f998",
+  "diagnostic_header_sha256": "1b7c074a8147ce0bf3f62c40a51eba29733158d74493c22862b1eed6ac3224c9",
+  "input": "native route replay, directional and action buttons",
+  "mirror_csv_sha256": "fb353eaf6b3a14eb5d0e77a1d69c0078e6896fa53c229f708403827da34aa813",
+  "full_stdout_sha256": "c14d34809bf84e5a7caa643f726859e428a25f4d8514baad769d606961a81268",
+  "vm_log_selection": "map/update markers, raw VMW lines, route resume/return and jump markers in original order",
+  "last_update": 9081,
+  "story_chain_confirmed": 0,
+  "comparisons": 9091,
+  "zone_pairs_q12": [
+    [
+      8192,
+      20480,
+      1894
+    ],
+    [
+      16384,
+      20480,
+      1343
+    ],
+    [
+      32768,
+      20480,
+      1383
+    ],
+    [
+      45056,
+      20480,
+      3779
+    ],
+    [
+      49152,
+      20480,
+      692
+    ]
+  ],
+  "previous_jump": {
+    "exe_sha256": "0AFCC1694472104021BD0FF9A97CFEC9C1662B4D551058A150C6476144995916",
+    "source_csv_sha256": "83b867bdf5f9ac36d435de7c49efef45cbaf6d68d5ede06f0ceb95f4e682e630",
+    "excerpt": "prior-jump.csv",
+    "frames": [
+      7339,
+      7423
+    ]
+  },
+  "stop": "diagnostic time budget 760 seconds",
+  "shelf_key": "\u0443 \u043a\u043b\u044e\u0447\u0430 \u2116 88 \u0441\u0447\u0451\u0442\u0447\u0438\u043a \u0438\u0437\u043c\u0435\u043d\u0438\u043b\u0441\u044f \u0441 0 \u043d\u0430 1, \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0435 7477, \u0441\u0442\u0440\u043e\u043a\u0430 3738"
+}

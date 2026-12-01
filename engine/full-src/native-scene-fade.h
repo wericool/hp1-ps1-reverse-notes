@@ -11,7 +11,9 @@ public:
 inline bool prepare_native_scene_fade(const std::filesystem::path& gam,NativeSceneFadeProfile& out,std::string& error){
     std::ifstream file(gam,std::ios::binary);
     if(!file){error="Scene fade original source unavailable";return false;}
-    const std::array<std::array<std::uint64_t,3>,4> spans{{
+    const std::array<std::array<std::uint64_t,3>,6> spans{{
+        {{0x28c9c,0x2945c,5618614388446299678ull}}, // circular iris close/open callbacks
+        {{0x5d138,0x5d1d8,13336057173350408620ull}}, // original DR_MODE writer
         {{0x2a0c0,0x2a128,1427361639800057733ull}}, // door fade callback 789CC=0x2A0C0: same scalar flow as 2879C, draw 29AE0 instead of 284F4
         {{0x2879c,0x28804,2862791343118431441ull}},
         {{0x28760,0x28778,10122130994649999157ull}},
@@ -43,7 +45,7 @@ inline bool step_native_scene_fade(const NativeSceneFadeProfile& profile,
     NativeSceneFadeReceipt& receipt,std::string& error){
     const auto refuse=[&](const char* why){error=why;return false;};
     if(!profile.ready()||!generation||before.generation!=generation||sequence<=before.last_sequence||
-       !before.callback_known||(before.callback_789cc!=0x2879c&&before.callback_789cc!=0x2a0c0))return refuse("Scene fade source/owner/order/callback differs");
+       !before.callback_known||(before.callback_789cc!=0x2879c&&before.callback_789cc!=0x2a0c0&&before.callback_789cc!=0x28c9c))return refuse("Scene fade source/owner/order/callback differs");
     if(!native_draw_policy)return refuse("Source284F4 GPU draw requires the native presentation backend");
     for(unsigned i=0;i<3;++i)if(before.fade_known[i]!=1)return refuse("Scene fade consumed process field unknown");
     const auto signed32=[](std::uint32_t value){std::int32_t out;std::memcpy(&out,&value,4);return out;};

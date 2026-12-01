@@ -30,6 +30,7 @@ struct NativeGraphicsLiveLayoutSnapshot {
     std::uint32_t next_source_address=0;
     unsigned applied_source_stores=0;
     std::uint32_t colour_pointer=0;
+    std::array<std::uint32_t,2> display_offset{}; // original words 77814/77818
     unsigned display_index=0;bool display_index_known=false;
     std::uint64_t colour_calls=0,scene_colour_commits=0;
     std::uint64_t revision=0;
@@ -77,7 +78,7 @@ inline bool initialize_native_graphics_live_layout(const NativeGraphicsColdLayou
     NativeGraphicsLiveLayoutSnapshot next;next.layout=cp.after;next.device_identity=sdk.device_identity;
     next.prefix_fence_sequence=sdk.fence_sequence;next.next_source_address=0x11444;
     next.colour_pointer=cp.pointer;next.colour_pointer_known=cp.pointer_known;next.colour_calls=1;
-    next.display_index=word(20);next.display_index_known=true;
+    next.display_offset={word(12),word(16)};next.display_index=word(20);next.display_index_known=true;
     next.applied_source_stores=unsigned(plan.writes.size()+cp.writes.size());next.initialized=true;next.revision=1;
     out.state_=next;error.clear();return true;
 }

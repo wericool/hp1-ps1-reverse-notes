@@ -1,0 +1,5402 @@
+{
+  "region": "SLES-03662",
+  "upstream_commit": "37d0b04494ad6e75a6de641c37d6c3b0da180c21",
+  "sha256": {
+    "POTTER.DAT": "9cd6ecc3654317594c289ab474267979d33b5b2fced7e64bfc0dc0919d8f84f7",
+    "POTTER.DIR": "008d7122a50a9d66ab635c9ce3df1ca4ed21440ca62d4f1085a7c34842cd40c9"
+  },
+  "scan": {
+    "decoder": {
+      "catalog_sha256": "36f0d850386e1126b7d5e4ffec99d985e914af059f76d08ebe4356bd756fb8d8",
+      "registered_opcodes": 441
+    },
+    "stop_sites": [
+      {
+        "wad": "T1L1M003.WAD",
+        "offset": 177504,
+        "reason": "recursive call context pruned",
+        "contexts": 5,
+        "roots": [
+          "MadameHoochTraining@0x2B600"
+        ],
+        "raw": 4289789969,
+        "low16": 17,
+        "name": "call",
+        "target": 177192,
+        "incoming_cfg_edges": [
+          {
+            "from": 177500,
+            "kind": "next"
+          }
+        ]
+      },
+      {
+        "wad": "T1L4M004.WAD",
+        "offset": 255428,
+        "reason": "low16 exceeds confirmed opcode range",
+        "contexts": 2,
+        "roots": [
+          "TrollBossCutscene@0x3E6E4"
+        ],
+        "raw": 4294967064,
+        "low16": 65304,
+        "name": null,
+        "incoming_cfg_edges": [
+          {
+            "from": 255304,
+            "kind": "jump"
+          }
+        ]
+      }
+    ],
+    "inspected_wad_count": 59,
+    "partial_wad_count": 2,
+    "truncated_wad_count": 0,
+    "context_state_limit_per_wad": 100000,
+    "error_count": 0,
+    "opcode_counts": {
+      "370": 25,
+      "513": 273
+    },
+    "partial_wads": [
+      {
+        "name": "T1L1M003.WAD",
+        "truncated": false,
+        "stop_count": 5
+      },
+      {
+        "name": "T1L4M004.WAD",
+        "truncated": false,
+        "stop_count": 2
+      }
+    ],
+    "truncated_opcode_bounds": [],
+    "dynamic_property_triplets": [
+      {
+        "wad": "T1L7M002.WAD",
+        "property_indices": [
+          87,
+          88,
+          89
+        ]
+      },
+      {
+        "wad": "T1L7M003.WAD",
+        "property_indices": [
+          87,
+          88,
+          89
+        ]
+      },
+      {
+        "wad": "T1L7M004.WAD",
+        "property_indices": [
+          87,
+          88,
+          89
+        ]
+      }
+    ],
+    "dynamic_state_byte_triplets": [
+      {
+        "wad": "T1L1M009.WAD",
+        "state_byte_indices": [
+          31,
+          32,
+          33
+        ]
+      }
+    ],
+    "dynamic_compact_triplet_sources": [],
+    "zero_special_sources": [
+      "T1L1M001.WAD",
+      "T1L1M002.WAD",
+      "T1L1M004.WAD",
+      "T1L1M008.WAD",
+      "T1L1M009.WAD",
+      "T1L2M001.WAD",
+      "T1L2M002.WAD",
+      "T1L2M003.WAD",
+      "T1L3M001.WAD",
+      "T1L3M002.WAD",
+      "T1L3M003.WAD",
+      "T1L3M004.WAD",
+      "T1L3M005.WAD",
+      "T1L3M008.WAD",
+      "T1L4M001.WAD",
+      "T1L4M002.WAD",
+      "T1L4M003.WAD",
+      "T1L4M004.WAD",
+      "T1L4M005.WAD",
+      "T1L4M006.WAD",
+      "T1L4M007.WAD",
+      "T1L4M008.WAD",
+      "T1L4M009.WAD",
+      "T1L6M001.WAD",
+      "T1L6M002.WAD",
+      "T1L6M003.WAD",
+      "T1L6M005.WAD",
+      "T1L7M001.WAD",
+      "T1L8M001.WAD",
+      "T1L8M004.WAD"
+    ],
+    "missing_candidate_edges": []
+  },
+  "placed_root_pair_count": 87,
+  "candidate_edges": [
+    {
+      "source": "T1L1M000.WAD",
+      "target": "T1L3M008.WAD"
+    },
+    {
+      "source": "T1L1M001.WAD",
+      "target": "T1L1M002.WAD"
+    },
+    {
+      "source": "T1L1M001.WAD",
+      "target": "T1L1M004.WAD"
+    },
+    {
+      "source": "T1L1M001.WAD",
+      "target": "T1L1M005.WAD"
+    },
+    {
+      "source": "T1L1M001.WAD",
+      "target": "T1L1M006.WAD"
+    },
+    {
+      "source": "T1L1M001.WAD",
+      "target": "T1L1M009.WAD"
+    },
+    {
+      "source": "T1L1M001.WAD",
+      "target": "T1L3M008.WAD"
+    },
+    {
+      "source": "T1L1M001.WAD",
+      "target": "T1L4M001.WAD"
+    },
+    {
+      "source": "T1L1M002.WAD",
+      "target": "T1L1M001.WAD"
+    },
+    {
+      "source": "T1L1M002.WAD",
+      "target": "T1L1M008.WAD"
+    },
+    {
+      "source": "T1L1M003.WAD",
+      "target": "T1L1M001.WAD"
+    },
+    {
+      "source": "T1L1M003.WAD",
+      "target": "T1L1M003.WAD"
+    },
+    {
+      "source": "T1L1M004.WAD",
+      "target": "T1L1M001.WAD"
+    },
+    {
+      "source": "T1L1M004.WAD",
+      "target": "T1L3M001.WAD"
+    },
+    {
+      "source": "T1L1M004.WAD",
+      "target": "T1L8M003.WAD"
+    },
+    {
+      "source": "T1L1M005.WAD",
+      "target": "T1L1M004.WAD"
+    },
+    {
+      "source": "T1L1M005.WAD",
+      "target": "T1L2M001.WAD"
+    },
+    {
+      "source": "T1L1M005.WAD",
+      "target": "T1L3M001.WAD"
+    },
+    {
+      "source": "T1L1M005.WAD",
+      "target": "T1L4M001.WAD"
+    },
+    {
+      "source": "T1L1M006.WAD",
+      "target": "T1L3M008.WAD"
+    },
+    {
+      "source": "T1L1M007.WAD",
+      "target": "T1L1M000.WAD"
+    },
+    {
+      "source": "T1L1M007.WAD",
+      "target": "T1L1M001.WAD"
+    },
+    {
+      "source": "T1L1M007.WAD",
+      "target": "T1L2M004.WAD"
+    },
+    {
+      "source": "T1L1M007.WAD",
+      "target": "T1L2M009.WAD"
+    },
+    {
+      "source": "T1L1M007.WAD",
+      "target": "T1L4M002.WAD"
+    },
+    {
+      "source": "T1L1M007.WAD",
+      "target": "T1L6M005.WAD"
+    },
+    {
+      "source": "T1L1M008.WAD",
+      "target": "T1L1M002.WAD"
+    },
+    {
+      "source": "T1L1M009.WAD",
+      "target": "T1L1M001.WAD"
+    },
+    {
+      "source": "T1L2M001.WAD",
+      "target": "T1L2M002.WAD"
+    },
+    {
+      "source": "T1L2M002.WAD",
+      "target": "T1L1M005.WAD"
+    },
+    {
+      "source": "T1L2M002.WAD",
+      "target": "T1L2M001.WAD"
+    },
+    {
+      "source": "T1L2M002.WAD",
+      "target": "T1L2M002.WAD"
+    },
+    {
+      "source": "T1L2M002.WAD",
+      "target": "T1L2M003.WAD"
+    },
+    {
+      "source": "T1L2M002.WAD",
+      "target": "T1L2M004.WAD"
+    },
+    {
+      "source": "T1L2M002.WAD",
+      "target": "T1L2M005.WAD"
+    },
+    {
+      "source": "T1L2M002.WAD",
+      "target": "T1L2M007.WAD"
+    },
+    {
+      "source": "T1L2M002.WAD",
+      "target": "T1L2M008.WAD"
+    },
+    {
+      "source": "T1L2M002.WAD",
+      "target": "T1L2M009.WAD"
+    },
+    {
+      "source": "T1L2M002.WAD",
+      "target": "T1L6M001.WAD"
+    },
+    {
+      "source": "T1L2M002.WAD",
+      "target": "T1L8M002.WAD"
+    },
+    {
+      "source": "T1L2M003.WAD",
+      "target": "T1L2M002.WAD"
+    },
+    {
+      "source": "T1L2M003.WAD",
+      "target": "T1L3M008.WAD"
+    },
+    {
+      "source": "T1L2M004.WAD",
+      "target": "T1L1M007.WAD"
+    },
+    {
+      "source": "T1L2M004.WAD",
+      "target": "T1L2M002.WAD"
+    },
+    {
+      "source": "T1L2M005.WAD",
+      "target": "T1L2M002.WAD"
+    },
+    {
+      "source": "T1L2M006.WAD",
+      "target": "T1L2M003.WAD"
+    },
+    {
+      "source": "T1L3M001.WAD",
+      "target": "T1L1M005.WAD"
+    },
+    {
+      "source": "T1L3M002.WAD",
+      "target": "T1L3M001.WAD"
+    },
+    {
+      "source": "T1L3M002.WAD",
+      "target": "T1L8M001.WAD"
+    },
+    {
+      "source": "T1L3M004.WAD",
+      "target": "T1L3M001.WAD"
+    },
+    {
+      "source": "T1L3M004.WAD",
+      "target": "T1L3M003.WAD"
+    },
+    {
+      "source": "T1L3M005.WAD",
+      "target": "T1L2M001.WAD"
+    },
+    {
+      "source": "T1L3M008.WAD",
+      "target": "T1L1M001.WAD"
+    },
+    {
+      "source": "T1L3M008.WAD",
+      "target": "T1L1M009.WAD"
+    },
+    {
+      "source": "T1L3M008.WAD",
+      "target": "T1L2M001.WAD"
+    },
+    {
+      "source": "T1L3M008.WAD",
+      "target": "T1L4M001.WAD"
+    },
+    {
+      "source": "T1L3M008.WAD",
+      "target": "T1L4M005.WAD"
+    },
+    {
+      "source": "T1L4M001.WAD",
+      "target": "T1L1M001.WAD"
+    },
+    {
+      "source": "T1L4M001.WAD",
+      "target": "T1L4M002.WAD"
+    },
+    {
+      "source": "T1L4M001.WAD",
+      "target": "T1L4M004.WAD"
+    },
+    {
+      "source": "T1L4M001.WAD",
+      "target": "T1L8M004.WAD"
+    },
+    {
+      "source": "T1L4M002.WAD",
+      "target": "T1L1M005.WAD"
+    },
+    {
+      "source": "T1L4M002.WAD",
+      "target": "T1L1M007.WAD"
+    },
+    {
+      "source": "T1L4M002.WAD",
+      "target": "T1L3M008.WAD"
+    },
+    {
+      "source": "T1L4M002.WAD",
+      "target": "T1L4M001.WAD"
+    },
+    {
+      "source": "T1L4M002.WAD",
+      "target": "T1L4M004.WAD"
+    },
+    {
+      "source": "T1L4M002.WAD",
+      "target": "T1L8M001.WAD"
+    },
+    {
+      "source": "T1L4M003.WAD",
+      "target": "T1L1M007.WAD"
+    },
+    {
+      "source": "T1L4M003.WAD",
+      "target": "T1L4M009.WAD"
+    },
+    {
+      "source": "T1L4M004.WAD",
+      "target": "T1L4M001.WAD"
+    },
+    {
+      "source": "T1L4M004.WAD",
+      "target": "T1L8M004.WAD"
+    },
+    {
+      "source": "T1L4M005.WAD",
+      "target": "T1L4M002.WAD"
+    },
+    {
+      "source": "T1L4M005.WAD",
+      "target": "T1L4M006.WAD"
+    },
+    {
+      "source": "T1L4M006.WAD",
+      "target": "T1L4M007.WAD"
+    },
+    {
+      "source": "T1L4M007.WAD",
+      "target": "T1L4M006.WAD"
+    },
+    {
+      "source": "T1L4M007.WAD",
+      "target": "T1L4M008.WAD"
+    },
+    {
+      "source": "T1L4M008.WAD",
+      "target": "T1L4M007.WAD"
+    },
+    {
+      "source": "T1L4M008.WAD",
+      "target": "T1L4M009.WAD"
+    },
+    {
+      "source": "T1L4M009.WAD",
+      "target": "T1L4M003.WAD"
+    },
+    {
+      "source": "T1L4M009.WAD",
+      "target": "T1L4M008.WAD"
+    },
+    {
+      "source": "T1L6M001.WAD",
+      "target": "T1L2M004.WAD"
+    },
+    {
+      "source": "T1L6M001.WAD",
+      "target": "T1L6M002.WAD"
+    },
+    {
+      "source": "T1L6M001.WAD",
+      "target": "T1L6M003.WAD"
+    },
+    {
+      "source": "T1L6M001.WAD",
+      "target": "T1L6M004.WAD"
+    },
+    {
+      "source": "T1L6M001.WAD",
+      "target": "T1L7M001.WAD"
+    },
+    {
+      "source": "T1L6M002.WAD",
+      "target": "T1L6M001.WAD"
+    },
+    {
+      "source": "T1L6M003.WAD",
+      "target": "T1L6M001.WAD"
+    },
+    {
+      "source": "T1L6M004.WAD",
+      "target": "T1L6M001.WAD"
+    },
+    {
+      "source": "T1L6M005.WAD",
+      "target": "T1L6M006.WAD"
+    },
+    {
+      "source": "T1L6M006.WAD",
+      "target": "T1L1M007.WAD"
+    },
+    {
+      "source": "T1L7M001.WAD",
+      "target": "T1L6M001.WAD"
+    },
+    {
+      "source": "T1L7M001.WAD",
+      "target": "T1L7M002.WAD"
+    },
+    {
+      "source": "T1L7M001.WAD",
+      "target": "T1L7M003.WAD"
+    },
+    {
+      "source": "T1L7M001.WAD",
+      "target": "T1L7M004.WAD"
+    },
+    {
+      "source": "T1L7M002.WAD",
+      "target": "T1L7M001.WAD"
+    },
+    {
+      "source": "T1L7M003.WAD",
+      "target": "T1L7M001.WAD"
+    },
+    {
+      "source": "T1L7M004.WAD",
+      "target": "T1L7M001.WAD"
+    },
+    {
+      "source": "T1L8M001.WAD",
+      "target": "T1L3M002.WAD"
+    },
+    {
+      "source": "T1L8M001.WAD",
+      "target": "T1L3M008.WAD"
+    },
+    {
+      "source": "T1L8M002.WAD",
+      "target": "T1L2M002.WAD"
+    },
+    {
+      "source": "T1L8M003.WAD",
+      "target": "T1L1M004.WAD"
+    },
+    {
+      "source": "T1L8M003.WAD",
+      "target": "T1L4M004.WAD"
+    },
+    {
+      "source": "T1L8M004.WAD",
+      "target": "T1L4M001.WAD"
+    }
+  ],
+  "spawned_doors": [
+    {
+      "wad": "T1L1M001.WAD",
+      "actor": 4,
+      "own": 2,
+      "mode": 3,
+      "target": "T1L1M002.WAD",
+      "entrance": 1,
+      "guards": [
+        {
+          "bit": 1,
+          "required": false,
+          "read": 586448
+        }
+      ],
+      "spawn": 443316,
+      "child_entry": 590736,
+      "arrival_read": 591020,
+      "request_site": 587260
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "actor": 28,
+      "own": 12,
+      "mode": 7,
+      "target": "T1L1M004.WAD",
+      "entrance": 12,
+      "guards": [
+        {
+          "bit": 1,
+          "required": true,
+          "read": 586384
+        }
+      ],
+      "spawn": 443316,
+      "child_entry": 590736,
+      "arrival_read": 591020,
+      "request_site": 587260
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "actor": 29,
+      "own": 7,
+      "mode": 7,
+      "target": "T1L1M004.WAD",
+      "entrance": 7,
+      "guards": [
+        {
+          "bit": 100,
+          "required": true,
+          "read": 586384
+        }
+      ],
+      "spawn": 443316,
+      "child_entry": 590736,
+      "arrival_read": 591020,
+      "request_site": 587260
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "actor": 30,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 443316,
+      "child_entry": 590736,
+      "arrival_read": 591020,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "actor": 31,
+      "own": 10,
+      "mode": 2,
+      "target": "T1L1M004.WAD",
+      "entrance": 10,
+      "guards": [
+        {
+          "bit": 100,
+          "required": true,
+          "read": 586384
+        }
+      ],
+      "spawn": 443316,
+      "child_entry": 590736,
+      "arrival_read": 591020,
+      "request_site": 587260
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "actor": 33,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 443316,
+      "child_entry": 590736,
+      "arrival_read": 591020,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "actor": 34,
+      "own": 6,
+      "mode": 2,
+      "target": "T1L4M001.WAD",
+      "entrance": 1,
+      "guards": [
+        {
+          "bit": 227,
+          "required": true,
+          "read": 586384
+        }
+      ],
+      "spawn": 443316,
+      "child_entry": 590736,
+      "arrival_read": 591020,
+      "request_site": 587260
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "actor": 39,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 443316,
+      "child_entry": 590736,
+      "arrival_read": 591020,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "actor": 43,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 443316,
+      "child_entry": 590736,
+      "arrival_read": 591020,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "actor": 44,
+      "own": 13,
+      "mode": 2,
+      "target": "T1L3M008.WAD",
+      "entrance": 6,
+      "guards": [
+        {
+          "bit": 100,
+          "required": true,
+          "read": 586384
+        }
+      ],
+      "spawn": 443316,
+      "child_entry": 590736,
+      "arrival_read": 591020,
+      "request_site": 587260
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "actor": 52,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 443316,
+      "child_entry": 590736,
+      "arrival_read": 591020,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "actor": 6,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 364544,
+      "child_entry": 440568,
+      "arrival_read": 440852,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "actor": 7,
+      "own": 1,
+      "mode": 2,
+      "target": "T1L1M001.WAD",
+      "entrance": 2,
+      "guards": [
+        {
+          "bit": 1,
+          "required": true,
+          "read": 436216
+        }
+      ],
+      "spawn": 364544,
+      "child_entry": 440568,
+      "arrival_read": 440852,
+      "request_site": 437092
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "actor": 20,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 364544,
+      "child_entry": 440568,
+      "arrival_read": 440852,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "actor": 21,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 364544,
+      "child_entry": 440568,
+      "arrival_read": 440852,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "actor": 27,
+      "own": 2,
+      "mode": 4,
+      "target": "T1L1M008.WAD",
+      "entrance": 1,
+      "guards": [],
+      "spawn": 364544,
+      "child_entry": 440568,
+      "arrival_read": 440852,
+      "request_site": 437092
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "actor": 35,
+      "own": 3,
+      "mode": 4,
+      "target": "T1L1M008.WAD",
+      "entrance": 4,
+      "guards": [],
+      "spawn": 364544,
+      "child_entry": 440568,
+      "arrival_read": 440852,
+      "request_site": 437092
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 1,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 3,
+      "own": 8,
+      "mode": 4,
+      "target": "T1L1M001.WAD",
+      "entrance": 8,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": 530596
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 4,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 5,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 11,
+      "own": 7,
+      "mode": 0,
+      "target": "T1L1M001.WAD",
+      "entrance": 7,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": 530596
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 12,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 13,
+      "own": 12,
+      "mode": 8,
+      "target": "T1L1M001.WAD",
+      "entrance": 12,
+      "guards": [
+        {
+          "bit": 0,
+          "required": false,
+          "read": 529784
+        }
+      ],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": 530596
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 14,
+      "own": 13,
+      "mode": 0,
+      "target": "T1L3M001.WAD",
+      "entrance": 13,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": 530596
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 15,
+      "own": 10,
+      "mode": 0,
+      "target": "T1L1M001.WAD",
+      "entrance": 10,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": 530596
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 16,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 17,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 25,
+      "own": 6,
+      "mode": 9,
+      "target": "T1L1M001.WAD",
+      "entrance": 8,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": 530596
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 31,
+      "own": 0,
+      "mode": 3,
+      "target": null,
+      "entrance": 0,
+      "guards": [
+        {
+          "bit": 201,
+          "required": false,
+          "read": 529784
+        }
+      ],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "actor": 38,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 391720,
+      "child_entry": 534072,
+      "arrival_read": 534356,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M005.WAD",
+      "actor": 24,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 146656,
+      "child_entry": 187428,
+      "arrival_read": 187712,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M005.WAD",
+      "actor": 25,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 146656,
+      "child_entry": 187428,
+      "arrival_read": 187712,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M005.WAD",
+      "actor": 26,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 146656,
+      "child_entry": 187428,
+      "arrival_read": 187712,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M005.WAD",
+      "actor": 27,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 146656,
+      "child_entry": 187428,
+      "arrival_read": 187712,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M006.WAD",
+      "actor": 15,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 363968,
+      "child_entry": 396300,
+      "arrival_read": 396584,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M006.WAD",
+      "actor": 16,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 363968,
+      "child_entry": 396300,
+      "arrival_read": 396584,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M006.WAD",
+      "actor": 17,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 363968,
+      "child_entry": 396300,
+      "arrival_read": 396584,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M006.WAD",
+      "actor": 18,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 363968,
+      "child_entry": 396300,
+      "arrival_read": 396584,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "actor": 2,
+      "own": 1,
+      "mode": 4,
+      "target": "T1L1M002.WAD",
+      "entrance": 2,
+      "guards": [],
+      "spawn": 346804,
+      "child_entry": 428972,
+      "arrival_read": 429256,
+      "request_site": 425496
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "actor": 3,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 346804,
+      "child_entry": 428972,
+      "arrival_read": 429256,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "actor": 7,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 346804,
+      "child_entry": 428972,
+      "arrival_read": 429256,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "actor": 11,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 346804,
+      "child_entry": 428972,
+      "arrival_read": 429256,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "actor": 12,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 346804,
+      "child_entry": 428972,
+      "arrival_read": 429256,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "actor": 20,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 346804,
+      "child_entry": 428972,
+      "arrival_read": 429256,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "actor": 39,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 346804,
+      "child_entry": 428972,
+      "arrival_read": 429256,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "actor": 48,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 346804,
+      "child_entry": 428972,
+      "arrival_read": 429256,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "actor": 52,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 346804,
+      "child_entry": 428972,
+      "arrival_read": 429256,
+      "request_site": null
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "actor": 53,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 346804,
+      "child_entry": 428972,
+      "arrival_read": 429256,
+      "request_site": null
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "actor": 19,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 521692,
+      "child_entry": 625772,
+      "arrival_read": 626056,
+      "request_site": null
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "actor": 27,
+      "own": 0,
+      "mode": 3,
+      "target": null,
+      "entrance": 0,
+      "guards": [
+        {
+          "bit": 201,
+          "required": false,
+          "read": 621484
+        }
+      ],
+      "spawn": 521692,
+      "child_entry": 625772,
+      "arrival_read": 626056,
+      "request_site": null
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "actor": 31,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 521692,
+      "child_entry": 625772,
+      "arrival_read": 626056,
+      "request_site": null
+    },
+    {
+      "wad": "T1L2M003.WAD",
+      "actor": 13,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 475724,
+      "child_entry": 516908,
+      "arrival_read": 517192,
+      "request_site": null
+    },
+    {
+      "wad": "T1L2M003.WAD",
+      "actor": 14,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 475724,
+      "child_entry": 516908,
+      "arrival_read": 517192,
+      "request_site": null
+    },
+    {
+      "wad": "T1L2M003.WAD",
+      "actor": 57,
+      "own": 3,
+      "mode": 7,
+      "target": "T1L2M002.WAD",
+      "entrance": 3,
+      "guards": [
+        {
+          "bit": 94,
+          "required": true,
+          "read": 512556
+        }
+      ],
+      "spawn": 475724,
+      "child_entry": 516908,
+      "arrival_read": 517192,
+      "request_site": 513432
+    },
+    {
+      "wad": "T1L2M006.WAD",
+      "actor": 27,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 282504,
+      "child_entry": 327696,
+      "arrival_read": 327980,
+      "request_site": null
+    },
+    {
+      "wad": "T1L2M006.WAD",
+      "actor": 38,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 282504,
+      "child_entry": 327696,
+      "arrival_read": 327980,
+      "request_site": null
+    },
+    {
+      "wad": "T1L3M008.WAD",
+      "actor": 8,
+      "own": 6,
+      "mode": 0,
+      "target": "T1L1M001.WAD",
+      "entrance": 13,
+      "guards": [],
+      "spawn": 193232,
+      "child_entry": 217200,
+      "arrival_read": 217484,
+      "request_site": 213724
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "actor": 18,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 463772,
+      "child_entry": 574676,
+      "arrival_read": 574960,
+      "request_site": null
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "actor": 22,
+      "own": 0,
+      "mode": 3,
+      "target": null,
+      "entrance": 0,
+      "guards": [
+        {
+          "bit": 201,
+          "required": false,
+          "read": 570388
+        }
+      ],
+      "spawn": 463772,
+      "child_entry": 574676,
+      "arrival_read": 574960,
+      "request_site": null
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "actor": 52,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 463772,
+      "child_entry": 574676,
+      "arrival_read": 574960,
+      "request_site": null
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "actor": 55,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 463772,
+      "child_entry": 574676,
+      "arrival_read": 574960,
+      "request_site": null
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "actor": 56,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 463772,
+      "child_entry": 574676,
+      "arrival_read": 574960,
+      "request_site": null
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "actor": 10,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 345056,
+      "child_entry": 402416,
+      "arrival_read": 402700,
+      "request_site": null
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "actor": 12,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 345056,
+      "child_entry": 402416,
+      "arrival_read": 402700,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "actor": 4,
+      "own": 1,
+      "mode": 2,
+      "target": "T1L1M001.WAD",
+      "entrance": 6,
+      "guards": [
+        {
+          "bit": 42,
+          "required": true,
+          "read": 530388
+        }
+      ],
+      "spawn": 450212,
+      "child_entry": 534740,
+      "arrival_read": 535024,
+      "request_site": 531264
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "actor": 5,
+      "own": 4,
+      "mode": 2,
+      "target": "T1L4M004.WAD",
+      "entrance": 1,
+      "guards": [
+        {
+          "bit": 160,
+          "required": true,
+          "read": 530388
+        },
+        {
+          "bit": 42,
+          "required": false,
+          "read": 530504
+        }
+      ],
+      "spawn": 450212,
+      "child_entry": 534740,
+      "arrival_read": 535024,
+      "request_site": 531264
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "actor": 6,
+      "own": 3,
+      "mode": 7,
+      "target": "T1L4M002.WAD",
+      "entrance": 3,
+      "guards": [
+        {
+          "bit": 9,
+          "required": true,
+          "read": 530388
+        },
+        {
+          "bit": 160,
+          "required": false,
+          "read": 530504
+        }
+      ],
+      "spawn": 450212,
+      "child_entry": 534740,
+      "arrival_read": 535024,
+      "request_site": 531264
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "actor": 50,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 450212,
+      "child_entry": 534740,
+      "arrival_read": 535024,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "actor": 51,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 450212,
+      "child_entry": 534740,
+      "arrival_read": 535024,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "actor": 102,
+      "own": 10,
+      "mode": 0,
+      "target": "T1L4M002.WAD",
+      "entrance": 10,
+      "guards": [],
+      "spawn": 450212,
+      "child_entry": 534740,
+      "arrival_read": 535024,
+      "request_site": 531264
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "actor": 136,
+      "own": 5,
+      "mode": 2,
+      "target": "T1L4M002.WAD",
+      "entrance": 5,
+      "guards": [
+        {
+          "bit": 42,
+          "required": true,
+          "read": 530388
+        }
+      ],
+      "spawn": 450212,
+      "child_entry": 534740,
+      "arrival_read": 535024,
+      "request_site": 531264
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "actor": 147,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 450212,
+      "child_entry": 534740,
+      "arrival_read": 535024,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "actor": 148,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 450212,
+      "child_entry": 534740,
+      "arrival_read": 535024,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 4,
+      "own": 4,
+      "mode": 0,
+      "target": "T1L8M001.WAD",
+      "entrance": 4,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": 555668
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 7,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 9,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 10,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 11,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 12,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 15,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 17,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 18,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 19,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 20,
+      "own": 6,
+      "mode": 2,
+      "target": "T1L3M008.WAD",
+      "entrance": 4,
+      "guards": [
+        {
+          "bit": 8,
+          "required": true,
+          "read": 554792
+        }
+      ],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": 555668
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 36,
+      "own": 3,
+      "mode": 4,
+      "target": "T1L4M001.WAD",
+      "entrance": 3,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": 555668
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 37,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 51,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 52,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 56,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 62,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 63,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 113,
+      "own": 10,
+      "mode": 0,
+      "target": "T1L4M001.WAD",
+      "entrance": 10,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": 555668
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 132,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 142,
+      "own": 5,
+      "mode": 4,
+      "target": "T1L4M001.WAD",
+      "entrance": 5,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": 555668
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 188,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 189,
+      "own": 8,
+      "mode": 3,
+      "target": null,
+      "entrance": 0,
+      "guards": [
+        {
+          "bit": 160,
+          "required": false,
+          "read": 554856
+        }
+      ],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "actor": 194,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 449368,
+      "child_entry": 559144,
+      "arrival_read": 559428,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M003.WAD",
+      "actor": 8,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 588208,
+      "child_entry": 669604,
+      "arrival_read": 669888,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M003.WAD",
+      "actor": 9,
+      "own": 1,
+      "mode": 4,
+      "target": "T1L4M009.WAD",
+      "entrance": 2,
+      "guards": [],
+      "spawn": 588208,
+      "child_entry": 669604,
+      "arrival_read": 669888,
+      "request_site": 666128
+    },
+    {
+      "wad": "T1L4M003.WAD",
+      "actor": 13,
+      "own": 1,
+      "mode": 4,
+      "target": "T1L4M009.WAD",
+      "entrance": 2,
+      "guards": [],
+      "spawn": 588208,
+      "child_entry": 669604,
+      "arrival_read": 669888,
+      "request_site": 666128
+    },
+    {
+      "wad": "T1L4M003.WAD",
+      "actor": 35,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 588208,
+      "child_entry": 669604,
+      "arrival_read": 669888,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M005.WAD",
+      "actor": 6,
+      "own": 6,
+      "mode": 4,
+      "target": "T1L4M002.WAD",
+      "entrance": 6,
+      "guards": [],
+      "spawn": 516256,
+      "child_entry": 588452,
+      "arrival_read": 588736,
+      "request_site": 584976
+    },
+    {
+      "wad": "T1L4M005.WAD",
+      "actor": 25,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 516256,
+      "child_entry": 588452,
+      "arrival_read": 588736,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M007.WAD",
+      "actor": 10,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 322928,
+      "child_entry": 379648,
+      "arrival_read": 379932,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M007.WAD",
+      "actor": 56,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 322928,
+      "child_entry": 379648,
+      "arrival_read": 379932,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M007.WAD",
+      "actor": 57,
+      "own": 1,
+      "mode": 2,
+      "target": "T1L4M006.WAD",
+      "entrance": 1,
+      "guards": [
+        {
+          "bit": 16,
+          "required": true,
+          "read": 375296
+        }
+      ],
+      "spawn": 322928,
+      "child_entry": 379648,
+      "arrival_read": 379932,
+      "request_site": 376172
+    },
+    {
+      "wad": "T1L4M008.WAD",
+      "actor": 14,
+      "own": 1,
+      "mode": 4,
+      "target": "T1L4M007.WAD",
+      "entrance": 2,
+      "guards": [],
+      "spawn": 429780,
+      "child_entry": 512332,
+      "arrival_read": 512616,
+      "request_site": 508856
+    },
+    {
+      "wad": "T1L4M008.WAD",
+      "actor": 15,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 429780,
+      "child_entry": 512332,
+      "arrival_read": 512616,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "actor": 3,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 447956,
+      "child_entry": 534184,
+      "arrival_read": 534468,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "actor": 8,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 447956,
+      "child_entry": 534184,
+      "arrival_read": 534468,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "actor": 11,
+      "own": 0,
+      "mode": 4,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 447956,
+      "child_entry": 534184,
+      "arrival_read": 534468,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "actor": 16,
+      "own": 0,
+      "mode": 9,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 447956,
+      "child_entry": 534184,
+      "arrival_read": 534468,
+      "request_site": null
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "actor": 51,
+      "own": 1,
+      "mode": 4,
+      "target": "T1L4M008.WAD",
+      "entrance": 2,
+      "guards": [],
+      "spawn": 447956,
+      "child_entry": 534184,
+      "arrival_read": 534468,
+      "request_site": 530708
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "actor": 52,
+      "own": 0,
+      "mode": 0,
+      "target": null,
+      "entrance": 0,
+      "guards": [],
+      "spawn": 447956,
+      "child_entry": 534184,
+      "arrival_read": 534468,
+      "request_site": null
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "actor": 53,
+      "own": 0,
+      "mode": 3,
+      "target": null,
+      "entrance": 0,
+      "guards": [
+        {
+          "bit": 201,
+          "required": false,
+          "read": 516712
+        }
+      ],
+      "spawn": 458892,
+      "child_entry": 521000,
+      "arrival_read": 521284,
+      "request_site": null
+    },
+    {
+      "wad": "T1L8M003.WAD",
+      "actor": 1,
+      "own": 15,
+      "mode": 0,
+      "target": "T1L4M004.WAD",
+      "entrance": 15,
+      "guards": [],
+      "spawn": 215412,
+      "child_entry": 253760,
+      "arrival_read": 254044,
+      "request_site": 250284
+    }
+  ],
+  "sites": [
+    {
+      "wad": "T1L1M000.WAD",
+      "dpsx_offset": 6904,
+      "opcode": 513,
+      "roots": [
+        "Credits"
+      ],
+      "targets": [
+        "T1L3M008.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 447312,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 447436,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 455620,
+      "opcode": 513,
+      "roots": [
+        "BlackBoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 455744,
+      "opcode": 513,
+      "roots": [
+        "BlackBoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 489188,
+      "opcode": 513,
+      "roots": [
+        "CharmingSkullDoorControllerDouble"
+      ],
+      "targets": [
+        "T1L1M006.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 497460,
+      "opcode": 513,
+      "roots": [
+        "-"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 497584,
+      "opcode": 513,
+      "roots": [
+        "-"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 505952,
+      "opcode": 513,
+      "roots": [
+        "WeasleyTwinFred",
+        "WeasleyTwinGeorge"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 506076,
+      "opcode": 513,
+      "roots": [
+        "WeasleyTwinFred",
+        "WeasleyTwinGeorge"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 515568,
+      "opcode": 513,
+      "roots": [
+        "PortraitDoor"
+      ],
+      "targets": [
+        "T1L1M005.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 521840,
+      "opcode": 513,
+      "roots": [
+        "PortraitDoorFatLady"
+      ],
+      "targets": [
+        "T1L1M009.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 528336,
+      "opcode": 513,
+      "roots": [
+        "-"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 528460,
+      "opcode": 513,
+      "roots": [
+        "-"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 537368,
+      "opcode": 513,
+      "roots": [
+        "SecretBookcaseDoor"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 544184,
+      "opcode": 513,
+      "roots": [
+        "ChineseBoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 544308,
+      "opcode": 513,
+      "roots": [
+        "ChineseBoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 552480,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 552604,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 559400,
+      "opcode": 513,
+      "roots": [
+        "LessonDoor"
+      ],
+      "targets": [
+        "T1L1M004.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M001.WAD",
+      "dpsx_offset": 567896,
+      "opcode": 513,
+      "roots": [
+        "DoorwayLong"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "dpsx_offset": 356624,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": [
+        "T1L1M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "dpsx_offset": 356748,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": [
+        "T1L1M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "dpsx_offset": 388344,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "dpsx_offset": 397912,
+      "opcode": 513,
+      "roots": [
+        "Neville"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "dpsx_offset": 398036,
+      "opcode": 513,
+      "roots": [
+        "Neville"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "dpsx_offset": 407456,
+      "opcode": 513,
+      "roots": [
+        "NearlyHeadlessNick"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "dpsx_offset": 407580,
+      "opcode": 513,
+      "roots": [
+        "NearlyHeadlessNick"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "dpsx_offset": 420564,
+      "opcode": 513,
+      "roots": [
+        "RonJumper"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M002.WAD",
+      "dpsx_offset": 420688,
+      "opcode": 513,
+      "roots": [
+        "RonJumper"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M003.WAD",
+      "dpsx_offset": 177500,
+      "opcode": 370,
+      "roots": [
+        "MadameHoochTraining"
+      ],
+      "targets": [
+        "T1L1M003.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M003.WAD",
+      "dpsx_offset": 180060,
+      "opcode": 370,
+      "roots": [
+        "MadameHoochTraining"
+      ],
+      "targets": [
+        "T1L1M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 397472,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 455888,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 456012,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 463636,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 463760,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 470660,
+      "opcode": 513,
+      "roots": [
+        "Snape"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 470784,
+      "opcode": 513,
+      "roots": [
+        "Snape"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 476652,
+      "opcode": 513,
+      "roots": [
+        "SecretBookcaseDoor"
+      ],
+      "targets": [
+        "T1L8M003.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 484796,
+      "opcode": 513,
+      "roots": [
+        "StudentBoyBlackHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 484920,
+      "opcode": 513,
+      "roots": [
+        "StudentBoyBlackHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 509340,
+      "opcode": 513,
+      "roots": [
+        "LessonTimerFlitwick"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 516156,
+      "opcode": 513,
+      "roots": [
+        "StudentGirlBrownHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 516280,
+      "opcode": 513,
+      "roots": [
+        "StudentGirlBrownHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 523720,
+      "opcode": 513,
+      "roots": [
+        "StudentBoyBrownHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M004.WAD",
+      "dpsx_offset": 523844,
+      "opcode": 513,
+      "roots": [
+        "StudentBoyBrownHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M005.WAD",
+      "dpsx_offset": 139708,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": [
+        "T1L1M004.WAD",
+        "T1L2M001.WAD",
+        "T1L3M001.WAD",
+        "T1L4M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M006.WAD",
+      "dpsx_offset": 354672,
+      "opcode": 513,
+      "roots": [
+        "MalfoyDoor"
+      ],
+      "targets": [
+        "T1L3M008.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M007.WAD",
+      "dpsx_offset": 5032,
+      "opcode": 513,
+      "roots": [
+        "StoryBook"
+      ],
+      "targets": [
+        "T1L1M000.WAD",
+        "T1L1M001.WAD",
+        "T1L2M004.WAD",
+        "T1L2M009.WAD",
+        "T1L4M002.WAD",
+        "T1L6M005.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "dpsx_offset": 357724,
+      "opcode": 513,
+      "roots": [
+        "NearlyHeadlessNickWand"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "dpsx_offset": 357848,
+      "opcode": 513,
+      "roots": [
+        "NearlyHeadlessNickWand"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "dpsx_offset": 368076,
+      "opcode": 513,
+      "roots": [
+        "NearlyHeadlessNick"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "dpsx_offset": 368200,
+      "opcode": 513,
+      "roots": [
+        "NearlyHeadlessNick"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M008.WAD",
+      "dpsx_offset": 380220,
+      "opcode": 513,
+      "roots": [
+        "LibrarySecretDoor"
+      ],
+      "targets": [
+        "T1L1M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M009.WAD",
+      "dpsx_offset": 245128,
+      "opcode": 513,
+      "roots": [
+        "WeasleyTwinFred",
+        "WeasleyTwinGeorge"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M009.WAD",
+      "dpsx_offset": 245252,
+      "opcode": 513,
+      "roots": [
+        "WeasleyTwinFred",
+        "WeasleyTwinGeorge"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M009.WAD",
+      "dpsx_offset": 256976,
+      "opcode": 370,
+      "roots": [
+        "WizardCardBook"
+      ],
+      "targets": [],
+      "state_byte_indices": [
+        31,
+        32,
+        33
+      ]
+    },
+    {
+      "wad": "T1L1M009.WAD",
+      "dpsx_offset": 256988,
+      "opcode": 513,
+      "roots": [
+        "WizardCardBook"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M009.WAD",
+      "dpsx_offset": 261776,
+      "opcode": 513,
+      "roots": [
+        "DoorwayCommonRoom"
+      ],
+      "targets": [
+        "T1L1M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L1M009.WAD",
+      "dpsx_offset": 290548,
+      "opcode": 513,
+      "roots": [
+        "StudentGirl"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M009.WAD",
+      "dpsx_offset": 290672,
+      "opcode": 513,
+      "roots": [
+        "StudentGirl"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M009.WAD",
+      "dpsx_offset": 304564,
+      "opcode": 513,
+      "roots": [
+        "StudentBoyBlackHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L1M009.WAD",
+      "dpsx_offset": 304688,
+      "opcode": 513,
+      "roots": [
+        "StudentBoyBlackHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 494596,
+      "opcode": 513,
+      "roots": [
+        "HagridIn121"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 494720,
+      "opcode": 513,
+      "roots": [
+        "HagridIn121"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 503668,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": [
+        "T1L2M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 536264,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 536388,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 544960,
+      "opcode": 513,
+      "roots": [
+        "WeasleyTwinFred",
+        "WeasleyTwinGeorge"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 545084,
+      "opcode": 513,
+      "roots": [
+        "WeasleyTwinFred",
+        "WeasleyTwinGeorge"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 576800,
+      "opcode": 513,
+      "roots": [
+        "LessonTimerSprout"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 579708,
+      "opcode": 513,
+      "roots": [
+        "BroomstickBoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 579832,
+      "opcode": 513,
+      "roots": [
+        "BroomstickBoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 586340,
+      "opcode": 513,
+      "roots": [
+        "BlackGirl"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 586464,
+      "opcode": 513,
+      "roots": [
+        "BlackGirl"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 593328,
+      "opcode": 513,
+      "roots": [
+        "StudentGirlBrownHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M001.WAD",
+      "dpsx_offset": 593452,
+      "opcode": 513,
+      "roots": [
+        "StudentGirlBrownHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 494600,
+      "opcode": 513,
+      "roots": [
+        "Hagrid"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 494724,
+      "opcode": 513,
+      "roots": [
+        "Hagrid"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 502828,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": [
+        "T1L2M001.WAD",
+        "T1L2M003.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 508792,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 508916,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 516692,
+      "opcode": 513,
+      "roots": [
+        "HagridLevelJumper"
+      ],
+      "targets": [
+        "T1L2M004.WAD",
+        "T1L6M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 518564,
+      "opcode": 513,
+      "roots": [
+        "HagridLevelJumper"
+      ],
+      "targets": [
+        "T1L2M004.WAD",
+        "T1L6M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 518688,
+      "opcode": 513,
+      "roots": [
+        "HagridLevelJumper"
+      ],
+      "targets": [
+        "T1L2M004.WAD",
+        "T1L6M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 529460,
+      "opcode": 513,
+      "roots": [
+        "RonReadingNote"
+      ],
+      "targets": [
+        "T1L2M003.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 529584,
+      "opcode": 513,
+      "roots": [
+        "RonReadingNote"
+      ],
+      "targets": [
+        "T1L2M003.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 538636,
+      "opcode": 513,
+      "roots": [
+        "Neville"
+      ],
+      "targets": [
+        "T1L2M005.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 538760,
+      "opcode": 513,
+      "roots": [
+        "Neville"
+      ],
+      "targets": [
+        "T1L2M005.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 547812,
+      "opcode": 513,
+      "roots": [
+        "NevilleGettingRememberall"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 547936,
+      "opcode": 513,
+      "roots": [
+        "NevilleGettingRememberall"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 553220,
+      "opcode": 513,
+      "roots": [
+        "McGonagall"
+      ],
+      "targets": [
+        "T1L2M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 555096,
+      "opcode": 513,
+      "roots": [
+        "McGonagall"
+      ],
+      "targets": [
+        "T1L2M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 555220,
+      "opcode": 513,
+      "roots": [
+        "McGonagall"
+      ],
+      "targets": [
+        "T1L2M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 561964,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 562088,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 569872,
+      "opcode": 513,
+      "roots": [
+        "SecretGroundsDoor"
+      ],
+      "targets": [
+        "T1L8M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 577616,
+      "opcode": 513,
+      "roots": [
+        "PortraitDoorWoman"
+      ],
+      "targets": [
+        "T1L1M005.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M002.WAD",
+      "dpsx_offset": 587068,
+      "opcode": 513,
+      "roots": [
+        "QuidditchDoor"
+      ],
+      "targets": [
+        "T1L2M007.WAD",
+        "T1L2M008.WAD",
+        "T1L2M009.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M003.WAD",
+      "dpsx_offset": 478648,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": [
+        "T1L3M008.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M003.WAD",
+      "dpsx_offset": 478772,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": [
+        "T1L3M008.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M003.WAD",
+      "dpsx_offset": 487736,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": [
+        "T1L2M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M004.WAD",
+      "dpsx_offset": 313364,
+      "opcode": 513,
+      "roots": [
+        "HagridInHut"
+      ],
+      "targets": [
+        "T1L2M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M004.WAD",
+      "dpsx_offset": 314840,
+      "opcode": 513,
+      "roots": [
+        "HagridGivingFlute"
+      ],
+      "targets": [
+        "T1L2M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M004.WAD",
+      "dpsx_offset": 316752,
+      "opcode": 513,
+      "roots": [
+        "HagridGivingFlute"
+      ],
+      "targets": [
+        "T1L2M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M004.WAD",
+      "dpsx_offset": 316876,
+      "opcode": 513,
+      "roots": [
+        "HagridGivingFlute"
+      ],
+      "targets": [
+        "T1L2M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M004.WAD",
+      "dpsx_offset": 322460,
+      "opcode": 513,
+      "roots": [
+        "HagridDragon"
+      ],
+      "targets": [
+        "T1L1M007.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M004.WAD",
+      "dpsx_offset": 324336,
+      "opcode": 513,
+      "roots": [
+        "HagridDragon"
+      ],
+      "targets": [
+        "T1L1M007.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M004.WAD",
+      "dpsx_offset": 324460,
+      "opcode": 513,
+      "roots": [
+        "HagridDragon"
+      ],
+      "targets": [
+        "T1L1M007.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M005.WAD",
+      "dpsx_offset": 237604,
+      "opcode": 370,
+      "roots": [
+        "DracoMalfoyBroomRaceOutro"
+      ],
+      "targets": [
+        "T1L2M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L2M006.WAD",
+      "dpsx_offset": 258616,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": [
+        "T1L2M003.WAD"
+      ]
+    },
+    {
+      "wad": "T1L3M008.WAD",
+      "dpsx_offset": 185772,
+      "opcode": 513,
+      "roots": [
+        "HousePointController"
+      ],
+      "targets": [
+        "T1L1M001.WAD",
+        "T1L1M009.WAD",
+        "T1L2M001.WAD",
+        "T1L4M001.WAD",
+        "T1L4M005.WAD"
+      ]
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 449884,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 450008,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 468020,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 468144,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 475620,
+      "opcode": 513,
+      "roots": [
+        "Malfoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 475744,
+      "opcode": 513,
+      "roots": [
+        "Malfoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 482292,
+      "opcode": 513,
+      "roots": [
+        "Crabbe"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 482416,
+      "opcode": 513,
+      "roots": [
+        "Crabbe"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 509728,
+      "opcode": 513,
+      "roots": [
+        "WeasleyTwinFred",
+        "WeasleyTwinGeorge"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 509852,
+      "opcode": 513,
+      "roots": [
+        "WeasleyTwinFred",
+        "WeasleyTwinGeorge"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 519272,
+      "opcode": 513,
+      "roots": [
+        "PortraitDoorDungeon"
+      ],
+      "targets": [
+        "T1L1M005.WAD"
+      ]
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 531644,
+      "opcode": 513,
+      "roots": [
+        "AsianGirl"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 531768,
+      "opcode": 513,
+      "roots": [
+        "AsianGirl"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 540712,
+      "opcode": 513,
+      "roots": [
+        "LessonTimerQuirrel"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M001.WAD",
+      "dpsx_offset": 542392,
+      "opcode": 513,
+      "roots": [
+        "DoorwayLeft"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M002.WAD",
+      "dpsx_offset": 374704,
+      "opcode": 513,
+      "roots": [
+        "Peeves"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M002.WAD",
+      "dpsx_offset": 374828,
+      "opcode": 513,
+      "roots": [
+        "Peeves"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M002.WAD",
+      "dpsx_offset": 381396,
+      "opcode": 513,
+      "roots": [
+        "NearlyHeadlessNick"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M002.WAD",
+      "dpsx_offset": 381520,
+      "opcode": 513,
+      "roots": [
+        "NearlyHeadlessNick"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M002.WAD",
+      "dpsx_offset": 388916,
+      "opcode": 513,
+      "roots": [
+        "SkullDoor"
+      ],
+      "targets": [
+        "T1L3M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L3M002.WAD",
+      "dpsx_offset": 444836,
+      "opcode": 513,
+      "roots": [
+        "SecretBookcaseDoor"
+      ],
+      "targets": [
+        "T1L8M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L3M002.WAD",
+      "dpsx_offset": 454556,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M002.WAD",
+      "dpsx_offset": 458540,
+      "opcode": 513,
+      "roots": [
+        "DoorwayLeft"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M003.WAD",
+      "dpsx_offset": 391008,
+      "opcode": 513,
+      "roots": [
+        "TrollDoor"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 312108,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 312232,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 319856,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 319980,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 327464,
+      "opcode": 513,
+      "roots": [
+        "Malfoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 327588,
+      "opcode": 513,
+      "roots": [
+        "Malfoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 334136,
+      "opcode": 513,
+      "roots": [
+        "Crabbe"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 334260,
+      "opcode": 513,
+      "roots": [
+        "Crabbe"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 340780,
+      "opcode": 513,
+      "roots": [
+        "Goyle"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 340904,
+      "opcode": 513,
+      "roots": [
+        "Goyle"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 348624,
+      "opcode": 370,
+      "roots": [
+        "VoldemortPotions"
+      ],
+      "targets": [
+        "T1L3M003.WAD"
+      ]
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 352272,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": [
+        "T1L3M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 360228,
+      "opcode": 513,
+      "roots": [
+        "SnapeTakingFireFlies"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M004.WAD",
+      "dpsx_offset": 360352,
+      "opcode": 513,
+      "roots": [
+        "SnapeTakingFireFlies"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M005.WAD",
+      "dpsx_offset": 272176,
+      "opcode": 513,
+      "roots": [
+        "MadameHoochQuidditchTraining"
+      ],
+      "targets": [
+        "T1L2M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L3M005.WAD",
+      "dpsx_offset": 291388,
+      "opcode": 513,
+      "roots": [
+        "HarryDialogScaled"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L3M005.WAD",
+      "dpsx_offset": 291512,
+      "opcode": 513,
+      "roots": [
+        "HarryDialogScaled"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "dpsx_offset": 469156,
+      "opcode": 513,
+      "roots": [
+        "WeasleyTwinFred",
+        "WeasleyTwinGeorge"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "dpsx_offset": 469280,
+      "opcode": 513,
+      "roots": [
+        "WeasleyTwinFred",
+        "WeasleyTwinGeorge"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "dpsx_offset": 479248,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M001.WAD",
+      "dpsx_offset": 490916,
+      "opcode": 513,
+      "roots": [
+        "SecretBookcaseDoor"
+      ],
+      "targets": [
+        "T1L8M004.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 459896,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": [
+        "T1L3M008.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 460020,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": [
+        "T1L3M008.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 466668,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": [
+        "T1L4M004.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 472832,
+      "opcode": 513,
+      "roots": [
+        "Filch"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 472956,
+      "opcode": 513,
+      "roots": [
+        "Filch"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 480284,
+      "opcode": 513,
+      "roots": [
+        "MrsNorris"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 480408,
+      "opcode": 513,
+      "roots": [
+        "MrsNorris"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 490912,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 491036,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 498512,
+      "opcode": 513,
+      "roots": [
+        "LockedDoor"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 504396,
+      "opcode": 513,
+      "roots": [
+        "SecretBookcaseDoor"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 510836,
+      "opcode": 513,
+      "roots": [
+        "SnapeSuspiciousDoorUser"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 510960,
+      "opcode": 513,
+      "roots": [
+        "SnapeSuspiciousDoorUser"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 518472,
+      "opcode": 513,
+      "roots": [
+        "PortraitDoorKnight"
+      ],
+      "targets": [
+        "T1L1M005.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 546104,
+      "opcode": 513,
+      "roots": [
+        "LessonTimerMcG"
+      ],
+      "targets": [
+        "T1L8M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M002.WAD",
+      "dpsx_offset": 550148,
+      "opcode": 513,
+      "roots": [
+        "MirrorCutscene"
+      ],
+      "targets": [
+        "T1L1M007.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M003.WAD",
+      "dpsx_offset": 593120,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M003.WAD",
+      "dpsx_offset": 617320,
+      "opcode": 513,
+      "roots": [
+        "VoldermortBoss"
+      ],
+      "targets": [
+        "T1L1M007.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M003.WAD",
+      "dpsx_offset": 617436,
+      "opcode": 513,
+      "roots": [
+        "VoldermortBoss"
+      ],
+      "targets": [
+        "T1L1M007.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M003.WAD",
+      "dpsx_offset": 617468,
+      "opcode": 513,
+      "roots": [
+        "VoldermortBoss"
+      ],
+      "targets": [
+        "T1L1M007.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M004.WAD",
+      "dpsx_offset": 221844,
+      "opcode": 370,
+      "roots": [
+        "TrollChaseEnd"
+      ],
+      "targets": [
+        "T1L8M004.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M004.WAD",
+      "dpsx_offset": 248116,
+      "opcode": 513,
+      "roots": [
+        "RonCautious"
+      ],
+      "targets": [
+        "T1L4M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M004.WAD",
+      "dpsx_offset": 248240,
+      "opcode": 513,
+      "roots": [
+        "RonCautious"
+      ],
+      "targets": [
+        "T1L4M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M004.WAD",
+      "dpsx_offset": 261872,
+      "opcode": 513,
+      "roots": [
+        "RonJumperNoTalk"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M004.WAD",
+      "dpsx_offset": 261996,
+      "opcode": 513,
+      "roots": [
+        "RonJumperNoTalk"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M005.WAD",
+      "dpsx_offset": 523136,
+      "opcode": 513,
+      "roots": [
+        "HoleInGround"
+      ],
+      "targets": [
+        "T1L4M006.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M005.WAD",
+      "dpsx_offset": 527860,
+      "opcode": 513,
+      "roots": [
+        "RonCautious"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M005.WAD",
+      "dpsx_offset": 527984,
+      "opcode": 513,
+      "roots": [
+        "RonCautious"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M005.WAD",
+      "dpsx_offset": 535500,
+      "opcode": 513,
+      "roots": [
+        "HermioneCautious"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M005.WAD",
+      "dpsx_offset": 535624,
+      "opcode": 513,
+      "roots": [
+        "HermioneCautious"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M005.WAD",
+      "dpsx_offset": 567424,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M005.WAD",
+      "dpsx_offset": 567548,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M005.WAD",
+      "dpsx_offset": 575172,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M005.WAD",
+      "dpsx_offset": 575296,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M006.WAD",
+      "dpsx_offset": 531052,
+      "opcode": 513,
+      "roots": [
+        "Devils Snare Portcullis"
+      ],
+      "targets": [
+        "T1L4M007.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M006.WAD",
+      "dpsx_offset": 538540,
+      "opcode": 513,
+      "roots": [
+        "RonFalling"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M006.WAD",
+      "dpsx_offset": 538664,
+      "opcode": 513,
+      "roots": [
+        "RonFalling"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M006.WAD",
+      "dpsx_offset": 546496,
+      "opcode": 513,
+      "roots": [
+        "HermioneFalling"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M006.WAD",
+      "dpsx_offset": 546620,
+      "opcode": 513,
+      "roots": [
+        "HermioneFalling"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M006.WAD",
+      "dpsx_offset": 554452,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M006.WAD",
+      "dpsx_offset": 554576,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M006.WAD",
+      "dpsx_offset": 562196,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M006.WAD",
+      "dpsx_offset": 562320,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M007.WAD",
+      "dpsx_offset": 325852,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": [
+        "T1L4M008.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M007.WAD",
+      "dpsx_offset": 325976,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": [
+        "T1L4M008.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M007.WAD",
+      "dpsx_offset": 334688,
+      "opcode": 513,
+      "roots": [
+        "HarryDialog"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M007.WAD",
+      "dpsx_offset": 334812,
+      "opcode": 513,
+      "roots": [
+        "HarryDialog"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M007.WAD",
+      "dpsx_offset": 343784,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M007.WAD",
+      "dpsx_offset": 343908,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M008.WAD",
+      "dpsx_offset": 424400,
+      "opcode": 513,
+      "roots": [
+        "DoorwayForChess"
+      ],
+      "targets": [
+        "T1L4M009.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M008.WAD",
+      "dpsx_offset": 432704,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M008.WAD",
+      "dpsx_offset": 432828,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M008.WAD",
+      "dpsx_offset": 440452,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M008.WAD",
+      "dpsx_offset": 440576,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M008.WAD",
+      "dpsx_offset": 480772,
+      "opcode": 513,
+      "roots": [
+        "SecretForbiddenDoor"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "dpsx_offset": 493224,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "dpsx_offset": 493348,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "dpsx_offset": 500576,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": [
+        "T1L4M003.WAD"
+      ]
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "dpsx_offset": 507972,
+      "opcode": 513,
+      "roots": [
+        "HermioneUnlockingDoor"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "dpsx_offset": 508096,
+      "opcode": 513,
+      "roots": [
+        "HermioneUnlockingDoor"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L4M009.WAD",
+      "dpsx_offset": 517992,
+      "opcode": 513,
+      "roots": [
+        "SecretForbiddenDoor"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 378748,
+      "opcode": 513,
+      "roots": [
+        "Hagrid"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 378872,
+      "opcode": 513,
+      "roots": [
+        "Hagrid"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 386428,
+      "opcode": 513,
+      "roots": [
+        "OldHag"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 386552,
+      "opcode": 513,
+      "roots": [
+        "OldHag"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 392436,
+      "opcode": 513,
+      "roots": [
+        "DiagonDoor"
+      ],
+      "targets": [
+        "T1L6M002.WAD",
+        "T1L6M003.WAD"
+      ]
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 398376,
+      "opcode": 513,
+      "roots": [
+        "GringottsDoor"
+      ],
+      "targets": [
+        "T1L7M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 402832,
+      "opcode": 513,
+      "roots": [
+        "HagridLevelJumper"
+      ],
+      "targets": [
+        "T1L2M004.WAD"
+      ]
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 404704,
+      "opcode": 513,
+      "roots": [
+        "HagridLevelJumper"
+      ],
+      "targets": [
+        "T1L2M004.WAD"
+      ]
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 404828,
+      "opcode": 513,
+      "roots": [
+        "HagridLevelJumper"
+      ],
+      "targets": [
+        "T1L2M004.WAD"
+      ]
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 420652,
+      "opcode": 513,
+      "roots": [
+        "StudentBoyBrownHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 420776,
+      "opcode": 513,
+      "roots": [
+        "StudentBoyBrownHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 428280,
+      "opcode": 513,
+      "roots": [
+        "StudentGirlRedHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 428404,
+      "opcode": 513,
+      "roots": [
+        "StudentGirlRedHair"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M001.WAD",
+      "dpsx_offset": 435088,
+      "opcode": 513,
+      "roots": [
+        "DiagonDoorInCorridor"
+      ],
+      "targets": [
+        "T1L6M004.WAD"
+      ]
+    },
+    {
+      "wad": "T1L6M002.WAD",
+      "dpsx_offset": 333264,
+      "opcode": 513,
+      "roots": [
+        "DiagonDoor"
+      ],
+      "targets": [
+        "T1L6M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L6M002.WAD",
+      "dpsx_offset": 353152,
+      "opcode": 513,
+      "roots": [
+        "MrOllivander"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M002.WAD",
+      "dpsx_offset": 353276,
+      "opcode": 513,
+      "roots": [
+        "MrOllivander"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M002.WAD",
+      "dpsx_offset": 364236,
+      "opcode": 513,
+      "roots": [
+        "DiagonDoorInternal"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M003.WAD",
+      "dpsx_offset": 250536,
+      "opcode": 513,
+      "roots": [
+        "DiagonDoor"
+      ],
+      "targets": [
+        "T1L6M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L6M003.WAD",
+      "dpsx_offset": 266588,
+      "opcode": 513,
+      "roots": [
+        "ColumbusHawker"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M003.WAD",
+      "dpsx_offset": 266712,
+      "opcode": 513,
+      "roots": [
+        "ColumbusHawker"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M003.WAD",
+      "dpsx_offset": 282580,
+      "opcode": 513,
+      "roots": [
+        "DiagonDoorInternal"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M004.WAD",
+      "dpsx_offset": 305764,
+      "opcode": 513,
+      "roots": [
+        "DiagonDoor"
+      ],
+      "targets": [
+        "T1L6M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L6M005.WAD",
+      "dpsx_offset": 492020,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": [
+        "T1L6M006.WAD"
+      ]
+    },
+    {
+      "wad": "T1L6M005.WAD",
+      "dpsx_offset": 499356,
+      "opcode": 513,
+      "roots": [
+        "Hagrid"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M005.WAD",
+      "dpsx_offset": 499480,
+      "opcode": 513,
+      "roots": [
+        "Hagrid"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M005.WAD",
+      "dpsx_offset": 506520,
+      "opcode": 513,
+      "roots": [
+        "Malfoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M005.WAD",
+      "dpsx_offset": 506644,
+      "opcode": 513,
+      "roots": [
+        "Malfoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L6M006.WAD",
+      "dpsx_offset": 168156,
+      "opcode": 513,
+      "roots": [
+        "-"
+      ],
+      "targets": [
+        "T1L1M007.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M001.WAD",
+      "dpsx_offset": 291228,
+      "opcode": 513,
+      "roots": [
+        "GringottsDoor"
+      ],
+      "targets": [
+        "T1L6M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M001.WAD",
+      "dpsx_offset": 298436,
+      "opcode": 513,
+      "roots": [
+        "Goblin"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L7M001.WAD",
+      "dpsx_offset": 298560,
+      "opcode": 513,
+      "roots": [
+        "Goblin"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L7M001.WAD",
+      "dpsx_offset": 308804,
+      "opcode": 513,
+      "roots": [
+        "GringottsDoorInside"
+      ],
+      "targets": [
+        "T1L7M002.WAD",
+        "T1L7M003.WAD",
+        "T1L7M004.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M002.WAD",
+      "dpsx_offset": 157052,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 157040,
+          "property_index": 87
+        },
+        {
+          "offset": 157044,
+          "property_index": 88
+        },
+        {
+          "offset": 157048,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M002.WAD",
+      "dpsx_offset": 157108,
+      "opcode": 513,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [
+        "T1L7M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M002.WAD",
+      "dpsx_offset": 157392,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 157380,
+          "property_index": 87
+        },
+        {
+          "offset": 157384,
+          "property_index": 88
+        },
+        {
+          "offset": 157388,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M002.WAD",
+      "dpsx_offset": 157448,
+      "opcode": 513,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [
+        "T1L7M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M002.WAD",
+      "dpsx_offset": 157524,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 157512,
+          "property_index": 87
+        },
+        {
+          "offset": 157516,
+          "property_index": 88
+        },
+        {
+          "offset": 157520,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M002.WAD",
+      "dpsx_offset": 157568,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 157556,
+          "property_index": 87
+        },
+        {
+          "offset": 157560,
+          "property_index": 88
+        },
+        {
+          "offset": 157564,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M002.WAD",
+      "dpsx_offset": 158704,
+      "opcode": 513,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [
+        "T1L7M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M002.WAD",
+      "dpsx_offset": 158932,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 158920,
+          "property_index": 87
+        },
+        {
+          "offset": 158924,
+          "property_index": 88
+        },
+        {
+          "offset": 158928,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M003.WAD",
+      "dpsx_offset": 159028,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 159016,
+          "property_index": 87
+        },
+        {
+          "offset": 159020,
+          "property_index": 88
+        },
+        {
+          "offset": 159024,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M003.WAD",
+      "dpsx_offset": 159084,
+      "opcode": 513,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [
+        "T1L7M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M003.WAD",
+      "dpsx_offset": 159368,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 159356,
+          "property_index": 87
+        },
+        {
+          "offset": 159360,
+          "property_index": 88
+        },
+        {
+          "offset": 159364,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M003.WAD",
+      "dpsx_offset": 159424,
+      "opcode": 513,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [
+        "T1L7M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M003.WAD",
+      "dpsx_offset": 159500,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 159488,
+          "property_index": 87
+        },
+        {
+          "offset": 159492,
+          "property_index": 88
+        },
+        {
+          "offset": 159496,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M003.WAD",
+      "dpsx_offset": 159544,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 159532,
+          "property_index": 87
+        },
+        {
+          "offset": 159536,
+          "property_index": 88
+        },
+        {
+          "offset": 159540,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M003.WAD",
+      "dpsx_offset": 160680,
+      "opcode": 513,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [
+        "T1L7M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M003.WAD",
+      "dpsx_offset": 160908,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 160896,
+          "property_index": 87
+        },
+        {
+          "offset": 160900,
+          "property_index": 88
+        },
+        {
+          "offset": 160904,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M004.WAD",
+      "dpsx_offset": 155472,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 155460,
+          "property_index": 87
+        },
+        {
+          "offset": 155464,
+          "property_index": 88
+        },
+        {
+          "offset": 155468,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M004.WAD",
+      "dpsx_offset": 155528,
+      "opcode": 513,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [
+        "T1L7M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M004.WAD",
+      "dpsx_offset": 155812,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 155800,
+          "property_index": 87
+        },
+        {
+          "offset": 155804,
+          "property_index": 88
+        },
+        {
+          "offset": 155808,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M004.WAD",
+      "dpsx_offset": 155868,
+      "opcode": 513,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [
+        "T1L7M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M004.WAD",
+      "dpsx_offset": 155944,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 155932,
+          "property_index": 87
+        },
+        {
+          "offset": 155936,
+          "property_index": 88
+        },
+        {
+          "offset": 155940,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M004.WAD",
+      "dpsx_offset": 155988,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 155976,
+          "property_index": 87
+        },
+        {
+          "offset": 155980,
+          "property_index": 88
+        },
+        {
+          "offset": 155984,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L7M004.WAD",
+      "dpsx_offset": 157124,
+      "opcode": 513,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [
+        "T1L7M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L7M004.WAD",
+      "dpsx_offset": 157352,
+      "opcode": 370,
+      "roots": [
+        "MinecartEndGoblin"
+      ],
+      "targets": [],
+      "direct_property_operands": [
+        {
+          "offset": 157340,
+          "property_index": 87
+        },
+        {
+          "offset": 157344,
+          "property_index": 88
+        },
+        {
+          "offset": 157348,
+          "property_index": 89
+        }
+      ]
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 384112,
+      "opcode": 370,
+      "roots": [
+        "BoxworldController"
+      ],
+      "targets": [
+        "T1L3M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 392108,
+      "opcode": 513,
+      "roots": [
+        "Crabbe"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 392232,
+      "opcode": 513,
+      "roots": [
+        "Crabbe"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 398752,
+      "opcode": 513,
+      "roots": [
+        "Goyle"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 398876,
+      "opcode": 513,
+      "roots": [
+        "Goyle"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 405820,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 405944,
+      "opcode": 513,
+      "roots": [
+        "Hermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 413564,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 413688,
+      "opcode": 513,
+      "roots": [
+        "Ron"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 441220,
+      "opcode": 513,
+      "roots": [
+        "Malfoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 441344,
+      "opcode": 513,
+      "roots": [
+        "Malfoy"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 446264,
+      "opcode": 513,
+      "roots": [
+        "Doorway"
+      ],
+      "targets": [
+        "T1L3M008.WAD"
+      ]
+    },
+    {
+      "wad": "T1L8M001.WAD",
+      "dpsx_offset": 496376,
+      "opcode": 513,
+      "roots": [
+        "SecretBookcaseDoor"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M002.WAD",
+      "dpsx_offset": 174832,
+      "opcode": 370,
+      "roots": [
+        "GnomePopcornController"
+      ],
+      "targets": [
+        "T1L2M002.WAD"
+      ]
+    },
+    {
+      "wad": "T1L8M003.WAD",
+      "dpsx_offset": 242076,
+      "opcode": 370,
+      "roots": [
+        "TrollShootController"
+      ],
+      "targets": [
+        "T1L1M004.WAD"
+      ]
+    },
+    {
+      "wad": "T1L8M004.WAD",
+      "dpsx_offset": 412672,
+      "opcode": 513,
+      "roots": [
+        "TrollBossRon"
+      ],
+      "targets": [
+        "T1L4M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L8M004.WAD",
+      "dpsx_offset": 412796,
+      "opcode": 513,
+      "roots": [
+        "TrollBossRon"
+      ],
+      "targets": [
+        "T1L4M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L8M004.WAD",
+      "dpsx_offset": 420648,
+      "opcode": 513,
+      "roots": [
+        "TrollBossRon2"
+      ],
+      "targets": [
+        "T1L4M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L8M004.WAD",
+      "dpsx_offset": 420772,
+      "opcode": 513,
+      "roots": [
+        "TrollBossRon2"
+      ],
+      "targets": [
+        "T1L4M001.WAD"
+      ]
+    },
+    {
+      "wad": "T1L8M004.WAD",
+      "dpsx_offset": 428728,
+      "opcode": 513,
+      "roots": [
+        "TrollBossHermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M004.WAD",
+      "dpsx_offset": 428852,
+      "opcode": 513,
+      "roots": [
+        "TrollBossHermione"
+      ],
+      "targets": []
+    },
+    {
+      "wad": "T1L8M004.WAD",
+      "dpsx_offset": 461500,
+      "opcode": 370,
+      "roots": [
+        "WallBlockController"
+      ],
+      "targets": [
+        "T1L4M001.WAD"
+      ]
+    }
+  ],
+  "annotation_source": "research/campaign/source-cloak-next-edges.json",
+  "route_notes": [
+    {
+      "from": "T1L4M001.WAD",
+      "to": "T1L4M002.WAD",
+      "entrance": 3,
+      "actor": "Door",
+      "record": 6,
+      "script": 4,
+      "condition": {
+        "set": [
+          9
+        ],
+        "clear": [
+          160
+        ],
+        "input": "use the available corridor door"
+      },
+      "proof": "Original Door mode 7 becomes mode 2 (44:1385-1393); flag 9 enables the door (287-302), flag 160 can lock it (318-326); 507-511 store entrance 3 and request 142.",
+      "played_evidence": "research/evidence/source-postcloak-book151-door3-result.json",
+      "pair_found_by_scan": true,
+      "door_record_found_by_scan": true
+    },
+    {
+      "from": "T1L4M002.WAD",
+      "to": "T1L1M007.WAD",
+      "entrance": 8,
+      "actor": "MirrorCutscene",
+      "record": 190,
+      "script": 43,
+      "condition": "At 43:14-18 the actor waits until the player and the mirror have the same cell zone (actor field 110). It starts cutscene 31 and waits for its dialogue/cutscene sequence at 37-64.",
+      "transition": "43:65-69 stores scalar 0 = entrance 8, requests scene 117. The mirror script has no independent cloak or bit160 check.",
+      "pair_found_by_scan": true
+    },
+    {
+      "from": "T1L1M007.WAD",
+      "to": "T1L4M002.WAD",
+      "entrance": 8,
+      "actor": "StoryBook",
+      "record": 6,
+      "script": 1,
+      "condition": "1:64-69 compares entrance scalar 0 to local 3 = 8. Other StoryBook records have different selectors.",
+      "progress": "1:77-81 writes bit 160 on entry to this branch, before the pages finish.",
+      "transition": "1:224-228 writes entrance 8 and requests scene 142.",
+      "pair_found_by_scan": true
+    },
+    {
+      "from": "T1L4M002.WAD",
+      "to": "T1L4M004.WAD",
+      "entrance": 5,
+      "actor": "Doorway",
+      "record": 139,
+      "script": 12,
+      "proof": "Record parameters [144,13,5,45,1,0,42]. 12:966-976 checks disqualifying bit 42; 210-214 stores entrance 5 and requests 144. English label 44 identifies the Girls’ Toilets.",
+      "blocked_if_set": [
+        42
+      ],
+      "status": "Static candidate after the troll alert. The door itself has no bit160 requirement; the exact compulsory route from mirror return to the chase is unplayed.",
+      "pair_found_by_scan": true
+    }
+  ]
+}

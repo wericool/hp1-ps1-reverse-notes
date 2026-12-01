@@ -53,8 +53,15 @@ struct NativeSceneTransitionGlobals {
     std::array<std::uint8_t,6> summary{},summary_known{}; // 7A4A4..7A4A9
     std::uint32_t word_7ba38=0,word_7d2e0=0,mode_78adc=0;
     bool known_7ba38=false,known_7d2e0=false,known_78adc=false;
+    // Additional 33AE0 summary table stores for this process.
+    std::array<std::uint32_t,2> summary_flags{}; // 7C798, 7B608
+    std::array<std::array<std::uint32_t,6>,3> summary_tables{}; // 7D328, 7C6C4, 7C7B0
+    bool summary_tables_known=false;
     std::uint32_t callback_789cc=0;
     bool callback_known=false;
+    bool known_789d0=false;std::uint32_t word_789d0=0; //2A55C completion store, not callback789CC
+    bool known_79448=false;std::uint32_t word_79448=0; //actual264B0 retained title image policy
+    bool known_7944c=false;std::uint32_t word_7944c=0; //confirmed2B698 Quit store
     // SAME canonical process fields at GP775F8+BD8/BDC/BE0/BE4.
     std::array<std::uint32_t,4> fade{};
     std::array<std::uint8_t,4> fade_known{};
@@ -173,6 +180,29 @@ inline bool plan_native_scene_transition_effects(const NativeSceneTransitionProf
         after=next;after_globals=shared;after_engine=std::move(engine);receipt=result;error.clear();return true;
     }catch(const std::bad_alloc&){error="Scene transition effect staging allocation refused";return false;}
 }
+// Shared literal2A2C8 fade-out cases. Caller-specific78ADC stores stay
+// with201/F9/post24790, not with this recovered child.
+inline bool plan_native_fade_out_case(const NativeSceneTransitionProfile& profile,std::uint32_t selected,std::uint64_t sequence,
+    const NativeSceneTransitionGlobals& globals,bool projection_known,std::uint32_t projection_h,
+    bool engine_slot_known,const AudioEngineRegion& before_engine,NativeSceneTransitionGlobals& after_globals,
+    AudioEngineRegion& after_engine,NativeSceneTransitionReceipt& receipt,std::string& error,bool native_projection_policy=false){
+    const auto refuse=[&](const char* why){error=why;return false;};
+    if(!profile.ready()||!globals.generation||!sequence||sequence<=globals.last_sequence||!globals.callback_known||
+       (!projection_known&&!native_projection_policy)||!engine_slot_known||
+       (selected!=1&&selected!=3&&selected!=11&&selected!=13&&selected!=15))return refuse("Fade-out source/case/process predecessor unavailable");
+    auto shared=globals;auto engine=before_engine;NativeSceneTransitionReceipt result;
+    if(projection_known){shared.fade[3]=projection_h;shared.fade_known[3]=1;}else{shared.fade_known[3]=0;result.native_projection_policy=true;}
+    shared.callback_789cc=selected==11?0x28c9cu:selected==15?0x2a178u:(selected==1||selected==3)?0x2879cu:0x2a0c0u;shared.callback_known=true;
+    if(selected==13||selected==15){shared.word_1e64=11;shared.known_1e64=true;}
+    shared.fade[1]=0;shared.fade[2]=32;shared.fade[0]=0;
+    for(unsigned i=0;i<3;++i)shared.fade_known[i]=1;
+    if(engine.coordinate){
+        if(engine.bytes.size()!=engine.known.size()||engine.bytes.size()<0xc0)return refuse("Fade request F9 audio engine fade extent unavailable");
+        for(unsigned b=0;b<4;++b){engine.bytes[0xb8+b]=0;engine.known[0xb8+b]=1;engine.bytes[0xbc+b]=std::uint8_t(0xfffffe00u>>(8*b));engine.known[0xbc+b]=1;}
+    }
+    result.fade_scheduled=true;result.sequence=sequence;
+    after_globals=shared;after_engine=std::move(engine);receipt=result;error.clear();return true;
+}
 // ASL 0xF9 (source 0x37910): pop raw, idx=raw>>12 selects the 2A2C8 case (1->1,2->5,3->11,4->13,5->15,6->7, otherwise 3), call 2A2C8(case)
 // UNCONDITIONALLY (201 only does it while 789CC==0), then 78ADC := 6 unless it is already 7. Only the recovered case 13 (raw 4.0, the door
 // transition) is composed: 789CC=0x2A0C0, GP+1E64=11, fade BDC=0/BE0=32 (BD8 cleared on return), BE4=projection H, and 4C744(24576,-512)
@@ -193,16 +223,9 @@ inline bool plan_native_fade_request_f9(const NativeSceneTransitionProfile& prof
     if(!globals.callback_known||!globals.known_78adc)return refuse("Fade request F9 current callback/mode unknown");
     if(!projection_known&&!native_projection_policy)return refuse("Fade request F9 retained GTE projection H unknown");
     if(!engine_slot_known)return refuse("Fade request F9 actual audio engine slot unknown");
-    auto shared=globals;auto engine=before_engine;NativeSceneTransitionReceipt result;
-    if(projection_known){shared.fade[3]=projection_h;shared.fade_known[3]=1;}else{shared.fade_known[3]=0;result.native_projection_policy=true;}
-    shared.callback_789cc=selected==11?0x28c9cu:selected==15?0x2a178u:(selected==1||selected==3)?0x2879cu:0x2a0c0u;shared.callback_known=true;
-    if(selected==13||selected==15){shared.word_1e64=11;shared.known_1e64=true;}
-    shared.fade[1]=0;shared.fade[2]=32;shared.fade[0]=0;
-    for(unsigned i=0;i<3;++i)shared.fade_known[i]=1;
-    if(engine.coordinate){
-        if(engine.bytes.size()!=engine.known.size()||engine.bytes.size()<0xc0)return refuse("Fade request F9 audio engine fade extent unavailable");
-        for(unsigned b=0;b<4;++b){engine.bytes[0xb8+b]=0;engine.known[0xb8+b]=1;engine.bytes[0xbc+b]=std::uint8_t(0xfffffe00u>>(8*b));engine.known[0xbc+b]=1;}
-    }
+    NativeSceneTransitionGlobals shared;AudioEngineRegion engine;NativeSceneTransitionReceipt result;
+    if(!plan_native_fade_out_case(profile,selected,sequence,globals,projection_known,projection_h,engine_slot_known,
+        before_engine,shared,engine,result,error,native_projection_policy))return false;
     if(shared.mode_78adc!=7)shared.mode_78adc=6;
     // last_sequence is left to the following 201 of the SAME quantum (it requires sequence > last_sequence).
     result.fade_scheduled=true;result.sequence=sequence;

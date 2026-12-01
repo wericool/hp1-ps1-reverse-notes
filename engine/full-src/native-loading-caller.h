@@ -15,6 +15,8 @@ struct NativeMode3LoadingPrelude {
     bool requested_mode_known=false;std::uint32_t requested_mode=0;
 };
 struct NativeLoadingCallerSnapshot {
+    bool title_policy_known=false;std::uint32_t title_policy_7944c=0;
+    std::uint32_t title_scene_owner=0;
     bool prefix_prepared=false,prefix_returned=false,completed=false;
     bool retained_world=false;
     std::uint64_t retained_owner=0,request_sequence=0,prelude_sequence=0;

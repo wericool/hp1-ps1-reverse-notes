@@ -85,7 +85,7 @@ bool source_audio_raw32_request_scalars(const SourceAudioSpatialProfile& profile
     std::uint64_t generation,std::uint64_t quantum,SourceAudioRequestScalars& out,std::string& error) {
     if(!owner||!generation||actor.actor_id<0||!actor.normal_defaults_initialized
        ||actor.construction_pool!=ActorInstance::ConstructionPool::Normal
-       ||listener.owner!=owner||listener.generation!=generation||listener.quantum!=quantum)
+       ||!source_audio_listener_owned_at(listener,owner,generation,quantum))
         return fail(error,"Source99 scalars require current normal actor/listener ownership");
     SourceAudioRequestScalars value;
     if(!source_audio_distance(profile,listener,actor.pose.position,value.distance,error))return false;

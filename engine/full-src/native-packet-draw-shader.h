@@ -19,9 +19,9 @@ Result pixel_main(P p){
     if(textured){int2 coord=int2(floor(p.uv+0.0001));uint2 uv=uint2(coord)&255;
         uint2 mask=uint2(mode.y&31,(mode.y>>5)&31)*8;uint2 off=uint2((mode.y>>10)&31,(mode.y>>15)&31)*8;uv=(uv&(~mask))|(off&mask);
         uint ratio=(mode.x&256)?4:((mode.x&128)?2:1);uint px=uv.x+(256/ratio)*(mode.x&3);uint py=uv.y+256*(((mode.x&4)>>1)+((mode.x&16)>>4));
-        if((mode.z&64)!=0){
+        if((mode.z&(64|256))!=0){
             uint2 source=uv+uint2((mode.x&15)*64,((mode.x>>4)&1)*256);
-            if(source.x>=512||source.y>=512){fail(16);discard;}
+            if(source.x>=((mode.z&256)!=0?1024:512)||source.y>=512){fail(16);discard;}
             uint ownership=background_known.Load(int3(source,0));if((ownership&1)==0){fail(16);discard;}
             uint3 colour=uint3(round(framebuffer_image.Load(int3(source,0)).rgb*255))>>3;
             texel=colour.r|(colour.g<<5)|(colour.b<<10)|((ownership&2)!=0?32768:0);

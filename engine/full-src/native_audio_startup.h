@@ -596,7 +596,9 @@ public:
     const AudioBankUploadEntrySnapshot& menu_bank_upload_snapshot()const noexcept;
     const AudioSampleTransferSnapshot& menu_sample_transfer_snapshot()const noexcept;
     const AudioSoundRequestCapture& menu_request_snapshot()const noexcept;
-    bool enqueue_source_menu_sound(unsigned kind,AudioMenuSoundReceipt&,std::string&,const std::filesystem::path& fixture={});
+    bool stage_source_title_menu_store(std::uint32_t pc,std::uint32_t address,unsigned width,std::uint32_t value,std::string&);
+    bool select_source_title_menu_sound(unsigned kind,std::string&);
+    bool enqueue_source_menu_sound(unsigned kind,AudioMenuSoundReceipt&,std::string&,const std::filesystem::path& fixture={},bool prepared=false);
     bool load_native_bank_metadata(const std::filesystem::path& selected_wad,OwnedFrontEndHeap& current_heap,std::string& error);
     // Actual pending XSPS on the shared immutable WAD. Accepts the proven
     // external TPSX/label heap evolution on the SAME private heap identity;

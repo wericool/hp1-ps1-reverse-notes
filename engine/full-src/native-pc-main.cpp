@@ -779,7 +779,7 @@ int main(int argc,char** argv){try{
             if(gpuPauseCheck)gpuPauseCheck->before_messages(window,session.get(),preferences.move_back);
             if(gpuOptionsCheck)gpuOptionsCheck->before_messages(window,session.get(),preferences.move_forward,preferences.move_back,preferences.move_left,preferences.move_right);
             if(gpuQuitCheck)gpuQuitCheck->before_messages(window,session.get(),preferences.move_back,preferences.move_left);
-            if(gpuSaveCheck)gpuSaveCheck->before_messages(window,session.get(),preferences.move_forward,preferences.move_left,root/"extracted/disc/EURO1.GAM");
+            if(gpuSaveCheck)gpuSaveCheck->before_messages(window,session.get(),preferences.move_forward,preferences.move_left,preferences.move_back,preferences.move_right,root/"extracted/disc/EURO1.GAM");
             if(hostCheck)hostCheck->before_messages(window);
             if(speechCheck)speechCheck->before_messages(window);
             const auto renderStart=Clock::now();MSG message;
@@ -1580,7 +1580,9 @@ int main(int argc,char** argv){try{
                     worldView.ready()&&world->source_visibility()&&world->source_visibility()->camera_present;
                 const bool book137Ready=!savedSceneCheck&&world->entry()&&world->entry()->filename=="T1L1M004.WAD"&&
                     progress&&progress->ready&&progress->scalars[0]==30&&progress->scalars[45]==15;
-                if(!loadTitlePresented||!loadMenuPresented||(!savedSceneReady&&!book137Ready)||!worldView.stats().draw_calls)
+                const bool book151Ready=gpuSaveCheck&&gpuSaveCheck->m141_complete()&&world->entry()&&world->entry()->filename=="T1L4M001.WAD"&&
+                    progress&&progress->ready&&progress->scalars[0]==26;
+                if(!loadTitlePresented||!loadMenuPresented||(!savedSceneReady&&!book137Ready&&!book151Ready)||!worldView.stats().draw_calls)
                     throw std::runtime_error("Main load check did not restore Book137 progression and render its scene");
                 if(savedSceneWalkCheck){
                     const auto position=savedWalkPose();
@@ -1599,6 +1601,7 @@ int main(int argc,char** argv){try{
                 }
                 if(savedSceneCheck)std::cout<<"PC_MAIN_SAVED_SCENE_CHECK scene="<<world->entry()->filename<<" location_matches=1 source_fields_forced=0 prefix_replayed=0 updates="
                          <<session->completed_frames()<<" front_frames="<<frontFrames<<"\n";
+                else if(book151Ready)std::cout<<"PC_MAIN_MEMORYCHEST_CHECK scene=T1L4M001.WAD checkpoint=26 updates="<<session->completed_frames()<<'\n';
                 else std::cout<<"PC_MAIN_LOAD_CHECK scene=T1L1M004.WAD checkpoint=30 curse_mask=15 updates="
                          <<session->completed_frames()<<" front_frames="<<frontFrames<<"\n";
                 if(sourceRuntimeCheck)std::cout<<"PC_MAIN_SOURCE_AUDIO_RUNTIME_PROBE updates="<<session->completed_frames()<<" gameplay_acceptance=not_claimed\n";
@@ -1668,10 +1671,12 @@ int main(int argc,char** argv){try{
             throw std::runtime_error("Loading GPU fence history is incomplete/exhausted");
         const auto loadingFences=2*(loadingPicture.loads+loadingDisplay.GPU_callbacks);
         const auto gameFences=gpuTimeline?3*nativeGpu->frames:0;
-        if(graphicsInitialFence>UINT64_MAX-loadingFences||gameFences>UINT64_MAX-graphicsInitialFence-loadingFences)
+        const auto sourceImageFences=renderer.source_image_uploads();
+        if(graphicsInitialFence>UINT64_MAX-loadingFences||gameFences>UINT64_MAX-graphicsInitialFence-loadingFences||sourceImageFences>UINT64_MAX-graphicsInitialFence-loadingFences-gameFences)
             throw std::runtime_error("Combined source GPU fence history exhausted");
+        if(sourceImageFences)std::cout<<"PC_NATIVE_SOURCE_IMAGE_FENCES uploads="<<sourceImageFences<<" actual11C44=1 same_process_owner=1\n";
         if(loadingFences)std::cout<<"PC_NATIVE_LOADING_FENCES images="<<loadingPicture.loads<<" callbacks="<<loadingDisplay.GPU_callbacks<<" added="<<loadingFences<<" ordinary="<<gameFences<<" same_process_owner=1\n";
-        if(!retainedSdk||retainedSdk->device_identity!=graphicsDeviceIdentity||!retainedSdk->prefix_ready||!retainedSdk->known.all()||!retainedSdk->first_draw_published||retainedSdk->fence_sequence!=graphicsInitialFence+loadingFences+gameFences||!retainedSdk->first_display_published||!retainedSdk->first_frame_prepared||!retainedSdk->first_ordering_submitted||!retainedSdk->full_startup_completed||!retainedSdk->source_display_enabled||retainedSdk->pixels_initialized||retainedSdk->source_known_pixels!=(gpuTimeline?nativeGpu->framebuffer_known_pixels:523265u)||(!gpuTimeline&&retainedSdk->bytes!=graphicsSdkAfterDisplayBytes))throw std::runtime_error("Graphics SDK process owner was lost across scene/window work");
+        if(!retainedSdk||retainedSdk->device_identity!=graphicsDeviceIdentity||!retainedSdk->prefix_ready||!retainedSdk->known.all()||!retainedSdk->first_draw_published||retainedSdk->fence_sequence!=graphicsInitialFence+loadingFences+gameFences+sourceImageFences||!retainedSdk->first_display_published||!retainedSdk->first_frame_prepared||!retainedSdk->first_ordering_submitted||!retainedSdk->full_startup_completed||!retainedSdk->source_display_enabled||retainedSdk->pixels_initialized||retainedSdk->source_known_pixels!=(gpuTimeline?nativeGpu->framebuffer_known_pixels:523265u)||(!gpuTimeline&&retainedSdk->bytes!=graphicsSdkAfterDisplayBytes))throw std::runtime_error("Graphics SDK process owner was lost across scene/window work");
         if(!renderer.source_graphics_draw_state()||*renderer.source_graphics_draw_state()!=(gpuTimeline?nativeGpu->draw_after:initialSourceDrawState))throw std::runtime_error("Source draw state lost across scene work");
         const auto* retainedLayout=renderer.source_graphics_layout();
         if(!retainedLayout||retainedLayout!=graphicsLayout||retainedLayout->device_identity!=graphicsDeviceIdentity||!retainedLayout->layout.known.all())throw std::runtime_error("Source graphics layout owner changed across frontend/scene activation");

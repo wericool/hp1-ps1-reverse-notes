@@ -111,8 +111,8 @@ bool load_source_camera_tables(const std::filesystem::path& path,SourceCameraTab
     } catch(const std::exception& ex) {error=ex.what();return false;}
 }
 
-bool prepare_source_camera_view(const SourceCameraTables& tables,const ActorInstancePose& pose,
-                                SourceCameraView& out,std::string& error) {
+static bool prepare_source_camera_view_impl(const SourceCameraTables& tables,const ActorInstancePose& pose,
+                                const std::array<std::int32_t,3>* cached_eye,SourceCameraView& out,std::string& error) {
     error.clear();
     try {
         if(!tables.ready) throw std::runtime_error("Camera tables are not ready");
@@ -125,7 +125,7 @@ bool prepare_source_camera_view(const SourceCameraTables& tables,const ActorInst
             static_cast<std::int32_t>(floor_shift(sine(tables,-pitch),2)),
             static_cast<std::int32_t>(floor_shift(std::int64_t(cosine_yaw)*cosine_pitch,14))};
         for(unsigned i=0;i<3;++i) {
-            view.eye_source[i]=signed_bits(std::uint32_t(pose.position[i])-std::uint32_t(offset[i]));
+            view.eye_source[i]=cached_eye?(*cached_eye)[i]:signed_bits(std::uint32_t(pose.position[i])-std::uint32_t(offset[i]));
             if(view.eye_source[i]==std::numeric_limits<std::int32_t>::min())
                 throw std::runtime_error("Original camera split-vector INT_MIN is outside supported extent");
             const auto high=(-std::int64_t(view.eye_source[i]))/32768;
@@ -155,5 +155,11 @@ bool prepare_source_camera_view(const SourceCameraTables& tables,const ActorInst
         view.forward={view.view[2],view.view[6],view.view[10]};
         out=view;return true;
     } catch(const std::exception& ex) {error=ex.what();return false;}
+}
+bool prepare_source_camera_view(const SourceCameraTables& tables,const ActorInstancePose& pose,
+    SourceCameraView& out,std::string& error){return prepare_source_camera_view_impl(tables,pose,nullptr,out,error);}
+bool prepare_source_camera_view_from_eye(const SourceCameraTables& tables,const ActorInstancePose& pose,
+    const std::array<std::int32_t,3>& eye,SourceCameraView& out,std::string& error){
+    return prepare_source_camera_view_impl(tables,pose,&eye,out,error);
 }
 } // namespace hp1native

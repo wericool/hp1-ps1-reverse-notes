@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-01",
+  "stage": "HP1-04, original west race finish",
+  "race_won": true,
+  "cloak_received": false,
+  "source_fields_forced": false,
+  "executable": {
+    "archive": "hp1-port-validation.zip",
+    "member": "accepted/native-pc-main.exe",
+    "sha256": "B1C1FBD22E15CC95FCFE8E3F422C07E67B03606E28C23C2E4A782D4A2915D48E"
+  },
+  "input": {
+    "save": "source-cloak141-attic-ready.sav",
+    "save_sha256": "7F91BCDD557C00DF096D923996359C3C6638BB2AC5E1277B12923BADBC7C6F1D",
+    "route": "peeves-west-finish.csv",
+    "route_sha256": "A24828C666E4C9EE6E39982785FA8CD6CA837251EBF3939770EC1FF14E45AF83",
+    "points": 28,
+    "flags": "-WestRace -WestPath peeves-west-finish.csv -WestWalkPrefix 1 -WestAirLandingFrom 4",
+    "race_probe": false,
+    "other_routes": {
+      "peeves-east-middle-door.csv": "25E6F2597BC612DDD44A2A383E5501B12A394E4AA7AA55395DCCFB77DDB84AF2",
+      "cloak141-upper-door24-walk.csv": "D2972398BFD875F21B5131E26EC67FD16CED3530FECF7B99547B57475AEB0BF3",
+      "cloak141-hedwig-walk.csv": "738F980A6A1B162388EBD3CC0A6D676E965E2F5327F75733AE486BAFFB6AD387"
+    }
+  },
+  "wall": {
+    "update": 3641,
+    "source_bit": 1726,
+    "cleared": true
+  },
+  "bridge": {
+    "first_update": 4673,
+    "last_update": 4743,
+    "type_low_bits": 2,
+    "observed_support_slots": [
+      86,
+      91,
+      90,
+      89,
+      88,
+      87
+    ]
+  },
+  "finish": {
+    "map": "T1L4M001.WAD",
+    "judge_record": 21,
+    "script": 7,
+    "entry_word": 2426,
+    "decision_words": [
+      2441,
+      2480
+    ],
+    "player_rectangle_xz": [
+      [
+        28742,
+        4166
+      ],
+      [
+        39400,
+        16560
+      ]
+    ],
+    "player_flag": "root selector 14, flags_a0 & 2",
+    "first_matching_trace": {
+      "update": 4831,
+      "position": [
+        39177,
+        13321,
+        10203
+      ],
+      "flags_a0": 6
+    },
+    "judge_script_word": 84,
+    "snapshot_value": 4096,
+    "racer_record": 24,
+    "observed_racer_branch": [
+      {
+        "update": 4831,
+        "cursor": 1060
+      },
+      {
+        "update": 4873,
+        "cursor": 1393
+      },
+      {
+        "update": 4975,
+        "cursor": 777
+      },
+      {
+        "update": 5219,
+        "cursor": 1420
+      },
+      {
+        "update": 5245,
+        "cursor": 1431
+      },
+      {
+        "update": 5313,
+        "cursor": 1443
+      },
+      {
+        "update": 5333,
+        "cursor": 1450
+      },
+      {
+        "update": 5383,
+        "cursor": 1457
+      },
+      {
+        "update": 5473,
+        "cursor": 1498
+      }
+    ],
+    "absent_original_records": [
+      21,
+      24,
+      44
+    ]
+  },
+  "endpoint": {
+    "process_exit": 1,
+    "updates": 5475,
+    "observer_refusal": "Attic actual player/lift/Peeves unavailable: VM current owner/source/record unavailable",
+    "player_position": [
+      38071,
+      13321,
+      10015
+    ],
+    "health": 32768,
+    "flags": {
+      "9": false,
+      "97": true,
+      "160": false,
+      "1726": true
+    },
+    "parcel_actor": {
+      "record": 261,
+      "slot": 1687348,
+      "script": 7,
+      "entry_word": 1693,
+      "cursor": 1693,
+      "auto_progress_slot": 0,
+      "flags": 1073741858,
+      "flags_a0": 65668,
+      "position": [
+        36314,
+        13737,
+        10587
+      ],
+      "locals": [
+        [
+          -156,
+          0,
+          0
+        ],
+        [
+          313344,
+          0,
+          0
+        ],
+        [
+          -152,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "stack": []
+    },
+    "next_observation": "Allow normal post-win cleanup of race actors in the input observer, follow the live parcel, then verify the source award callback and bit 9."
+  },
+  "evidence": {
+    "file": "source-peeves-finish-evidence.zip",
+    "bytes": 84723,
+    "sha256": "CFE7CF7B4009219988C4520E5036D1067FF1A438A922348C55E3A716CE697999",
+    "members_sha256": {
+      "peeves-race.csv": "110B45D0D94C7F50E868C69DF30A9243E5B3523D14FD7AA8A48C7CADCCB256DE",
+      "peeves-player.csv": "C9B3986B755FB05FEC966C168E82129DC1180038C1F946FB24AB31D9E06348B2",
+      "launch.json": "02AA4DD327DBB4338D096ADFB21C9150447CD815E59323856AB447531E447BE2",
+      "cloak-input-environment.json": "F9D31BD590A7F7BEEB1CAF2740605F855EA672A43F860B37BBEA2C88492F8C32",
+      "route-refusal/actors.jsonl": "A1603592D001D724B7546CC93CF36CFBC6398308AE26729CE84D4B415D142BD6",
+      "route-refusal/script-7.words": "9DD7BD4EBF8630D3AAE3085988E443D09AE0CF3E009245289EE6A1B490E06715",
+      "route-refusal/progress.bin": "6F1ABA169CABC60BD23B07206E7D717EB8C3772925B02B0E3AD086C32D227062",
+      "route-refusal/progress.known": "23645B7E69E1B407123634AA2A0F453BB95A9914CE3E36ACECBF39D2D1063A6F",
+      "route-refusal/state.txt": "4637363C048201569E2F6E6931A3671D5E1A8F4A3328C9E6AF3B4B921BCD885C",
+      "stderr.log": "F76903808C2C30BF64D745619F5BCA4082C0D1E4EEADA6B1A369CFFD49F21E3A",
+      "stdout-markers.txt": "7E2B2055C2F057075863717A94A7211EBD5FA79CA9E13E82592D1569C11C26E3"
+    }
+  }
+}

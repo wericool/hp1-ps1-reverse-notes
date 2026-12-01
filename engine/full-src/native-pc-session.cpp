@@ -1,3 +1,16 @@
+#include "native-load-menu-entry.h"
+#include "native-story-menu-entry.h"
+#include "native-load-menu-draw.h"
+#include "native-title-draw-caller.h"
+#include "native-ui-tail-stamp.h"
+#include "native-mode3-return-entry.h"
+#include "native-mode2-return-entry.h"
+#include "native-gameplay-mode-post.h"
+#include "native-mode8-entry.h"
+#include "native-main-mode-owner.h"
+#include "native-soft-reset-post.h"
+#include "native-mode-camera-return.h"
+#include "native-no-actor-tail.h"
 #include "native-model-render-capture.h"
 #include "native-presentation-clock.h"
 #include "native-hud-state.h"
@@ -31,7 +44,7 @@ struct NativePcSession::Impl {
     bool main_pad_prefix_probe_refused=false;
     bool gpu_draw_done=false;unsigned gpu_pad_probe_stage=0;
     NativePauseReleaseReceipt pause_release;
-    NativeModalPrimaryInputReceipt modal_primary;std::uint32_t source_pause_held=0;bool modal_primary_probe_refused=false;
+    NativeModalPrimaryInputReceipt modal_primary;std::uint32_t source_pause_held=0;bool modal_primary_probe_refused=false,modal_camera_probe_refused=false;
     NativeModePadEdgesProfile mode_pad_profile;NativeModePadEdgesReceipt mode_pad_edges;bool mode_pad_probe_refused=false;
     bool pause_release_qualified=false,gpu_mode_input_done=false;unsigned pause_release_probe_stage=0;
     std::filesystem::path gam,archive;
@@ -66,16 +79,17 @@ struct NativePcSession::Impl {
     SourceAudioListener listener;
     SourceAngleTable angles;NativeDistance12CProfile distance;
     NativePadWords frozen_pad,last_pad;
-    bool poll_main_pad(std::string& error){
+    bool poll_main_pad(std::string& error,NativeColdSceneContext* ui=nullptr){
         if(!main_pad_prefix_qualified){if(!qualify_native_main_pad_prefix(gam,error))return false;main_pad_prefix_qualified=true;}
         if(input.recording_mode_1838){error="Main10720 recording/playback caller remains uncomposed";return false;}
         const auto ordinal=cpu_frames+1;
         if(main_pad_prefix.returned&&main_pad_prefix.ordinal==ordinal){
-            if(main_pad_prefix.pool_generation!=world->actor_pools()->generation||main_pad_prefix.receive_generation!=gpu_input_generation){error="Main pad retry lost its actual receive/pool identity";return false;}
+            if(main_pad_prefix.pool_generation!=(ui?0:world->actor_pools()->generation)||main_pad_prefix.receive_generation!=gpu_input_generation){error="Main pad retry lost its actual receive/pool identity";return false;}
             return true;
         }
         NativeScenePadContext context;
-        if(!first){if(!world->snapshot_native_pad_context(process.snapshot().process_id,std::int16_t(frozen_pad.angle),context,error))return false;}
+        if(ui){if(!ui->snapshot_source_game_over_pad(process.snapshot().process_id,std::int16_t(frozen_pad.angle),context.pad,error))return false;}
+        else if(!first){if(!world->snapshot_native_pad_context(process.snapshot().process_id,std::int16_t(frozen_pad.angle),context,error))return false;}
         else if(!world->snapshot_cold_start_pad_context(process.snapshot().process_id,std::int16_t(frozen_pad.angle),context,error,true))return false;
         NativePadWords next;if(!native_pad_poll(distance,angles,gpu_raw,context.pad,next,error))return false;
         NativeMainPadPrefixReceipt receipt;receipt.returned=true;receipt.ordinal=ordinal;receipt.pool_generation=context.pool_generation;
@@ -117,6 +131,18 @@ struct NativePcSession::Impl {
     // r607 in-game pause (27028 with 77610 == 1): 2B520 on Start, 2B698 (775F8 = 3) each frame, Start again ends it.
     NativeOptionsState pause;NativeSaveMenuResult pause_calls;
     bool paused=false,pause_resume_wait=false,quit_requested=false;std::uint16_t pause_held=0;std::array<std::uint64_t,7> pause_blocked{};   // item 89: per native_pause_gate_2743c result
+    NativeSoftResetPostProfile reset_post_profile;NativeSoftResetPostReceipt reset_post;bool reset_post_fading=false,reset_post_probe_refused=false;
+    NativeMainModeProfile main_mode_profile;NativeMainModeOwner main_mode;
+    NativeGameplayModePostPlan mode_post_plan;bool mode_post_child_failed=false;
+    NativeMode8EntryReceipt mode8_entry;bool mode8_input_sampled=false,mode8_active=false,mode8_started=false,mode8_effects_done=false,mode8_audio_done=false,mode8_gpu_done=false,mode8_tail_done=false;NativeUiTailStampReceipt mode8_tail_stamp;
+    NativeMode3ReturnEntryReceipt load_return;std::unique_ptr<NativeColdSceneContext> selected_candidate;
+    NativeMode3ReturnEntryReceipt mode3_return;std::unique_ptr<NativeColdSceneContext> mode3_candidate;NativeSourceViewState mode3_view;
+    NativeTitleProcessState title_process;
+    NativeTitlePostReceipt title_post;bool mode2_effects_done=false,mode2_audio_done=false,mode2_gpu_done=false,mode2_pad_closed=false;
+    NativeSourceViewState mode2_view;
+    bool mode2_active=false,menu_input_sampled=false,menu_frame_started=false,mode6_active=false,mode13_active=false;
+    std::unique_ptr<NativeGraphicsSceneColourPublication> mode2_colour;
+    NativeMode2ReturnEntryReceipt mode2_return;std::unique_ptr<NativeColdSceneContext> mode2_candidate;
     std::uint32_t reset_hold_77614=0;   // 24790: frames with Select + Start held
     // r607 item 103: game over. 0x78ADC == 2 -> 24790's 2A2C8(1) fade (the world keeps running under it), then mode 8
     // (native-game-over.h) on the restored image; Continue -> a fresh scene from that image, Quit Game -> the title.
@@ -163,7 +189,16 @@ struct NativePcSession::Impl {
         pending=false;if(gpu_tail_budget_done)return true;
         if(!tail_source_qualified){if(!qualify_native_main_tail_budget(gam,error))return false;tail_source_qualified=true;}
         const auto& current=process.snapshot();const auto* finished=world->finished();
-        if(!finished||(finished->mode!=3&&finished->mode!=4)||!current.main_loop_entry_sequence||current.step_open||current.loop_open){
+        const bool title=mode2_active&&finished&&finished->mode==2&&title_post.returned&&!title_post.plan.returned&&title_post.ordinal==cpu_frames&&
+            title_post.process==current.process_id&&main_mode.snapshot().last_title_ordinal==cpu_frames;
+        const auto* loadFrame=mode6_active?world->source_load_menu_frame():nullptr;
+        const bool load=loadFrame&&loadFrame->post_returned&&!loadFrame->post_result&&
+            loadFrame->ordinal==cpu_frames&&loadFrame->process==current.process_id&&
+            main_mode.snapshot().current==6&&!main_mode.snapshot().awaiting_entry;
+        const auto* storyFrame=mode13_active?world->source_story_menu_frame():nullptr;
+        const bool story=storyFrame&&storyFrame->post_returned&&!storyFrame->post_result&&storyFrame->ordinal==cpu_frames&&
+            storyFrame->process==current.process_id&&main_mode.snapshot().current==13&&!main_mode.snapshot().awaiting_entry;
+        if(!finished||(finished->mode!=3&&finished->mode!=4&&!title&&!load&&!story)||!current.main_loop_entry_sequence||current.step_open||current.loop_open){
             error="Native53F58 budget requires closed returned source mode3/4 process";return false;
         }
         if(!tail_budget.known||tail_budget.ordinal!=cpu_frames){
@@ -186,7 +221,7 @@ struct NativePcSession::Impl {
             if(clockSample.counter_78afc==receipt.wait_counter){pending=true;return true;}
             receipt.waiting=false;
         }
-        const auto* save=world->save_menu();const auto control=paused?1u:save?save->control_77610:0u;
+        const auto* save=world->save_menu();const auto control=(title||load||story)?source_view.word_77610:paused?1u:save?save->control_77610:0u;
         sequence=std::max({sequence,process.snapshot().last_sequence+1,world->source_entry_sequence()});
         const ProcessBudgetFrameCall call{{true,0x53fec,current.process_id,sequence},true,true,clockSample.counter_78afc,control};
         if(!produce_process_frame_budget(budget_profile,call,process,error))return false;
@@ -197,7 +232,7 @@ struct NativePcSession::Impl {
                 const auto folder=std::filesystem::path(directory);std::filesystem::create_directories(folder);
                 std::ofstream out(folder/("tail-"+std::to_string(receipt.ordinal)+".txt"));
                 const auto* cpu=world->source_cpu_frame();
-                out<<receipt.ordinal<<' '<<finished->mode<<' '<<receipt.before.budget<<' '<<receipt.before.previous_sample<<' '<<unsigned(receipt.before.backlog)<<' '
+                out<<receipt.ordinal<<' '<<(story?13u:load?6u:finished->mode)<<' '<<receipt.before.budget<<' '<<receipt.before.previous_sample<<' '<<unsigned(receipt.before.backlog)<<' '
                    <<receipt.first_clock.counter_78afc<<' '<<receipt.final_clock.counter_78afc<<' '<<control<<' '
                    <<receipt.after.budget<<' '<<receipt.after.previous_sample<<' '<<unsigned(receipt.after.backlog)<<' '<<receipt.wait_called<<' '
                    <<gpu_mode_control<<' '<<cpu->budget_entering<<' '<<cpu->budget_source_pc<<'\n';
@@ -408,6 +443,19 @@ const SourceActorFrameClock* NativePcSession::actor_clock()const noexcept{return
 const NativePrimaryInputState* NativePcSession::primary_input_state()const noexcept{return impl_?&impl_->input:nullptr;}
 const HarryWorldTextState* NativePcSession::world_text_state()const noexcept{return impl_?&impl_->text:nullptr;}
 const NativeSourceViewState* NativePcSession::source_view_snapshot()const noexcept{return impl_&&impl_->source_view.known?&impl_->source_view:nullptr;}
+const NativeSoftResetPostReceipt* NativePcSession::source_soft_reset_post()const noexcept{return impl_&&impl_->reset_post.returned?&impl_->reset_post:nullptr;}
+const NativeGameplayModePostPlan* NativePcSession::source_gameplay_mode_post()const noexcept{return impl_&&impl_->mode_post_plan.returned?&impl_->mode_post_plan:nullptr;}
+const NativeMainModeSnapshot* NativePcSession::source_main_mode()const noexcept{return impl_&&impl_->main_mode.snapshot().known?&impl_->main_mode.snapshot():nullptr;}
+const NativeMode8EntryReceipt* NativePcSession::source_game_over_entry()const noexcept{return impl_&&impl_->mode8_entry.attempted?&impl_->mode8_entry:nullptr;}
+const NativeColdSceneContext* NativePcSession::source_game_over_candidate()const noexcept{return impl_&&impl_->mode8_entry.tail_prepared?(impl_->mode8_active?impl_->world.get():impl_->candidate.get()):nullptr;}
+const NativeMode3ReturnEntryReceipt* NativePcSession::source_loaded_game_return()const noexcept{return impl_&&impl_->load_return.attempted?&impl_->load_return:nullptr;}
+const NativeMode3ReturnEntryReceipt* NativePcSession::source_game_over_continue()const noexcept{return impl_&&impl_->mode3_return.attempted?&impl_->mode3_return:nullptr;}
+const NativeTitleFrameReceipt* NativePcSession::source_title_frame()const noexcept{return impl_&&impl_->mode2_active?impl_->world->source_title_frame():nullptr;}
+const NativeTitlePostReceipt* NativePcSession::source_title_check()const noexcept{return impl_&&impl_->title_post.planned?&impl_->title_post:nullptr;}
+const NativeTitleProcessState* NativePcSession::source_title_process()const noexcept{return impl_&&impl_->title_process.known?&impl_->title_process:nullptr;}
+const NativeMode2ReturnEntryReceipt* NativePcSession::source_game_over_quit()const noexcept{return impl_&&impl_->mode2_return.attempted?&impl_->mode2_return:nullptr;}
+const NativeColdSceneContext* NativePcSession::source_game_over_quit_candidate()const noexcept{return impl_&&impl_->mode2_return.common_prepared?impl_->mode2_candidate.get():nullptr;}
+const NativeColdSceneContext* NativePcSession::source_game_over_continue_candidate()const noexcept{return impl_&&impl_->mode3_return.resources_returned?impl_->mode3_candidate.get():nullptr;}
 bool NativePcSession::enable_gameplay_gpu_frames(std::string& error){
     if(impl_&&impl_->platform.language.mode==3&&!impl_->world->source_hud_state()){error="Native GPU gameplay needs a qualified menu predecessor";return false;}
     if(impl_&&impl_->platform.language.mode==3&&(impl_->frames||impl_->cpu_frames||impl_->pending||impl_->presentation_pending)){error="Native GPU gameplay cannot be enabled after the first presentation";return false;}
@@ -446,7 +494,7 @@ bool NativePcSession::start_front_end(const std::filesystem::path& gam,const std
     {std::string pcError;next->pc_known=load_native_pc_text(default_native_pc_text_path(archive),next->strings,next->pc,pcError);}
     NativePresentationClockSnapshot presentation;if(renderer.source_presentation_clock()&&!renderer.sample_source_presentation_clock(presentation,error))return false;
     if(!native_front_end_open(gam,next->state,error,entry,presentation.initialized?&presentation.counter_78afc:nullptr))return false;
-    if(entry==NativeFrontEndEntry::TitleBoot&&renderer.source_loading_process().native_loading_callbacks_enabled&&
+    if(entry==NativeFrontEndEntry::TitleBoot&&(gameplay_gpu_frames_||renderer.source_loading_process().native_loading_callbacks_enabled)&&
        !renderer.observe_source_loading_title_boot(gam,next->state,error))return false;
     next->storage=std::make_unique<NativeSaveFileMenuBackend>(save_file_.empty()?default_native_save_path():save_file_);
     front_=std::move(next);
@@ -628,6 +676,16 @@ bool NativePcSession::start_game(const std::filesystem::path& gam,const std::fil
         next->sequence=std::max(next->sequence,next->world->heap()->last_sequence+1);
         if(!next->world->prepare_graphics_colour(renderer,colour,error))return false;
         if(!publish_prepared_source_scene_colour(colour)){error="Shared colour revision changed during session publication";return false;}
+        if(front&&caller.language.mode==3&&front->title&&front->title_state.enters&&front->backdrop.known){
+            auto& title=next->title_process;title.known=true;title.process=next->process.snapshot().process_id;
+            title.origin_sequence=front->sequence;title.origin_enters=front->title_state.enters;
+            title.item_78af4=front->title_state.item_78af4;title.boot_79458=front->title_state.boot_79458;
+            title.delay_79454=front->title_state.delay_1e5c;title.backdrop=front->backdrop;
+            title.pause_wrapper_known=true;title.pause_wrapper_77b7c=front->gp_584;
+            std::printf("SOURCE_TITLE_PROCESS_RETAINED process=%llu origin=%llu enters=%llu item=%u boot=%u delay=%u scroll=%u pause_wrapper=%u from_final_front=1 new_title_snapshot=0\n",
+                static_cast<unsigned long long>(title.process),static_cast<unsigned long long>(title.origin_sequence),
+                static_cast<unsigned long long>(title.origin_enters),title.item_78af4,title.boot_79458,title.delay_79454,title.backdrop.scroll_7ba54,title.pause_wrapper_77b7c);
+        }
         impl_=std::move(next);retired_counter_region_.reset();retired_word167_process_.reset();retired_hud_process_.reset();retired_actor_lights_.reset();retired_scene_setup_.reset();retired_secondary_input_.reset();return true;
     }catch(const std::exception& e){error=e.what();return false;}
 }
@@ -766,6 +824,216 @@ bool NativePcSession::advance(const NativeRawPad& raw,std::uint32_t platformSamp
         }
         return true;
     }
+    if(impl_->gameplay_gpu_frames&&impl_->mode13_active)return advance_source_story_menu(raw,error);
+    if(impl_->gameplay_gpu_frames&&impl_->mode6_active)return advance_source_load_menu(raw,error);
+    if(impl_->gameplay_gpu_frames&&impl_->mode2_active){
+        if(impl_->main_mode.snapshot().awaiting_entry&&impl_->main_mode.snapshot().current==6)return advance_source_load_menu(raw,error);
+        return advance_source_title(raw,error);
+    }
+    if(impl_->gameplay_gpu_frames&&impl_->mode8_active&&impl_->main_mode.snapshot().awaiting_entry){
+        auto& s=*impl_;
+        if(s.main_mode.snapshot().current==2){
+            if(!s.mode2_return.attempted){
+                s.mode2_return.attempted=true;s.mode2_candidate=std::make_unique<NativeColdSceneContext>();
+                if(!s.candidate||!s.world->prepare_source_game_over_quit(s.platform,*s.renderer,s.main_mode.snapshot(),s.mode8_entry,*s.candidate,
+                    *s.mode2_candidate,s.source_view,s.clock,s.process,s.input,s.mode2_return,error)){
+                    s.mode2_return.failed=true;s.mode2_return.error=error;return false;
+                }
+                s.sequence=std::max({s.sequence,s.mode2_candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+            }
+            if(!s.mode2_return.failed&&!s.mode2_return.loading_attempted){
+                s.mode2_return.loading_attempted=true;
+                if(!s.candidate||!s.world->prepare_source_title_background(*s.renderer,s.main_mode.snapshot(),*s.candidate,
+                    *s.mode2_candidate,s.process,s.mode2_return,error)){
+                    s.mode2_return.failed=true;s.mode2_return.error=error;return false;
+                }
+                s.sequence=std::max({s.sequence,s.mode2_candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+            }
+            if(!s.mode2_return.failed&&!s.mode2_return.resources_attempted){
+                s.mode2_return.resources_attempted=true;
+                if(!s.candidate||!s.world->load_source_title_background(s.platform,*s.renderer,s.main_mode.snapshot(),*s.candidate,
+                    *s.mode2_candidate,s.process,s.mode2_return,error)){
+                    s.mode2_return.failed=true;s.mode2_return.error=error;return false;
+                }
+                s.sequence=std::max({s.sequence,s.mode2_candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+            }
+            if(!s.mode2_return.failed&&!s.mode2_return.actors_attempted){
+                s.mode2_return.actors_attempted=true;s.mode2_view=s.source_view;
+                s.mode2_view.labels.pending.clear();s.mode2_view.labels.visible.clear();s.mode2_view.labels.frame_open=false;
+                if(!s.candidate||!s.world->prepare_source_title_actors(*s.renderer,s.main_mode.snapshot(),*s.candidate,
+                    *s.mode2_candidate,s.process,s.mode2_view,s.mode2_return,error)){
+                    s.mode2_return.failed=true;s.mode2_return.error=error;return false;
+                }
+                s.sequence=std::max({s.sequence,s.mode2_candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+            }
+            if(!s.mode2_return.failed&&!s.mode2_return.entry_attempted){
+                s.mode2_return.entry_attempted=true;
+                if(!s.candidate||!s.world->prepare_source_title_entry_tail(*s.renderer,s.main_mode.snapshot(),*s.candidate,
+                    *s.mode2_candidate,s.process,s.clock,s.input,s.frozen_pad,s.listener,s.mode2_view,s.text,s.mode2_return,error)){
+                    s.mode2_return.failed=true;s.mode2_return.error=error;return false;
+                }
+                s.sequence=std::max({s.sequence,s.mode2_candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+            }
+            if(!s.mode2_return.failed&&!s.mode2_return.parent_attempted){
+                s.mode2_return.parent_attempted=true;
+                if(!s.world->prepare_source_title_parent_prefix(*s.renderer,s.main_mode.snapshot(),*s.mode2_candidate,
+                    s.process,s.mode2_view,s.title_process,s.mode2_return,error)){
+                    s.mode2_return.failed=true;s.mode2_return.error=error;return false;
+                }
+                s.sequence=std::max({s.sequence,s.mode2_candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+            }
+            if(!s.mode2_return.failed&&!s.mode2_return.images_attempted){
+                s.mode2_return.images_attempted=true;
+                if(!s.world->load_source_title_images(*s.renderer,s.main_mode.snapshot(),*s.mode2_candidate,
+                    s.process,s.title_process,s.mode2_return,error)){
+                    s.mode2_return.failed=true;s.mode2_return.error=error;return false;
+                }
+                s.sequence=std::max({s.sequence,s.mode2_candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+            }
+            if(!s.mode2_return.failed&&!s.mode2_return.tail_attempted){
+                s.mode2_return.tail_attempted=true;
+                if(!s.world->finish_source_title_parent(*s.renderer,s.main_mode.snapshot(),*s.mode2_candidate,
+                    s.process,s.title_process,s.mode2_return,error)){
+                    s.mode2_return.failed=true;s.mode2_return.error=error;return false;
+                }
+                s.sequence=std::max({s.sequence,s.mode2_candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+            }
+            if(!s.mode2_return.failed&&!s.mode2_return.main_post_attempted){
+                s.mode2_return.main_post_attempted=true;s.mode2_colour=std::make_unique<NativeGraphicsSceneColourPublication>();
+                if(!s.world->prepare_source_title_main_post(*s.renderer,s.main_mode.snapshot(),*s.mode2_candidate,
+                    s.process,s.clock,s.input,s.text,s.title_process,s.mode2_return,*s.mode2_colour,error)){
+                    s.mode2_return.failed=true;s.mode2_return.error=error;return false;
+                }
+                s.sequence=std::max({s.sequence,s.mode2_candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+            }
+            if(s.mode2_return.failed){error="Quit2 stopped at "+s.mode2_return.phase+": "+s.mode2_return.error;return false;}
+            const auto* freshCounters=s.mode2_candidate?s.mode2_candidate->counter_effect_frame():nullptr;
+            const auto* freshPool=s.mode2_candidate?s.mode2_candidate->particle_boot():nullptr;
+            if(!freshCounters||freshCounters->known||!freshPool||!freshPool->known||freshPool->counter_process!=s.process.snapshot().process_id){
+                error="Title Main2 counter presentation lacks actual fresh4DAB4 scene owner";return false;
+            }
+            if(!s.mode2_colour||!s.world->activate_source_title_main(*s.renderer,s.main_mode.snapshot(),*s.mode2_candidate,
+                s.process,s.clock,s.input,s.frozen_pad,s.mode2_return,*s.mode2_colour,error)){
+                s.mode2_return.failed=true;s.mode2_return.error=error;return false;
+            }
+            s.world.swap(s.mode2_candidate);s.source_view=std::move(s.mode2_view);
+            // Actual new Main/4DAB4 has no51D44 receipt in this scene. The
+            // process presentation NUMBER survives;the old scene's host
+            // "already presented" borrow does not belong to this CPU frame.
+            const bool previousCounterPresented=s.counter_presented;s.counter_presented=false;
+            std::printf("SOURCE_MODE2_COUNTER_PRESENTATION previous_scene_borrow=%u new_scene_known=0 process_ordinal=%llu ordinal_reset=0 source51D44_added=0\n",unsigned(previousCounterPresented),static_cast<unsigned long long>(s.counter_presentations));
+            s.main_mode.state_.awaiting_entry=false;s.mode2_active=true;s.mode8_active=false;
+            s.first=true;s.sequence=std::max(s.sequence,s.world->source_entry_sequence());
+            s.pending=s.cpu_frame_begun=s.presentation_pending=false;
+            s.mode2_return.phase="Title Main2 active;first26E54 frame pending";
+            return true;
+        }
+        if(s.main_mode.snapshot().current!=3){error="Native Game Over returned through2516C; same-owner title entry remains uncomposed";return false;}
+        if(!s.mode3_return.attempted){
+            s.mode3_return.attempted=true;s.mode3_candidate=std::make_unique<NativeColdSceneContext>();
+            if(!s.candidate||!s.world->prepare_source_game_over_continue(s.platform,*s.renderer,s.main_mode.snapshot(),s.mode8_entry,*s.candidate,
+                *s.mode3_candidate,s.source_view,s.clock,s.process,s.input,s.mode3_return,error)){
+                s.mode3_return.failed=true;s.mode3_return.error=error;return false;
+            }
+            s.sequence=std::max({s.sequence,s.mode3_candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+        }
+        return finish_source_returned_game(s.mode3_return,s.mode3_candidate,s.candidate.get(),error);
+    }
+    if(impl_->gameplay_gpu_frames&&impl_->main_mode.snapshot().known&&impl_->main_mode.snapshot().current==8){
+        auto& s=*impl_;
+        if(!s.mode8_entry.attempted){
+            if(s.candidate||s.load_phase!=Impl::LoadPhase::None){error="Mode8 return overlaps an already prepared scene; preserve both owners";return false;}
+            s.mode8_entry.attempted=true;
+              s.mode3_return={};s.mode3_view={};s.mode3_candidate.reset();
+            s.candidate=std::make_unique<NativeColdSceneContext>();
+            if(!s.world->prepare_source_game_over_entry(s.platform,*s.renderer,s.main_mode.snapshot(),s.mode_post_plan,
+                *s.candidate,s.source_view,s.clock,s.process,s.input,s.text,s.mode8_entry,error)){
+                s.mode8_entry.failed=true;s.mode8_entry.error=error;return false;
+            }
+            s.sequence=std::max(s.sequence,s.mode8_entry.tail_sequence+1);
+        }
+        if(s.mode8_entry.failed){error="Mode8 entry stopped at "+s.mode8_entry.phase+": "+s.mode8_entry.error;return false;}
+        // Retain the retired mode3 world until real Continue3 re-entry consumes
+        // its process/HUD globals. The UI remains a separate actual resource owner.
+        auto* ui=s.mode8_active?s.world.get():s.candidate.get();
+        if(!ui){error="Game Over lost its actual resource owner";return false;}
+        if(!ui->source_main_frame_budget()&&!ui->begin_initial_main_frame_budget(*s.renderer,s.process,s.sequence,error))return false;
+        if(!s.mode8_started){
+            if(!s.mode8_input_sampled){
+                bool filtered=false;NativeRawPad received;std::uint64_t generation=0;
+                if(!s.pad_window||!s.pad_window->borrow(received,generation,error,&filtered))return false;
+                s.gpu_raw=received;s.gpu_input_generation=generation;s.gpu_input_focus_filtered=filtered;s.mode8_input_sampled=true;
+            }
+            const auto& current=s.process.snapshot();NativeCarriedFrameBudget carried;
+            carried.process_=current.process_id;carried.entry_=current.main_loop_entry_sequence;
+            if(s.mode8_tail_stamp.returned&&s.mode8_tail_stamp.entry==current.main_loop_entry_sequence){
+                const auto& tail=s.mode8_tail_stamp;
+                if(tail.process!=current.process_id||tail.after.budget!=current.budget||tail.after.previous_sample!=current.previous_sample||tail.after.backlog!=current.backlog){error="UI lost actual54094 tail stamp";return false;}
+                carried.source_pc_=0x54094;carried.sequence_=tail.sequence;
+            }else if(s.tail_budget.returned&&s.tail_budget.entry==current.main_loop_entry_sequence){
+                const auto& tail=s.tail_budget;
+                if(tail.process!=current.process_id||tail.after.budget!=current.budget||tail.after.previous_sample!=current.previous_sample||tail.after.backlog!=current.backlog){error="UI lost carried53F58 budget";return false;}
+                carried.source_pc_=0x53fec;carried.sequence_=tail.sequence;carried.control_known_=true;carried.control_=tail.production.control_word_77610;
+            }else{
+                const auto* initial=ui->source_main_frame_budget();
+                if(!initial||initial->process!=current.process_id||initial->sequence!=current.main_loop_entry_sequence||initial->after.budget!=current.budget||initial->after.previous_sample!=current.previous_sample||initial->after.backlog!=current.backlog){error="UI lost actual initial101B0";return false;}
+                carried.source_pc_=0x101b0;carried.sequence_=initial->sequence;
+            }
+            carried.known_=true;carried.budget_=current.budget;carried.previous_=current.previous_sample;carried.backlog_=current.backlog;
+            NativeBlackFadePrefixCall fadeCall{&s.source_view,false};
+            struct PadCall {Impl* session;NativeColdSceneContext* ui;};PadCall context{&s,ui};
+            NativeMainPadPrefixCall padCall{&context,[](void* raw,std::string& why){auto& c=*static_cast<PadCall*>(raw);return c.session->poll_main_pad(why,c.ui);},
+                [](void* raw)->const NativeMainPadPrefixReceipt*{return &static_cast<PadCall*>(raw)->session->main_pad_prefix;}};
+            if(!ui->begin_source_cpu_frame(*s.renderer,s.cpu_frames+1,s.clock,error,&s.process,0,true,nullptr,nullptr,&fadeCall,&carried,&padCall))return false;
+            ++s.cpu_frames;s.mode8_started=true;s.gpu_tail_budget_done=false;
+            s.sequence=std::max(s.sequence,ui->source_cpu_frame()->black_fade_sequence+1);
+        }
+        if(!ui->complete_source_game_over_ui(*s.renderer,s.process,s.input,s.frozen_pad,s.source_view,s.sequence,error))return false;
+        const auto* check=ui->source_game_over_frame();
+        // Source entry really returned. A first frame is admitted on the
+        // private Main only after its actual UI/GPU role has completed below.
+        auto before=s.main_mode.snapshot();before.awaiting_entry=false;NativeMainModeSnapshot adopted;
+        if(!plan_native_main_mode_game_over(s.main_mode_profile,before,check->control,s.cpu_frames,adopted,error))return false;
+        if(check->return_value){
+            if(!s.mode8_active){error="First UI frame returned before entry role was admitted";return false;}
+            s.main_mode.state_=adopted;s.mode8_started=false;
+            std::printf("SOURCE_MODE8_RETURN process=%llu ordinal=%llu current=%u next=%u GPU_tail_skipped=1\n",static_cast<unsigned long long>(adopted.process),static_cast<unsigned long long>(s.cpu_frames),adopted.current,adopted.next);
+            return true;
+        }
+        if(!s.mode8_effects_done){
+            s.sequence=std::max(s.sequence,ui->source_entry_sequence());
+            if(!ui->step_source_texture_effects(s.sequence,0,error))return false;
+            ++s.sequence;s.mode8_effects_done=true;
+        }
+        if(!s.mode8_audio_done){
+            if(!s.renderer->complete_source_draw_sync(error)||!ui->advance_source_main_audio(1,false,false,error,&s.process))return false;
+            s.mode8_audio_done=true;
+        }
+        if(!s.mode8_tail_done){
+            if(!s.tail_source_qualified){if(!qualify_native_main_tail_budget(s.gam,error))return false;s.tail_source_qualified=true;}
+            NativeUiTailStampReceipt stamp;stamp.before=s.process.snapshot();stamp.process=stamp.before.process_id;stamp.entry=stamp.before.main_loop_entry_sequence;stamp.ordinal=s.cpu_frames;
+            if(!s.renderer->sample_source_presentation_clock(stamp.sample,error))return false;
+            stamp.sequence=std::max({s.sequence,s.process.snapshot().last_sequence+1,ui->source_entry_sequence()});
+            if(!stamp_process_frame_previous(s.budget_profile,{{true,0x54094,stamp.process,stamp.sequence},true,stamp.sample.counter_78afc},s.process,error))return false;
+            stamp.after=s.process.snapshot();stamp.returned=true;s.mode8_tail_stamp=stamp;s.sequence=stamp.sequence+1;s.mode8_tail_done=true;
+        }
+        const auto* cpu=ui->source_cpu_frame();
+        if(!s.pad_window->open(cpu->scene_owner,s.cpu_frames,s.gpu_input_generation,raw,error,s.gpu_input_focus_filtered))return false;
+        if(!s.mode8_gpu_done){
+            if(!s.renderer->begin_source_game_frame(s.gam,*ui,error)||!ui->finish_source_font_frame(*s.renderer,s.cpu_frames,nullptr,error))return false;
+            s.sequence=std::max(s.sequence,ui->source_font_frame()->sequence+1);
+            NativeGraphicsPacketFrame packets;OwnedNativePacketDraw draw;
+            if(!ui->snapshot_completed_source_packets(*s.renderer,packets,error)||!s.renderer->render_source_packet_candidate(packets,*ui,draw,error)||!s.renderer->finish_source_game_frame(draw,*ui,error))return false;
+            s.mode8_gpu_done=true;
+        }
+        if(!s.pad_window->close(cpu->scene_owner,s.cpu_frames,error))return false;
+        if(!s.mode8_active){std::swap(s.world,s.candidate);s.mode8_active=true;ui=s.world.get();}
+        s.main_mode.state_=adopted;
+        std::printf("SOURCE_MODE8_FRAME process=%llu ordinal=%llu GPU_frames=%llu selection=%u same_Main_owner=1 actor_steps=0\n",
+            static_cast<unsigned long long>(adopted.process),static_cast<unsigned long long>(s.cpu_frames),static_cast<unsigned long long>(s.renderer->source_game_frame()->frames),unsigned(check->control.after.selection));
+        s.mode8_started=s.mode8_input_sampled=s.mode8_effects_done=s.mode8_audio_done=s.mode8_gpu_done=s.mode8_tail_done=false;s.gpu_tail_budget_done=false;
+        return true;
+    }
     if(impl_->game_over.active){
         if(impl_->gameplay_gpu_frames){error="Native GPU gameplay has no qualified game-over GPU caller";return false;}
         // Mode 8 (2516C) on the newly pressed pad; the world is no longer advanced.
@@ -788,7 +1056,7 @@ bool NativePcSession::advance(const NativeRawPad& raw,std::uint32_t platformSamp
         return true;
     }
     if(!advance_world(raw,platformSample,error))return false;
-    if(impl_->world->game_over_requested()&&!impl_->quit_requested){
+    if(!impl_->gameplay_gpu_frames&&impl_->world->game_over_requested()&&!impl_->quit_requested){
         // 24790: 2A2C8(1) then 77600 := 8; mode 8 enters once the fade ended (269C4).
         auto& s=*impl_;
         if(++s.game_over_fade>=native_game_over_fade_frames){
@@ -802,6 +1070,348 @@ bool NativePcSession::advance(const NativeRawPad& raw,std::uint32_t platformSamp
         }
     }
     impl_->sync_music(music_enabled_);return true;
+}
+const NativeLoadMenuEntryReceipt* NativePcSession::source_load_menu_entry()const noexcept{
+    return impl_?impl_->world->source_load_menu_entry():nullptr;
+}
+bool NativePcSession::begin_source_menu_cpu_frame(std::string& error){
+    auto& s=*impl_;
+    if(s.mode2_pad_closed){
+        if(!s.pad_window||!s.world->begin_next_source_menu_frame(*s.renderer,s.pad_window->snapshot(),s.tail_budget,s.process,s.sequence,error))return false;
+        s.menu_frame_started=s.menu_input_sampled=s.mode2_gpu_done=s.mode2_pad_closed=false;
+        s.mode2_effects_done=s.mode2_audio_done=s.cpu_frame_begun=s.gpu_windows_done=s.counter_presented=false;
+        if(s.mode2_active)s.title_post={};
+        s.gpu_tail_budget_done=false;
+    }
+    if(!s.menu_frame_started){
+        if(!s.menu_input_sampled){
+            NativeRawPad received;bool filtered=false;std::uint64_t generation=0;
+            if(!s.pad_window||!s.pad_window->borrow(received,generation,error,&filtered))return false;
+            s.gpu_raw=received;s.gpu_input_generation=generation;s.gpu_input_focus_filtered=filtered;s.menu_input_sampled=true;
+        }
+        const auto& current=s.process.snapshot();NativeCarriedFrameBudget carried;
+        carried.process_=current.process_id;carried.entry_=current.main_loop_entry_sequence;
+        if(s.tail_budget.returned&&s.tail_budget.entry==current.main_loop_entry_sequence){
+            const auto& tail=s.tail_budget;
+            if(tail.process!=current.process_id||tail.after.budget!=current.budget||tail.after.previous_sample!=current.previous_sample||tail.after.backlog!=current.backlog){error="Menu lost carried53FEC budget";return false;}
+            carried.source_pc_=0x53fec;carried.sequence_=tail.sequence;carried.control_known_=true;carried.control_=tail.production.control_word_77610;
+        }else{
+            const auto* initial=s.world->source_main_frame_budget();
+            if(!initial||!initial->returned||initial->process!=current.process_id||initial->sequence!=current.main_loop_entry_sequence||
+               initial->after.budget!=current.budget||initial->after.previous_sample!=current.previous_sample||initial->after.backlog!=current.backlog){error="Menu lost actual initial101B0 budget";return false;}
+            carried.source_pc_=0x101b0;carried.sequence_=initial->sequence;
+        }
+        carried.known_=true;carried.budget_=current.budget;carried.previous_=current.previous_sample;carried.backlog_=current.backlog;
+        NativeBlackFadePrefixCall fadeCall{&s.source_view,false};
+        NativeMainPadPrefixCall padCall{&s,[](void* raw,std::string& why){return static_cast<Impl*>(raw)->poll_main_pad(why);},
+            [](void* raw)->const NativeMainPadPrefixReceipt*{return &static_cast<Impl*>(raw)->main_pad_prefix;}};
+        if(!s.world->begin_source_cpu_frame(*s.renderer,s.cpu_frames+1,s.clock,error,&s.process,0,true,nullptr,nullptr,&fadeCall,&carried,&padCall))return false;
+        ++s.cpu_frames;s.menu_frame_started=true;s.cpu_frame_begun=true;
+        std::printf("SOURCE_MODE%u_FRAME_PREFIX process=%llu ordinal=%llu pool=%llu receive=%llu polls=%llu root_present=%u camera_yaw=%u source10710=1 HUD_deferred_to27028=1 actors_advanced=0\n",
+            s.main_mode.snapshot().current,static_cast<unsigned long long>(current.process_id),static_cast<unsigned long long>(s.cpu_frames),static_cast<unsigned long long>(s.main_pad_prefix.pool_generation),
+            static_cast<unsigned long long>(s.main_pad_prefix.receive_generation),static_cast<unsigned long long>(s.main_pad_prefix.total_polls),unsigned(s.main_pad_prefix.context.root_present),s.main_pad_prefix.context.camera_yaw);
+    }
+    return true;
+}
+bool NativePcSession::finish_source_returned_game(NativeMode3ReturnEntryReceipt& result,
+    std::unique_ptr<NativeColdSceneContext>& candidate,const NativeColdSceneContext* retired,std::string& error){
+    auto& s=*impl_;
+    if(result.failed){error="Native Continue3 stopped at "+result.phase+": "+result.error;return false;}
+    if(!result.resources_attempted){
+        result.resources_attempted=true;
+        if(!s.world->load_source_returned_game_resources(s.platform,*s.renderer,s.main_mode.snapshot(),retired,*candidate,
+            s.process,result,error)){
+            result.failed=true;result.error=error;return false;
+        }
+        s.sequence=std::max({s.sequence,candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+    }
+    if(!result.actors_attempted){
+        result.actors_attempted=true;s.mode3_view=s.source_view;
+        s.mode3_view.labels.pending.clear();s.mode3_view.labels.visible.clear();s.mode3_view.labels.frame_open=false;
+        if(!s.world->prepare_source_returned_game_actors(*s.renderer,s.main_mode.snapshot(),retired,*candidate,
+            s.mode3_view,result,error)){
+            result.failed=true;result.error=error;return false;
+        }
+        s.sequence=std::max({s.sequence,candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+    }
+    if(!result.entry_attempted){
+        result.entry_attempted=true;
+        if(s.speech_enabled&&(!candidate->enable_native_text_speech(s.speech_observer,error)||
+            !candidate->pause_native_text_speech(s.speech_paused,error))){result.failed=true;result.error=error;return false;}
+        const auto priorSpeech=s.world->native_text_speech_status();
+        NativeGraphicsSceneColourPublication colour;NativeSceneActivationReceipt activation;
+        if(!s.world->activate_source_returned_game(*s.renderer,s.main_mode.snapshot(),retired,*candidate,
+            s.process,s.clock,s.input,s.frozen_pad,s.listener,s.mode3_view,s.text,result,activation,colour,error)||
+            !publish_prepared_source_scene_colour(colour)){
+            if(error.empty())error="Continue colour publication changed before Main handoff";
+            result.failed=true;result.error=error;return false;
+        }
+        if(s.speech_enabled)s.retain_speech(priorSpeech);
+        s.activation=std::move(activation);s.world.swap(candidate);s.source_view=std::move(s.mode3_view);
+        s.main_mode.state_.awaiting_entry=false;result.activated=true;result.phase="Continue Main3 active;first game frame pending";
+        s.sequence=std::max({s.sequence,s.activation.sequence,s.world->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+        s.first=true;s.scene_frames=s.scene_no_actor_frames=0;s.source_visibility_done=false;s.tail_budget={};s.fade={};
+        s.pending=s.presentation_pending=s.book_presented=s.presentation_callbacks_done=s.counter_presented=s.cpu_frame_begun=false;
+        s.gpu_sampled=s.gpu_geometry_done=s.gpu_windows_done=s.gpu_no_actor_frame=s.gpu_mode_input_done=s.gpu_pause_control_done=false;
+        s.gpu_pause_control_stage=0;s.gpu_menu_done=false;s.gpu_menu_sound=0;s.gpu_menu={};s.gpu_save_stepped=false;s.gpu_save_sound=0;
+        s.gpu_audio_done=s.gpu_speech_done=s.gpu_effects_done=s.gpu_tail_budget_done=s.gpu_loading_returned=false;
+        s.mode8_active=s.mode8_input_sampled=s.mode8_started=s.mode8_effects_done=s.mode8_audio_done=s.mode8_gpu_done=s.mode8_tail_done=false;
+        s.mode8_tail_stamp={};s.mode8_entry={};s.reset_post={};s.mode_post_plan={};s.mode_post_child_failed=false;
+        s.frozen_pad.held=s.frozen_pad.direction=0;s.last_pad=s.frozen_pad;s.last_pad_polled=true;s.frame_pad_polled=false;s.cold_start_pad=false;
+        s.music_failed=s.effects_failed=s.audio_applied=false;++s.activations;
+        if(!retired){
+            s.mode13_active=s.mode6_active=s.mode2_active=s.menu_input_sampled=s.menu_frame_started=false;
+            s.mode2_effects_done=s.mode2_audio_done=s.mode2_gpu_done=s.mode2_pad_closed=false;
+            s.mode2_candidate.reset();s.mode2_colour.reset();s.mode2_return={};s.title_post={};
+        }
+        s.candidate.reset();candidate.reset();
+        std::printf("SOURCE_MODE3_RETURN_ACTIVATED process=%llu ordinal=%llu scene=%u entry=%llu budget=%llu actor_frames=%llu same_Session_Impl=1 Main_ack=1 old_actors_reactivated=0\n",
+            static_cast<unsigned long long>(result.process),static_cast<unsigned long long>(result.ordinal),result.new_scene,
+            static_cast<unsigned long long>(result.entry_sequence),static_cast<unsigned long long>(result.budget_sequence),static_cast<unsigned long long>(s.frames));
+        return true;
+    }
+    error="Continue entry publication incomplete;no replay";return false;
+}
+bool NativePcSession::advance_source_loaded_game(std::string& error){
+    auto& s=*impl_;
+    if(s.main_mode.snapshot().current==13){
+        const auto* admitted=s.world->source_story_menu_entry();
+        if((!admitted||!admitted->prefix_returned||admitted->ordinal!=s.main_mode.snapshot().last_load_ordinal)&&
+           !s.world->begin_source_story_menu_entry(*s.renderer,s.main_mode.snapshot(),s.process,s.clock,s.input,s.source_view,s.title_process,s.sequence,error))return false;
+        if(!s.world->advance_source_story_menu_entry_tail(*s.renderer,s.process,s.title_process,s.source_view,s.sequence,error))return false;
+        const auto& entry=*s.world->source_story_menu_entry();const auto* initial=s.world->source_main_frame_budget();
+        if(!entry.parent_returned||!entry.main_budget.returned||!initial||!initial->returned||
+           initial->sequence!=entry.main_budget.sequence||initial->process!=s.main_mode.snapshot().process||
+           initial->sequence!=s.process.snapshot().main_loop_entry_sequence){error="Main13 lacks its own returned 268E4/101B0";return false;}
+        s.main_mode.state_.awaiting_entry=false;s.main_mode.state_.last_story_ordinal=0;
+        s.mode13_active=true;s.mode6_active=s.mode2_active=false;
+        s.menu_frame_started=s.menu_input_sampled=s.mode2_effects_done=s.mode2_audio_done=s.mode2_gpu_done=s.mode2_pad_closed=false;
+        s.tail_budget={};s.gpu_tail_budget_done=false;s.cpu_frame_begun=s.gpu_windows_done=s.counter_presented=false;
+        error.clear();return true;
+    }
+    if(!s.load_return.load_heap_returned&&!s.world->begin_source_loaded_game(*s.renderer,s.main_mode.snapshot(),s.process,s.clock,s.input,s.source_view,s.load_return,error))return false;
+    if(!s.selected_candidate)s.selected_candidate=std::make_unique<NativeColdSceneContext>();
+    if(!s.load_return.picture_returned&&!s.world->prepare_source_loaded_game_prefix(s.platform,*s.renderer,s.main_mode.snapshot(),
+       *s.selected_candidate,s.source_view,s.clock,s.process,s.load_return,error))return false;
+    s.sequence=std::max({s.sequence,s.selected_candidate->source_entry_sequence(),s.process.snapshot().last_sequence+1});
+    return finish_source_returned_game(s.load_return,s.selected_candidate,nullptr,error);
+}
+bool NativePcSession::advance_source_load_menu(const NativeRawPad& raw,std::string& error){
+    if(!impl_){error="Main6 entry requires its active session";return false;}
+    auto& s=*impl_;
+    if(s.mode6_active){
+        const auto& mode=s.main_mode.snapshot();
+        if(mode.awaiting_entry&&mode.last_load_ordinal&&mode.last_load_ordinal==s.cpu_frames){
+            return advance_source_loaded_game(error);
+        }
+        if(!mode.known||mode.awaiting_entry||mode.current!=6||mode.dispatch.draw!=0x2777c||
+           mode.process!=s.process.snapshot().process_id){error="Load frame requires active Main6 draw dispatch";return false;}
+        if(!s.menu_frame_started&&!qualify_native_load_menu_frame(s.gam,error))return false;
+        if(!begin_source_menu_cpu_frame(error))return false;
+        if(!s.world->source_load_menu_frame()&&!s.world->begin_source_load_menu_world(mode,s.process,error))return false;
+        const auto& frame=*s.world->source_load_menu_frame();
+        if(!frame.world_tail.world_returned&&!advance_source_menu_world(frame,error))return false;
+        if(!frame.world_tail.world_returned){error="Main6 world27028 is still running";return false;}
+        if(!frame.backdrop_returned&&!s.world->complete_source_title_backdrop(*s.renderer,s.process,s.input,s.title_process,s.sequence,error))return false;
+        const auto* draw=s.world->source_load_menu_318b8();
+        if(!draw||draw->ordinal!=s.cpu_frames||!draw->returned){
+            if(!s.save_storage||!s.world->complete_source_load_menu_318b8(*s.renderer,s.process,s.input,s.frozen_pad,*s.save_storage,s.audio,s.display,s.sequence,error))return false;
+        }
+        if(!frame.post_returned&&!s.world->complete_source_load_menu_post(*s.renderer,mode,s.process,s.input,s.frozen_pad,s.source_view,s.sequence,error))return false;
+        if(!frame.post_returned||frame.post_failed||frame.process!=mode.process||frame.ordinal!=s.cpu_frames||
+           frame.post_current>=s.main_mode_profile.dispatch().size()||frame.post_next>=s.main_mode_profile.dispatch().size()){
+            error="Main101F8 load check lost its same-ordinal source result";return false;
+        }
+        if(mode.last_load_ordinal!=s.cpu_frames){
+            if(mode.last_load_ordinal>s.cpu_frames){error="Main101F8 cannot publish a stale load check";return false;}
+            auto next=mode;next.current=frame.post_current;next.next=frame.post_next;next.awaiting_entry=frame.post_result!=0;
+            next.dispatch=s.main_mode_profile.dispatch()[next.current];next.last_load_ordinal=s.cpu_frames;
+            s.main_mode.state_=next;s.gpu_tail_budget_done=false;
+        }
+        if(frame.post_result){return advance_source_loaded_game(error);}
+        return finish_source_menu_frame(raw,error);
+    }
+    if(!s.world->begin_source_load_menu_entry(*s.renderer,s.main_mode.snapshot(),s.title_post,s.process,s.clock,s.source_view,s.sequence,error))return false;
+    if(!s.world->advance_source_load_menu_entry_prefix(s.title_process,s.sequence,error))return false;
+    if(!s.world->source_load_menu_entry()->background_returned&&!s.world->advance_source_load_menu_background(*s.renderer,s.process,s.title_process,s.source_view,s.sequence,error))return false;
+    if(!s.save_storage)s.save_storage=std::make_unique<NativeSaveFileMenuBackend>(save_file_.empty()?default_native_save_path():save_file_);
+    if(!s.world->advance_source_load_menu_entry_tail(*s.renderer,s.process,s.title_process,s.source_view,*s.save_storage,s.sequence,error))return false;
+    const auto* entry=s.world->source_load_menu_entry();
+    if(!entry||!entry->parent_returned||!entry->main_budget.returned||entry->entry.call||!entry->entry.cursor.completed||entry->completed_children!=8){error="Main6 actual26864 still has unreturned source child";return false;}
+    s.load_return={};s.selected_candidate.reset();
+    s.main_mode.state_.awaiting_entry=false;s.main_mode.state_.last_load_ordinal=0;
+    s.mode6_active=true;s.mode13_active=s.mode2_active=false;
+    s.menu_frame_started=s.menu_input_sampled=false;
+    s.mode2_effects_done=s.mode2_audio_done=s.mode2_gpu_done=s.mode2_pad_closed=false;
+    s.tail_budget={};s.gpu_tail_budget_done=false;s.cpu_frame_begun=s.gpu_windows_done=s.counter_presented=false;
+    std::printf("SOURCE_MAIN6_ACTIVATED process=%llu scene=%u source26864=1 source101A8=1 entry_sequence=%llu same_world=1 same_audio=1 Main_ack=1 source2777C_frame_completed=0\n",
+        static_cast<unsigned long long>(entry->process),entry->scene,static_cast<unsigned long long>(entry->main_budget.sequence));
+    error.clear();return true;
+}
+
+bool NativePcSession::advance_source_story_menu(const NativeRawPad& raw,std::string& error){
+    auto& s=*impl_;
+    const auto& mode=s.main_mode.snapshot();
+    const auto enter=[&](){return mode.current==6?advance_source_load_menu(raw,error):advance_source_loaded_game(error);};
+    if(mode.awaiting_entry&&mode.last_story_ordinal&&mode.last_story_ordinal==s.cpu_frames)return enter();
+    if(!s.mode13_active||!mode.known||mode.awaiting_entry||mode.current!=13||mode.dispatch.draw!=0x277ac||
+       mode.dispatch.check!=0x25508||mode.process!=s.process.snapshot().process_id){
+        error="Main13 requires active 268E4 entry and 277AC/25508 dispatch";return false;}
+    if(!begin_source_menu_cpu_frame(error)||!s.world->begin_source_story_menu_frame(mode,s.process,error))return false;
+    const auto& frame=*s.world->source_story_menu_frame();
+    if(!frame.backdrop_returned&&!s.world->complete_source_title_backdrop(*s.renderer,s.process,s.input,s.title_process,s.sequence,error))return false;
+    if(!frame.draw_sequence&&!s.world->draw_source_story_choices(*s.renderer,s.frozen_pad,s.sequence,error))return false;
+    if(!frame.world_tail.world_returned&&!advance_source_menu_world(frame,error))return false;
+    if(!frame.post_returned&&!s.world->complete_source_story_check(mode,s.process,s.input,s.title_process,s.source_view,s.sequence,error))return false;
+    if(!frame.post_returned||frame.post_failed||frame.ordinal!=s.cpu_frames||frame.process!=mode.process||
+       frame.post_current>=s.main_mode_profile.dispatch().size()||frame.post_next>=s.main_mode_profile.dispatch().size()){
+        error="Main13 lost 25508 current-ordinal return";return false;}
+    if(mode.last_story_ordinal!=s.cpu_frames){
+        if(mode.last_story_ordinal>s.cpu_frames){error="Main13 stale check";return false;}
+        auto next=mode;next.current=frame.post_current;next.next=frame.post_next;next.awaiting_entry=frame.post_result!=0;
+        next.dispatch=s.main_mode_profile.dispatch()[next.current];next.last_story_ordinal=s.cpu_frames;
+        s.main_mode.state_=next;s.gpu_tail_budget_done=false;
+    }
+    if(frame.post_result)return enter();
+    return finish_source_menu_frame(raw,error);
+}
+bool NativePcSession::advance_source_menu_world(const NativeMenuWorldFrame& frame,std::string& error){
+    auto& s=*impl_;
+    if(!frame.world_prefix.returned&&!s.world->advance_source_title_world_prefix(s.process,s.listener,s.source_view,s.sequence,error))return false;
+    if(frame.world_prefix.camera_slot&&!frame.world_prefix.map_returned&&!s.world->advance_source_title_map_prefix(s.budget_profile,s.process,s.source_view,s.sequence,error))return false;
+    if(!frame.actor_zones.returned&&!s.world->advance_source_title_actor_zones(s.process,s.source_view,s.sequence,error))return false;
+    if(!frame.geometry.cpu_published&&!s.world->advance_source_title_geometry(*s.renderer,s.budget_profile,s.process,s.source_view,s.model_capture,s.frames,s.counter_presented,s.counter_presentations,s.sequence,error))return false;
+    if(!frame.world_tail.gates_returned){
+        if(s.speech_enabled&&s.speech_observation_presentation!=s.counter_presentations){
+            if(!s.world->capture_native_text_speech(error))return false;
+            s.speech_observation_presentation=s.counter_presentations;
+        }
+        if(!s.world->advance_source_title_tail_prefix(*s.renderer,s.process,s.clock,s.source_view,s.counter_presentations,s.sequence,error))return false;
+    }
+    s.gpu_windows_done=true;
+    if(!s.finalize_mode_pad(error))return false;
+    if(!frame.world_tail.world_returned&&frame.world_tail.control_after){
+        if(!s.world->step_source_modal_primary_input(s.mode_pad_edges,frame.world_tail.control_after,s.process,s.frozen_pad,s.input,s.modal_primary,error)||
+           !s.world->finish_source_modal_camera_return(s.modal_primary,s.process,s.listener,error)||
+           !s.world->acknowledge_source_title_world(s.process,s.sequence,error))return false;
+        ++s.scene_no_actor_frames;s.report={};s.report.phase="Menu modal camera returned";
+    }
+    if(!frame.world_tail.world_returned&&!frame.world_tail.step_begun){
+        if(!s.world->begin_source_title_actor_tail(s.budget_profile,s.process,s.clock,s.input,s.frozen_pad,s.listener,s.sequence,error))return false;
+        s.report={};
+    }
+    if(!frame.world_tail.world_returned&&frame.world_tail.no_actor_pending){
+        if(!s.world->finish_source_no_actor_tail(s.mode_pad_edges,s.process,s.sequence,s.listener,error))return false;
+        s.sequence=std::max(s.sequence,s.world->source_entry_sequence()+1);
+        if(!s.world->acknowledge_source_title_world(s.process,s.sequence,error))return false;
+        ++s.scene_no_actor_frames;s.report={};s.report.phase="Menu NoStep audio/camera returned";
+    }
+    if(!s.source_view.labels.frame_open&&!frame.world_tail.world_returned){
+        if(!begin_native_world_labels(s.source_view.labels,s.process.snapshot().process_id,s.frames)){error="Menu label frame admission differs";return false;}
+    }
+    if(!frame.world_tail.world_returned){
+        for(unsigned batch=0;batch<64;++batch){
+            if(s.world->actor_frame_prefix()->next_source_pc==0x27684){
+                const auto owner=s.process.snapshot().process_id,ordinal=s.clock.last_quantum+1;
+                if(continue_process_budget_step(s.budget_profile,{true,0x276d8,owner,s.sequence},s.process,error)!=ProcessBudgetStepResult::Ready)return false;
+                const NativeActorFramePrefixCall prefix{true,true,0x35cd0,0,s.world->actor_pools()->generation,s.sequence+1,owner,ordinal};
+                NativePrimaryInputSample held{true,true,owner,s.input.lifetime,ordinal,s.frozen_pad.held,0};held.pad_known=true;held.pad=s.frozen_pad;
+                if(!s.world->begin_primary_actor_step(prefix,s.process,s.clock,held,s.input,error))return false;
+                s.sequence+=2;
+            }
+            NativeWorldFrameReport part;
+            const bool done=drain_native_world_frame(s.gam,*s.world,s.budget_profile,s.process,s.listener,true,frame.world_tail.flags_77620,s.host_actor_budget,s.sequence,part,error,&s.source_view);
+            s.asl_resumes+=part.asl_resumes;s.report.actors+=part.actors;s.report.operations+=part.operations;s.report.special_actors+=part.special_actors;s.report.deletions+=part.deletions;
+            s.report.phase=part.phase;s.report.source_pc=part.source_pc;s.report.completed=done;
+            if(done){
+                if(!s.world->acknowledge_source_title_world(s.process,s.sequence,error))return false;
+                if(!finish_native_world_labels(s.source_view.labels,s.process.snapshot().process_id,s.frames)){error="Menu label publication differs";return false;}
+                ++s.frames;++s.scene_frames;s.first=false;s.last_pad=s.frozen_pad;s.last_pad_polled=true;s.cold_start_pad=false;
+                std::printf("SOURCE_MODE%u_WORLD_RETURN process=%llu ordinal=%llu actors=%u operations=%u camera=%u pending=%X GPU_submitted=0\n",
+                    s.main_mode.snapshot().current,static_cast<unsigned long long>(s.process.snapshot().process_id),static_cast<unsigned long long>(s.cpu_frames),
+                    s.report.actors,s.report.operations,s.world->source_mode_camera_return()->camera_slot,s.main_mode.snapshot().dispatch.draw==0x2777c?0x12660u:s.main_mode.snapshot().dispatch.check);
+                break;
+            }
+            if(part.source_pc!=0x27684||part.phase!="batch loop")return false;
+        }
+        if(!frame.world_tail.world_returned){error="Menu world pending after native host work budget";return false;}
+    }
+    return true;
+}
+bool NativePcSession::finish_source_menu_frame(const NativeRawPad& raw,std::string& error){
+    auto& s=*impl_;
+    const auto* load=s.mode6_active?s.world->source_load_menu_frame():nullptr;
+    const auto* title=s.mode2_active?s.world->source_title_frame():nullptr;
+    const auto* story=s.mode13_active?s.world->source_story_menu_frame():nullptr;
+    if((!load&&!title&&!story)||(story&&(!story->post_returned||story->post_result||story->ordinal!=s.cpu_frames||
+       story->process!=s.process.snapshot().process_id||s.main_mode.snapshot().current!=13||s.main_mode.snapshot().awaiting_entry))||(load&&(!load->post_returned||load->post_result||load->ordinal!=s.cpu_frames||
+       load->process!=s.process.snapshot().process_id||s.main_mode.snapshot().current!=6||s.main_mode.snapshot().awaiting_entry))){
+        error="Main menu tail requires this frame's returned check";return false;}
+    const NativeMenuWorldFrame& world=story?static_cast<const NativeMenuWorldFrame&>(*story):load?static_cast<const NativeMenuWorldFrame&>(*load):*title;
+    if(!s.mode2_effects_done){
+        s.sequence=std::max(s.sequence,s.world->source_entry_sequence());
+        if(!s.world->step_source_texture_effects(s.sequence,s.source_view.word_77610,error))return false;
+        ++s.sequence;s.mode2_effects_done=true;
+    }
+    if(!s.mode2_audio_done){
+        if(!s.renderer->complete_source_draw_sync(error))return false;
+        if(s.speech_enabled&&!s.world->publish_native_text_speech(error))return false;
+        if(!s.world->advance_source_main_audio(1,false,false,error,&s.process))return false;
+        s.mode2_audio_done=true;
+    }
+    bool waiting=false;if(!s.advance_tail_budget(waiting,error))return false;
+    if(waiting){s.report.phase="Menu53F58 VBlank wait";error.clear();return true;}
+    const auto* cpu=s.world->source_cpu_frame();
+    if(!cpu||!s.pad_window->open(cpu->scene_owner,s.cpu_frames,s.gpu_input_generation,raw,error,s.gpu_input_focus_filtered))return false;
+    if(!s.mode2_gpu_done){
+        if(!s.world->prepare_source_menu_palette(s.title_process,s.title_post,s.main_mode.snapshot(),s.tail_budget,s.process,s.sequence,error))return false;
+        if(!s.renderer->begin_source_game_frame(s.gam,*s.world,error))return false;
+        if(!s.world->finish_source_menu_palette(*s.renderer,s.title_process,s.sequence,error))return false;
+        if(!s.world->finish_source_font_frame(*s.renderer,s.counter_presentations,world.world_tail.actors_admitted?&s.source_view.labels:nullptr,error))return false;
+        s.sequence=std::max(s.sequence,s.world->source_font_frame()->sequence+1);
+        NativeGraphicsPacketFrame frame;OwnedNativePacketDraw draw;
+        if(!s.world->snapshot_completed_source_packets(*s.renderer,frame,error)||!s.renderer->render_source_packet_candidate(frame,*s.world,draw,error)||
+           !s.renderer->finish_source_game_frame(draw,*s.world,error))return false;
+        s.mode2_gpu_done=true;
+    }
+    if(!s.pad_window->close(cpu->scene_owner,s.cpu_frames,error))return false;
+    s.mode2_pad_closed=true;
+    std::printf("SOURCE_MODE%u_GPU_FRAME process=%llu ordinal=%llu scene=%u frame=%llu source12C50=1 source12AB4=1 source55B84=1 source1150C=1 source141C4=1 pad_closed=1 next10710_pending=1\n",
+        s.main_mode.snapshot().current,static_cast<unsigned long long>(s.process.snapshot().process_id),static_cast<unsigned long long>(s.cpu_frames),cpu->scene_owner,static_cast<unsigned long long>(s.renderer->source_game_frame()->frames));
+    error.clear();return true;
+}
+bool NativePcSession::advance_source_title(const NativeRawPad& raw,std::string& error){
+    auto& s=*impl_;
+    if(!s.mode2_active||!s.mode2_return.activated||s.main_mode.snapshot().awaiting_entry||
+       s.main_mode.snapshot().current!=2||s.main_mode.snapshot().process!=s.process.snapshot().process_id){
+        error="Title frame requires actual Main2 publication";return false;}
+    if(!begin_source_menu_cpu_frame(error))return false;
+    const auto finishTitle=[&](){
+        if(!s.title_post.returned&&!s.world->complete_source_title_post(*s.renderer,s.budget_profile,s.process,s.input,s.title_process,s.mode2_return,s.main_mode.snapshot(),s.source_view,s.title_post,s.sequence,error))return false;
+        if(s.main_mode.snapshot().last_title_ordinal!=s.cpu_frames){
+            NativeMainModeSnapshot next;
+            if(!plan_native_main_mode_title(s.main_mode_profile,s.main_mode.snapshot(),s.title_post,s.cpu_frames,next,error))return false;
+            s.main_mode.state_=next;s.gpu_tail_budget_done=false;
+        }
+        if(s.title_post.plan.returned){if(s.main_mode.snapshot().current==6)return advance_source_load_menu(raw,error);error="Title24418 requested next actual Main mode entry";return false;}
+        return finish_source_menu_frame(raw,error);
+    };
+    const auto* previousTitle=s.world->source_title_frame();
+    if(previousTitle&&previousTitle->world_tail.world_returned){
+        if(!previousTitle->cursor.completed||previousTitle->pending){error="Title lost its actual26E54 return";return false;}
+        return finishTitle();
+    }
+    if(!previousTitle||!previousTitle->pending||previousTitle->pending->operation!=NativeTitleDrawOperation::World){
+        if(!s.world->advance_source_title_draw(*s.renderer,s.process,s.input,s.frozen_pad,s.title_process,s.source_view,s.sequence,error))return false;
+    }
+    const auto* frame=s.world->source_title_frame();
+    if(!frame||!frame->pending){error="Title26E54 draw lacks its actual pending child";return false;}
+    if(frame->pending->operation==NativeTitleDrawOperation::World){
+        if(!advance_source_menu_world(*frame,error))return false;
+        return finishTitle();
+    }
+    error="Title26E54 waiting for native child "+std::to_string(frame->pending->target)+" before27028; no title frame submitted";
+    return false;
 }
 bool NativePcSession::advance_world(const NativeRawPad& raw,std::uint32_t platformSample,std::string& error){
     if(!impl_){error="Native PC session not started";return false;}
@@ -867,6 +1477,44 @@ bool NativePcSession::advance_world(const NativeRawPad& raw,std::uint32_t platfo
         // Retry only the pending completed mode boundary; no repeated input/menu writes.
         if(s.mode_audio_pending)return finishMenuMode();
         const auto finishPresentation=[&]{
+            if(s.gameplay_gpu_frames&&s.world->finished()->mode==3&&s.reset_post.ordinal!=s.cpu_frames){
+                if(s.mode_post_child_failed){error="Mode post child previously refused; committed source effects must not replay";return false;}
+                const auto* camera=s.world->source_mode_camera_return();const auto* g=s.world->scene_transition_globals();
+                if(!camera||!camera->returned||camera->ordinal!=s.cpu_frames||!g||!g->callback_known||!g->known_78adc){error="Source post24790 lacks current27028 camera/global return";return false;}
+                if(!s.reset_post_profile.ready()&&!prepare_native_soft_reset_post(s.gam,s.reset_post_profile,error))return false;
+                if(!s.main_mode_profile.ready()&&!prepare_native_main_mode(s.gam,s.main_mode_profile,error))return false;
+                if(!s.main_mode.snapshot().known&&!s.main_mode.birth(s.main_mode_profile,s.source_view.process_id,*s.world->finished(),error))return false;
+                const auto& mode=s.main_mode.snapshot();NativeGameplayModePostWords words;
+                if(mode.process!=s.source_view.process_id){error="Main mode owner belongs to another source process";return false;}
+                words.known=true;words.current=mode.current;words.next=mode.next;
+                words.callback=g->callback_789cc;words.requested=g->mode_78adc;words.counter=s.reset_hold_77614;
+                words.controller=s.frozen_pad.kind;words.direction=s.frozen_pad.direction;
+                words.fade_complete_known=g->fade_known[0]==1;words.fade_complete=g->fade[0];
+                NativeGameplayModePostPlan plan;
+                if(!plan_native_gameplay_mode_post(s.reset_post_profile,words,plan,error))return false;
+                //Preflight every child/target before publishing any source effect.
+                for(unsigned n=0;n<plan.call_count;++n)if(plan.calls[n].target==0x2a2c8&&plan.calls[n].argument!=1){error="Mode post fade case not yet composed: "+std::to_string(plan.calls[n].argument);return false;}
+                if(plan.return_value&&plan.after.current!=2&&plan.after.current!=8){error="Mode post target needs a composed coordinator: "+std::to_string(plan.after.current);return false;}
+                NativeMainModeSnapshot adoptedMode;if(!plan_native_main_mode_post(s.main_mode_profile,mode,plan,s.cpu_frames,adoptedMode,error))return false;
+                NativeSoftResetPostReceipt post;post.returned=true;post.ordinal=s.cpu_frames;post.total_calls=s.reset_post.total_calls+1;post.actor_quantum=s.clock.last_quantum;
+                post.callback=words.callback;post.requested_mode=words.requested;post.controller=words.controller;post.direction=words.direction;post.before=words.counter;post.after=plan.after.counter;
+                post.counter_written=!words.callback;post.next_mode=plan.after.next;post.current_mode=plan.after.current;
+                for(unsigned n=0;n<plan.call_count;++n){const auto& call=plan.calls[n];
+                    s.sequence=std::max(s.sequence,s.world->source_entry_sequence()+1);
+                    if(call.target==0x2a2c8){if(!s.world->begin_source_mode_post_fade(s.source_view,s.sequence,error)){s.mode_post_child_failed=true;return false;}++s.sequence;post.fade_requested=true;s.reset_post_fading=true;}
+                    else if(call.target==0x2a55c){if(!s.world->finish_source_mode_post_fade(s.sequence,error)){s.mode_post_child_failed=true;return false;}++s.sequence;}
+                }
+                post.mode_returned=plan.return_value!=0;post.fade_waiting=s.reset_post_fading&&!post.mode_returned;
+                s.main_mode.state_=adoptedMode;s.mode_post_plan=plan;s.reset_hold_77614=post.after;s.reset_post=post;
+                if(adoptedMode.awaiting_entry)std::printf("SOURCE_MAIN_MODE_RETURN process=%llu ordinal=%llu current=%u next=%u enter=%X draw=%X check=%X source24790=1 post_children_completed=1\n",static_cast<unsigned long long>(adoptedMode.process),static_cast<unsigned long long>(adoptedMode.last_post_ordinal),adoptedMode.current,adoptedMode.next,adoptedMode.dispatch.enter,adoptedMode.dispatch.draw,adoptedMode.dispatch.check);
+                if(std::getenv("HP1_SOURCE_SOFT_RESET_POST_RETRY_CHECK")&&!s.reset_post_probe_refused&&post.ordinal==20){
+                    s.reset_post_probe_refused=true;error="Intentional host refusal after source24790 post";return false;
+                }
+            }
+            if(s.gameplay_gpu_frames&&s.reset_post.ordinal==s.cpu_frames&&s.reset_post.mode_returned){
+                s.quit_requested=s.reset_post.current_mode==2;s.presentation_pending=false;return true;
+            }
+
             if(!s.presentation_callbacks_done){
             if(const auto* book=s.world->story_book();!s.gameplay_gpu_frames&&!s.book_presented&&book&&book->loaded){
                 if(!s.world->update_current_story_book(s.sequence,error))return false;
@@ -1026,6 +1674,10 @@ bool NativePcSession::advance_world(const NativeRawPad& raw,std::uint32_t platfo
             if(!s.world->step_source_modal_primary_input(s.mode_pad_edges,control,s.process,s.frozen_pad,s.input,s.modal_primary,error))return false;
             if(std::getenv("HP1_SOURCE_MODAL_PRIMARY_RETRY_CHECK")&&!s.modal_primary_probe_refused){
                 s.modal_primary_probe_refused=true;error="Intentional host refusal after modal27724";return false;
+            }
+            if(!s.world->finish_source_modal_camera_return(s.modal_primary,s.process,s.listener,error))return false;
+            if(std::getenv("HP1_SOURCE_MODE_CAMERA_RETRY_CHECK")&&!s.modal_camera_probe_refused){
+                s.modal_camera_probe_refused=true;error="Intentional host refusal after modal2772C";return false;
             }return true;
         };
         const auto applyGpuPauseControl=[&]()->bool{
@@ -1050,9 +1702,8 @@ bool NativePcSession::advance_world(const NativeRawPad& raw,std::uint32_t platfo
                 if(s.gpu_pause_control_stage==3){if(s.speech_enabled&&!s.world->pause_native_text_speech(true,error))return false;++s.gpu_pause_control_stage;}
                 s.pause=s.gpu_open_options;s.pause_calls={};s.paused=true;s.pause_resume_wait=false;s.pause_held=padHeld;
             }else if(s.gpu_mode_control==1&&s.paused&&s.pause.mode_78adc==8){
-                // 24790 consumes 2B698's confirmed Quit before the 2743C resume path.
-                // Main performs the existing title entry after this GPU frame completes.
-                s.quit_requested=true;
+                //Confirmed Quit has published78ADC=8.24790 schedules its fade
+                //after the current27028 return; it does not resume the pause.
             }else if(s.gpu_mode_control==1&&s.paused&&((s.pause.pad_78e38&8)||s.pause_resume_wait)){
                 if(s.gpu_pause_control_stage==0){
                     if(s.source_audio_enabled()&&!s.play_menu_sound(1,error))return false;
@@ -1148,7 +1799,7 @@ bool NativePcSession::advance_world(const NativeRawPad& raw,std::uint32_t platfo
                     menu.pad_78e14=state.input.previous;menu.pad_78e2c=state.input.auxiliary_reset_words[0];
                     menu.pad_78e38=state.input.auxiliary_reset_words[1];menu.pad_78e34=state.input.auxiliary_reset_words[2];
                     if(!state.frozen_pad.connected)menu.pressed=menu.released=0;}
-                return true;}};
+                return true;},[](void* raw)->const NativeMainPadPrefixReceipt*{return &static_cast<PadCall*>(raw)->session->main_pad_prefix;}};
             if(!hostProfile.run(0,[&]{return s.world->begin_source_cpu_frame(*s.renderer,s.cpu_frames+1,s.clock,error,&s.process,control,s.gameplay_gpu_frames,s.gameplay_gpu_frames&&s.paused?&s.gpu_menu:nullptr,nullptr,s.gameplay_gpu_frames?&fadeCall:nullptr,s.gameplay_gpu_frames?&s.gpu_carried:nullptr,s.gameplay_gpu_frames?&padCall:nullptr);}))return false;
             if(s.gameplay_gpu_frames){const auto* cpu=s.world->source_cpu_frame();s.sequence=std::max(s.sequence,cpu->black_fade_sequence+1);
                 if(const auto* fade=s.world->source_black_fade_frame()){s.fade=*fade;if(cpu->black_fade_callback==0x2a230)++s.entry_ticks;else if(s.world->scene_transition_request())++s.transition_ticks;}}
@@ -1171,7 +1822,7 @@ bool NativePcSession::advance_world(const NativeRawPad& raw,std::uint32_t platfo
         }if(sourceOptions)s.audio_applied=true;}
         // 24790 (mode 3 check, no fade): Select + Start held (78D90 & 9) for 50 frames -> 2A2C8(1), 77600 := 2: back to the title
         // (the PC's front end), the soft reset. Paused or not, as the original's check runs every mode 3 frame.
-        if(!s.pending&&(!s.gameplay_gpu_frames||!s.gpu_mode_input_done)){
+        if(!s.gameplay_gpu_frames&&!s.pending){
             s.gpu_mode_input_done=true;
             s.reset_hold_77614=(padHeld&9)==9?s.reset_hold_77614+1:0;
             if(s.reset_hold_77614==50)s.quit_requested=true;
@@ -1245,10 +1896,15 @@ bool NativePcSession::advance_world(const NativeRawPad& raw,std::uint32_t platfo
         if(!s.pending&&s.gameplay_gpu_frames&&s.gpu_sampled&&s.gpu_mode_control==2){
             if(!s.gpu_save_stepped){
                 if(!s.save_storage)s.save_storage=std::make_unique<NativeSaveFileMenuBackend>(default_native_save_path());
-                const std::uint16_t held=std::uint16_t(~frameRaw.buttons),pressed=std::uint16_t(held&~s.save_held);
+                //30394/318B8 precedes this mode's13A20. Consume the retained
+                //source78E38 from the previous actual13A20, not raw PC edges.
+                if(!s.input.auxiliary_reset_known){error="Source save requires known retained78E38";return false;}
+                const auto pressed=s.input.auxiliary_reset_words[1];
                 if(!s.world->begin_source_save_menu_frame(*s.renderer,pressed,*s.save_storage,error))return false;
+                if(!s.world->apply_source_save_input_reset(s.input,s.frozen_pad,error))return false;
+                if(!set_process_motor_words(s.budget_profile,{true,0x318b8,s.process.snapshot().process_id,s.sequence},0,0,0,s.process,error))return false;
                 const auto* calls=s.world->source_save_menu_calls();if(!calls){error="GPU save lost completed menu effect receipt";return false;}
-                s.save_screen=*calls;s.save_held=held;++s.save_frames;++s.sequence;s.gpu_save_stepped=true;s.save_screen_shown=s.world->save_menu()!=nullptr;
+                s.save_screen=*calls;++s.save_frames;++s.sequence;s.gpu_save_stepped=true;s.save_screen_shown=s.world->save_menu()!=nullptr;
             }
             if(!s.world->append_source_save_menu_packets(*s.renderer,error))return false;
             s.sequence=std::max(s.sequence,s.world->source_cpu_frame()->save_menu_sequence+1);
@@ -1258,8 +1914,13 @@ bool NativePcSession::advance_world(const NativeRawPad& raw,std::uint32_t platfo
                 if(s.world->save_menu()&&!modalPrimary(2))return false;
                 if(!s.world->save_menu()){
                     const auto owner=s.process.snapshot().process_id;const ProcessBudgetStepCall noStep{{true,0x2764c,owner,s.sequence},true,true,0,s.world->finished()->mode};
-                    if(begin_process_budget_step(s.budget_profile,noStep,s.process,error)!=ProcessBudgetStepResult::NoStep)return false;
-                    ++s.sequence;
+                    const auto* tail=s.world->source_no_actor_tail();
+                    if(!tail||tail->scene!=s.world->source_cpu_frame()->scene_owner||tail->ordinal!=s.cpu_frames){
+                        if(begin_process_budget_step(s.budget_profile,noStep,s.process,error)!=ProcessBudgetStepResult::NoStep)return false;
+                        ++s.sequence;
+                    }
+                    if(!s.world->finish_source_no_actor_tail(s.mode_pad_edges,s.process,s.sequence,s.listener,error))return false;
+                    s.sequence=std::max(s.sequence,s.world->source_entry_sequence()+1);
                 }
                 s.gpu_no_actor_frame=true;s.presentation_pending=true;s.report={};s.report.phase="native GPU save menu";return finishPresentation();
             }
@@ -1294,8 +1955,14 @@ bool NativePcSession::advance_world(const NativeRawPad& raw,std::uint32_t platfo
             if(s.gameplay_gpu_frames&&s.paused){if(!modalPrimary(1))return false;s.gpu_no_actor_frame=true;s.presentation_pending=true;s.report={};s.report.phase="native GPU paused";return finishPresentation();}
             if(s.gameplay_gpu_frames&&s.world->finished()->mode!=4&&s.process.snapshot().budget<256){
                 const auto owner=s.process.snapshot().process_id;const ProcessBudgetStepCall noStep{{true,0x2764c,owner,s.sequence},true,true,0,s.world->finished()->mode};
-                if(begin_process_budget_step(s.budget_profile,noStep,s.process,error)!=ProcessBudgetStepResult::NoStep)return false;
-                ++s.sequence;s.gpu_no_actor_frame=true;s.presentation_pending=true;s.report={};s.report.phase="native GPU carried budget has no actor step";return finishPresentation();
+                const auto* tail=s.world->source_no_actor_tail();
+                if(!tail||tail->scene!=s.world->source_cpu_frame()->scene_owner||tail->ordinal!=s.cpu_frames){
+                    if(begin_process_budget_step(s.budget_profile,noStep,s.process,error)!=ProcessBudgetStepResult::NoStep)return false;
+                    ++s.sequence;
+                }
+                if(!s.world->finish_source_no_actor_tail(s.mode_pad_edges,s.process,s.sequence,s.listener,error))return false;
+                s.sequence=std::max(s.sequence,s.world->source_entry_sequence()+1);
+                s.gpu_no_actor_frame=true;s.presentation_pending=true;s.report={};s.report.phase="native GPU genuine NoStep audio/camera returned";return finishPresentation();
             }
             const auto owner=s.process.snapshot().process_id,ordinal=s.clock.visited?s.clock.last_quantum+1:0;
             NativePrimaryInputSample held{true,true,owner,s.input.lifetime,ordinal,0,0};s.frame_pad_polled=false;

@@ -1,0 +1,363 @@
+{
+  "task": "HP1-05",
+  "date": "2026-12-01",
+  "ordinary_book_write": true,
+  "fresh_book_load": true,
+  "post_cloak_door3": true,
+  "canonical_source": "full-src",
+  "candidate_sha256": "389EC7C7B2032762CDCD3B77601D5B861F07A617E01FF51BF19BD8B33061D782",
+  "seed": {
+    "path": "source-peeves-cloak-ready.sav",
+    "sha256": "40F7E8D1F314E51AA8CA726F8C283A720D5955741124A6639E848C4E210C41BA",
+    "entrance": 2,
+    "previous_evidence": "source-peeves-cloak-result.json"
+  },
+  "book": {
+    "path": "source-postcloak-book151-ready.sav",
+    "sha256": "644B695076260C78239C016F7B570A7508502D6BB82F7A18ECAD9BC6C06DE290",
+    "bytes": 4240,
+    "record": 151,
+    "script": 32,
+    "entry_word": 10,
+    "map_pose": [
+      12902,
+      13824,
+      22554
+    ],
+    "placement_yaw": 3009,
+    "parameters": [],
+    "live_book_position": [
+      12902,
+      14140,
+      22554
+    ],
+    "source_argument": "local1=26*4096; words 196..199 write scalar0 then execute ASL 1EC",
+    "earned_progress": {
+      "9": true,
+      "97": true,
+      "160": false
+    },
+    "slot_checksum_matches": true,
+    "unchanged_slots": [
+      2,
+      3
+    ],
+    "source_updates": {
+      "boarded": {
+        "update": 42,
+        "x": 13769,
+        "y": 6142,
+        "z": 28819,
+        "floor": 6139,
+        "type": 2,
+        "support": 55,
+        "table_y": 5726,
+        "distance": 25203,
+        "turn": 3404482
+      },
+      "top": {
+        "update": 377,
+        "x": 14722,
+        "y": 15536,
+        "z": 29197,
+        "floor": 15536,
+        "type": 2,
+        "support": 55,
+        "table_y": 15123,
+        "distance": 11834,
+        "turn": 457150
+      },
+      "landed": {
+        "update": 404,
+        "x": 14081,
+        "y": 13321,
+        "z": 22796,
+        "floor": 13321,
+        "type": 1,
+        "support": 65535,
+        "table_y": 15508,
+        "distance": 502,
+        "turn": 851968
+      },
+      "interact": {
+        "update": 409,
+        "x": 13973,
+        "y": 13321,
+        "z": 22998,
+        "floor": 13321,
+        "type": 1,
+        "support": 65535,
+        "table_y": 15508,
+        "distance": 461,
+        "turn": 7651328
+      }
+    },
+    "markers": [
+      "SAVE_SCREEN opened actor=151 e8c=0",
+      "MEMORYCHEST_MAIN_NATURAL_OPEN update=420 diagnostic_open_used=0 own_window_keyboard=1",
+      "PC_MAIN_MEMORYCHEST_CHECK scene=T1L4M001.WAD checkpoint=26 updates=425",
+      "MEMORYCHEST_MAIN_OWNER checks=1928 failures=0 own_window_keyboard=1 natural1EC=1 diagnostic_open_used=0 window_matches_source=1 one_write=1 other_slots_preserved=1 actors_time_IRQ_pause_resume=1 source_fields_forced=0 whole_game_frame_completed=0"
+    ]
+  },
+  "book_reload": {
+    "scene": "T1L4M001.WAD",
+    "updates": 121,
+    "scene_updates": 121,
+    "activations": 0,
+    "source_fields_forced": 0,
+    "root_record": 3,
+    "position": [
+      10863,
+      13321,
+      22356
+    ],
+    "yaw": 961,
+    "primary_known_bytes": 1408,
+    "entrance": 26,
+    "bits": {
+      "9": true,
+      "97": true,
+      "160": false
+    },
+    "health": 32768,
+    "exit_code": 0,
+    "source_sha256": "644B695076260C78239C016F7B570A7508502D6BB82F7A18ECAD9BC6C06DE290",
+    "file_unchanged": true,
+    "elapsed_increment": 121,
+    "other_differences": []
+  },
+  "door": {
+    "origin_record": 162,
+    "origin_script": 44,
+    "origin_position": [
+      10240,
+      13321,
+      18432
+    ],
+    "origin_own": 3,
+    "destination_map": 142,
+    "destination_entrance": 3,
+    "configuration": "postcloak-book151-door3.txt",
+    "input_csv": "postcloak-book151-door3.csv",
+    "input_sha256": "644B695076260C78239C016F7B570A7508502D6BB82F7A18ECAD9BC6C06DE290",
+    "markers": [
+      "PC_MAIN_SOURCE_DOOR_APPROACH update=133 own=3 target=142 signal=0 source_fields_forced=0",
+      "PC_MAIN_SOURCE_DOOR_REQUEST update=226 target=142 own=3 source_fields_forced=0",
+      "PC_SCENE_ACTIVATED filename=T1L4M002.WAD owner=1 ordinal=227 clock=0 worlds=226 source_clock_reset=1 process_retained=1",
+      "PC_MAIN_SOURCE_DOOR_ACTIVATED update=228 scene=T1L4M002.WAD pos=67584,1033,18416 source_fields_forced=0",
+      "PC_MAIN_SOURCE_DOOR_CONTROL update=268 source_fields_forced=0",
+      "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M002.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=358 front_frames=252",
+      "PC_MAIN_LIFECYCLE scene_activations=1 fade_ticks=11 entry_fade_ticks=24 scene_frames=132 screen_overlay_frames=0 scene=T1L4M002.WAD"
+    ],
+    "source_end": {
+      "scene": "T1L4M002.WAD",
+      "updates": 358,
+      "scene_updates": 132,
+      "activations": 1,
+      "source_fields_forced": 0,
+      "root_record": 131,
+      "position": [
+        67584,
+        1033,
+        16712
+      ],
+      "yaw": 2048,
+      "primary_known_bytes": 1408,
+      "entrance": 3,
+      "bits": {
+        "9": true,
+        "97": true,
+        "160": false
+      },
+      "health": 32768
+    },
+    "continuation_export_sha256": "F9046FB737A4EE7B68F8DFABF8AFF77B764349C5CBC8B2891596748CC2B980BA",
+    "export_method": "33D88/17470"
+  },
+  "second_process_load_of_final_M142_export": {
+    "scene": "T1L4M002.WAD",
+    "updates": 121,
+    "scene_updates": 121,
+    "activations": 0,
+    "source_fields_forced": 0,
+    "root_record": 131,
+    "position": [
+      67584,
+      1033,
+      16712
+    ],
+    "yaw": 2048,
+    "primary_known_bytes": 1408,
+    "entrance": 3,
+    "bits": {
+      "9": true,
+      "97": true,
+      "160": false
+    },
+    "health": 32768,
+    "exit_code": 0,
+    "source_sha256": "F9046FB737A4EE7B68F8DFABF8AFF77B764349C5CBC8B2891596748CC2B980BA",
+    "file_unchanged": true,
+    "elapsed_increment": 121,
+    "other_differences": [
+      {
+        "offset": 8,
+        "slot": 1,
+        "loaded": 2
+      },
+      {
+        "offset": 459,
+        "slot": 77,
+        "loaded": 47
+      }
+    ]
+  },
+  "retained_M142_continuation": {
+    "path": "source-postcloak-door3-m142-ready.sav",
+    "sha256": "4809EFB576891E1F1B1B1C34BB40EBF4E88A4B27B86BC1DABFFDB1E2367D6FB8",
+    "bytes": 4240,
+    "provenance": "Earlier genuine book write in the same session; its original M141 wrapper stopped on an M004-only final assertion after completing the write. Independent M141 Load, door3 transition and fresh M142 Load all returned exit 0. Both written slot files are archived.",
+    "prior_book_sha256": "78106CCA64C598F1DE0F732B1E23F259A3ED28A9C5E02AE7425AF50BC8C67082",
+    "prior_book_reload": {
+      "scene": "T1L4M001.WAD",
+      "updates": 121,
+      "scene_updates": 121,
+      "activations": 0,
+      "source_fields_forced": 0,
+      "root_record": 3,
+      "position": [
+        10863,
+        13321,
+        22356
+      ],
+      "yaw": 961,
+      "primary_known_bytes": 1408,
+      "entrance": 26,
+      "bits": {
+        "9": true,
+        "97": true,
+        "160": false
+      },
+      "health": 32768,
+      "exit_code": 0,
+      "source_sha256": "78106CCA64C598F1DE0F732B1E23F259A3ED28A9C5E02AE7425AF50BC8C67082",
+      "file_unchanged": true,
+      "elapsed_increment": 121,
+      "other_differences": []
+    },
+    "prior_door": {
+      "input_sha256": "78106CCA64C598F1DE0F732B1E23F259A3ED28A9C5E02AE7425AF50BC8C67082",
+      "markers": [
+        "PC_MAIN_SOURCE_DOOR_APPROACH update=133 own=3 target=142 signal=0 source_fields_forced=0",
+        "PC_MAIN_SOURCE_DOOR_REQUEST update=226 target=142 own=3 source_fields_forced=0",
+        "PC_SCENE_ACTIVATED filename=T1L4M002.WAD owner=1 ordinal=227 clock=0 worlds=226 source_clock_reset=1 process_retained=1",
+        "PC_MAIN_SOURCE_DOOR_ACTIVATED update=227 scene=T1L4M002.WAD pos=69248,1033,15744 source_fields_forced=0",
+        "PC_MAIN_SOURCE_DOOR_CONTROL update=227 source_fields_forced=0",
+        "PC_MAIN_SOURCE_DOOR_CONTROL update=267 source_fields_forced=0",
+        "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M002.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=357 front_frames=252",
+        "PC_MAIN_LIFECYCLE scene_activations=1 fade_ticks=11 entry_fade_ticks=24 scene_frames=131 screen_overlay_frames=0 scene=T1L4M002.WAD"
+      ],
+      "source_end": {
+        "scene": "T1L4M002.WAD",
+        "updates": 357,
+        "scene_updates": 131,
+        "activations": 1,
+        "source_fields_forced": 0,
+        "root_record": 131,
+        "position": [
+          67584,
+          1033,
+          16712
+        ],
+        "yaw": 2048,
+        "primary_known_bytes": 1408,
+        "entrance": 3,
+        "bits": {
+          "9": true,
+          "97": true,
+          "160": false
+        },
+        "health": 32768
+      },
+      "continuation_export_sha256": "4809EFB576891E1F1B1B1C34BB40EBF4E88A4B27B86BC1DABFFDB1E2367D6FB8",
+      "export_method": "33D88/17470"
+    },
+    "fresh_M142_load": {
+      "scene": "T1L4M002.WAD",
+      "updates": 121,
+      "scene_updates": 121,
+      "activations": 0,
+      "source_fields_forced": 0,
+      "root_record": 131,
+      "position": [
+        67584,
+        1033,
+        16712
+      ],
+      "yaw": 2048,
+      "primary_known_bytes": 1408,
+      "entrance": 3,
+      "bits": {
+        "9": true,
+        "97": true,
+        "160": false
+      },
+      "health": 32768,
+      "exit_code": 0,
+      "source_sha256": "4809EFB576891E1F1B1B1C34BB40EBF4E88A4B27B86BC1DABFFDB1E2367D6FB8",
+      "file_unchanged": true,
+      "elapsed_increment": 121,
+      "other_differences": [
+        {
+          "offset": 8,
+          "slot": 1,
+          "loaded": 2
+        },
+        {
+          "offset": 459,
+          "slot": 77,
+          "loaded": 47
+        }
+      ]
+    }
+  },
+  "M004_default_regression": {
+    "ordinary_save": [
+      "SAVE_SCREEN opened actor=137 e8c=0",
+      "MEMORYCHEST_MAIN_OWNER checks=1497 failures=0 own_window_keyboard=1 natural1EC=1 diagnostic_open_used=0 window_matches_source=1 one_write=1 other_slots_preserved=1 actors_time_IRQ_pause_resume=1 source_fields_forced=0 whole_game_frame_completed=0"
+    ],
+    "fresh_load": {
+      "scene": "T1L1M004.WAD",
+      "updates": 121,
+      "scene_updates": 121,
+      "activations": 0,
+      "source_fields_forced": 0,
+      "root_record": 40,
+      "position": [
+        28672,
+        5129,
+        83968
+      ],
+      "yaw": 0,
+      "primary_known_bytes": 1408,
+      "entrance": 30,
+      "bits": {
+        "9": false,
+        "97": false,
+        "160": false
+      },
+      "health": 24576,
+      "exit_code": 0,
+      "source_sha256": "68537118664B875CFA71F9AFD4EDAA523D2E288B333DCBD78C605336E30B0002",
+      "file_unchanged": true,
+      "elapsed_increment": 121,
+      "other_differences": []
+    }
+  },
+  "reproduce_M141": "run-memorychest-main.ps1 -M141 -PostCloakSave source-peeves-cloak-ready.sav -Executable <built Main> -VerifyReload -OutputDirectory <new directory>",
+  "reproduce_door": "probe-source-door.ps1 -CheckpointSave source-postcloak-book151-ready.sav -ExpectedSaveHash 644B695076260C78239C016F7B570A7508502D6BB82F7A18ECAD9BC6C06DE290 -DoorConfig postcloak-book151-door3.txt -RouteCsv postcloak-book151-door3.csv -Executable <built Main> -OutputDirectory <new directory>",
+  "limit": "M142 evidence ends after the real entrance and returned player control. Bit160 remains clear.",
+  "evidence_archive": "source-postcloak-book151-door3-evidence.zip",
+  "evidence_bytes": 178119,
+  "evidence_sha256": "B9F637B5EDD6C685EA21008661C38495011F8368A5F4374ED24FD79AA09494E7"
+}

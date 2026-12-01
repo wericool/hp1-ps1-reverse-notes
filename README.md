@@ -1,32 +1,26 @@
-# HP1 PS1: native C++ port and reverse-engineering notes
+# Harry Potter and the Philosopher’s Stone (PS1) on Windows
 
-Source-only recovery kit for the native Windows port of **Harry Potter and the Philosopher's Stone (PS1 PAL)**. C++17,D3D11,DirectWrite,XAudio2. The game is **not finished**:45% of the project readiness checklist,9/20 accepted gates. This is not the old68% address-mention metric.
+This repository contains the C++17 source for the native Windows port of the PAL PlayStation game, its reverse-engineering tools and campaign research. The current engine is r713. In the Forbidden Corridor, Harry has reached the upper shelf and collected key 88. Opening door 89 and triggering the mirror scene are the next playable milestones. [Run evidence](docs/verification/m142-key88/run.json) · [Current status](STATUS.md)
 
-To an assistant,you can say **«Продолжай делать порт»** or **"Continue the port"**. Start with [AGENTS.md](AGENTS.md),[STATUS.md](STATUS.md),and [CONTINUE.md](CONTINUE.md). Current editable sources are in `engine/full-src`,not the historical r607 notes.
+## Build and play
 
-## Restore and build
-
-Install [Python](https://www.python.org/downloads/windows/) and a Windows x64 [WinLibs MinGW-w64](https://winlibs.com/) compiler. The original checked toolchain was GCC16.2.0,UCRT,POSIX,SEH. Git/GitHub links and optional research software are in [TOOLS](docs/TOOLS.md).
+On Windows x64, install Python 3.10+ and MinGW-w64 and add the compiler's bin directory to PATH. From the repository root, run the following in PowerShell. Supply your own European PAL disc and select English.
 
 ```powershell
 python tools/verify_snapshot.py
-python tools/build.py --compiler C:/toolchains/mingw64/bin/g++.exe
-# Use YOUR OWN legally obtained PAL disc;no game download is provided.
-python tools/hp1_assets/extract_hp1.py --cue C:/my-disc/HP1.cue
-./build/native-pc-main.exe .
+python tools/build.py --compiler g++
+python tools/hp1_assets/extract_hp1.py --cue "C:/my-disc/HP1.cue"
+python tools/hp1_assets/prepare_menu.py
+./build/native-pc-main.exe . --profile ./local-data/player
 ```
 
-Building needs the compiler/Windows headers and libraries;no game file or historical object file is linked into the shipped program. Running/research needs your own data. See [RECOVERY](RECOVERY.md) for exact prerequisites and validation limits.
+The game stores this player's preferences and save in `local-data/player`. The shipped program uses D3D11, DirectWrite and XAudio2. The campaign is still in development. [Recovery and dependencies](RECOVERY.md)
 
-## Contents
+## Continue development
 
-- `engine/`:178 translation units and their runtime include closure;existing menus/HUD are reused.
-- `docs/validated/`:recent precise source-recovery handoffs;`docs/validation/local-summary.json` distinguishes previously executed local checks from checks reproducible from a fresh clone.
-- `data/`:function-reference metadata,ASL handler registry,and PSY-Q mappings.
-- `tests/research/`:finite original-code reference tests that read your own executable;not a runtime emulator in the port.
-- `work-in-progress/mode-camera/`:separate unfinished2772C camera caller candidate. It compiled locally but has not passed gameplay/original-reference acceptance.
-- `docs/history/`:older notes,retained as historical research rather than current completion claims.
+- [Current task](CONTINUE.md) and [campaign research](docs/CAMPAIGN.md). Check the recorded mirror run on a fresh checkout with `python -X utf8 tools/reverse/mirror_trace.py docs/verification/m142-key88`. Exit 1 identifies an incomplete story sequence.
+- [Engine](engine/full-src) and [production source list](engine/sources.json). These are shared by the public repository and private recovery mirror.
+- [Research tools](tools/reverse), [map transitions](research/campaign/transitions.json) and [EU ASL catalog](research/catalog/opcodes.tsv). Decoding script contents requires the extracted original game.
+- [Historical research](docs/history), [earlier validation](docs/validated) and [unfinished cold-start work](research/pending/cold-title/status.json).
 
-No disc,game executable,WAD/DAT,texture/font bitmap,audio,save,screenshot,raw ASM dump,credential or personal assistant-memory folder is included. `text_glyph_data.inc` contains only glyph IDs/Unicode/advance/blank metadata,not glyph pixels or a font atlas. Original resources are read from your own disc.
-
-Maintainer repositories:[public source and notes](https://github.com/wericool/hp1-ps1-reverse-notes),[owner's private recovery mirror](https://github.com/wericool/hp1native-port). No access to the private mirror is necessary to build this source tree. See [NOTICE](NOTICE.md) for attribution and licensing boundaries.
+[Public source and notes](https://github.com/wericool/hp1-ps1-reverse-notes) · [Owner’s private mirror](https://github.com/wericool/hp1native-port) · [Attribution and material boundaries](NOTICE.md)

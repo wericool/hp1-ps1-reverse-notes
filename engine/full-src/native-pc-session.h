@@ -13,6 +13,11 @@ struct NativeMainPadPrefixReceipt;
 struct NativePauseReleaseReceipt;
 struct NativeModePadEdgesReceipt;
 struct NativeModalPrimaryInputReceipt;
+struct NativeMode8EntryReceipt;
+struct NativeMode3ReturnEntryReceipt;
+struct NativeMode2ReturnEntryReceipt;
+struct NativeTitleProcessState;
+struct NativeTitleFrameReceipt;
 struct NativeModelRenderCapture;
 // Native Windows caller for the translated game APIs. It owns ONE current
 // world/process/input/listener. No oracle, pre-executed test scripts or viewer.
@@ -34,6 +39,14 @@ class NativePcSession {
     bool gameplay_gpu_frames_=false;
     bool start_game(const std::filesystem::path&,const std::filesystem::path&,const NativeFrontEnd*,
         RendererD3D11&,std::string&,std::size_t,std::uint32_t mode=3);
+    bool advance_source_menu_world(const struct NativeMenuWorldFrame&,std::string&);
+    bool begin_source_menu_cpu_frame(std::string&);
+    bool finish_source_menu_frame(const NativeRawPad&,std::string&);
+    bool advance_source_title(const NativeRawPad&,std::string&);
+    bool finish_source_returned_game(NativeMode3ReturnEntryReceipt&,std::unique_ptr<NativeColdSceneContext>&,const NativeColdSceneContext*,std::string&);
+    bool advance_source_story_menu(const NativeRawPad&,std::string&);
+    bool advance_source_loaded_game(std::string&);
+    bool advance_source_load_menu(const NativeRawPad&,std::string&);
     bool advance_world(const NativeRawPad&,std::uint32_t,std::string&);
 public:
     NativePcSession();
@@ -78,6 +91,9 @@ public:
     const NativeOptionsState* pause_menu()const noexcept;
     const NativeSaveMenuResult* pause_screen()const noexcept;
     bool quit_requested()const noexcept;
+    const struct NativeSoftResetPostReceipt* source_soft_reset_post()const noexcept;
+    const struct NativeGameplayModePostPlan* source_gameplay_mode_post()const noexcept;
+    const struct NativeMainModeSnapshot* source_main_mode()const noexcept;
     // r607 item 103: game over (mode 8, native-game-over.h): the screen's state and calls while it is open, and the black
     // overlay (0..1) of the 24790 fade before it / the mode-8 fades.
     const NativeGameOverState* game_over()const noexcept;
@@ -115,6 +131,17 @@ public:
     const NativePauseReleaseReceipt* source_pause_release()const noexcept;
     const NativeMainPadPrefixReceipt* source_main_pad_prefix()const noexcept;
     const NativePrimaryInputState* primary_input_state()const noexcept;
+    const NativeMode8EntryReceipt* source_game_over_entry()const noexcept;
+    const NativeMode3ReturnEntryReceipt* source_loaded_game_return()const noexcept;
+    const NativeMode3ReturnEntryReceipt* source_game_over_continue()const noexcept;
+    const struct NativeTitlePostReceipt* source_title_check()const noexcept;
+    const NativeTitleProcessState* source_title_process()const noexcept;
+    const struct NativeLoadMenuEntryReceipt* source_load_menu_entry()const noexcept;
+    const NativeTitleFrameReceipt* source_title_frame()const noexcept;
+    const NativeMode2ReturnEntryReceipt* source_game_over_quit()const noexcept;
+    const NativeColdSceneContext* source_game_over_quit_candidate()const noexcept;
+    const NativeColdSceneContext* source_game_over_continue_candidate()const noexcept;
+    const NativeColdSceneContext* source_game_over_candidate()const noexcept;
     const HarryWorldTextState* world_text_state()const noexcept;
     const NativeSourceViewState* source_view_snapshot()const noexcept;
     // One explicit private capture after visibility,before counters and the next actor step.

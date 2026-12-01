@@ -35,6 +35,12 @@ inline bool native_progress_summary_339f8(SelectedProgressImage& progress,Native
     }
     progress=std::move(next);globals=shared;error.clear();return true;
 }
+//30C54 after the platform card-idle boundary. Preserve every field the
+//original does not store (including E68,slot selection and retained options).
+inline void initialize_native_save_menu_30c54(NativeSaveMenuState& m)noexcept{
+    m.choice_938=m.choice_93c=m.choice_95c=m.choice_934=0;m.state=0;
+    m.gp_e64=m.gp_e74=m.gp_e78=m.gp_e80=0;m.finished=0;m.gp_e90=1;
+}
 struct NativeSaveScreenOpen {bool pause_audio=false;};
 inline bool native_open_save_screen_1ec(SelectedProgressImage& progress,NativeSceneTransitionGlobals& globals,std::uint32_t mode_75f8,
     NativeSaveMenuState& menu,NativeSaveScreenOpen& out,std::string& error){
@@ -56,8 +62,7 @@ inline bool native_open_save_screen_1ec(SelectedProgressImage& progress,NativeSc
     }
     m.flag_475=1;m.gp_e8c=0;                                               // 267BC
     if(hub&&mode_75f8==3)m.gp_e8c=1;
-    m.choice_938=m.choice_93c=m.choice_95c=m.choice_934=0;m.state=0;      // 30C54
-    m.gp_e64=m.gp_e74=m.gp_e78=m.gp_e80=0;m.finished=0;m.gp_e90=1;
+    initialize_native_save_menu_30c54(m);
     progress=std::move(p);globals=g;menu=m;out.pause_audio=true;error.clear();return true;
 }
 }

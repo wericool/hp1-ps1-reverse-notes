@@ -1,0 +1,167 @@
+{
+  "task": "HP1-04/05",
+  "date": "2026-12-01",
+  "race_win": true,
+  "cloak_granted": true,
+  "independent_load": true,
+  "ordinary_memorychest_save": false,
+  "door3_transition": false,
+  "exe_sha256": "6D632DDB878EDDE4198E669398B69D027A9B1A622CCAC2FFEBE94C30D0ACEA9B",
+  "starting_save": "source-cloak141-attic-ready.sav",
+  "starting_sha256": "7F91BCDD557C00DF096D923996359C3C6638BB2AC5E1277B12923BADBC7C6F1D",
+  "route": "peeves-west-finish.csv",
+  "route_sha256": "A24828C666E4C9EE6E39982785FA8CD6CA837251EBF3939770EC1FF14E45AF83",
+  "route_arguments": "-WestRace -WestPath peeves-west-finish.csv -WestWalkPrefix 1 -WestAirLandingFrom 4",
+  "input": "own-window normal route control only",
+  "observations": {
+    "winner": {
+      "update": "4835",
+      "x": "39177",
+      "y": "13321",
+      "z": "10203",
+      "locked": "1",
+      "health": "32768",
+      "judge21_cursor": "2439",
+      "finish_word84": "4096",
+      "reward9": "0",
+      "cloak_record": "",
+      "cloak_cursor": "",
+      "cloak_x": "",
+      "cloak_y": "",
+      "cloak_z": "",
+      "after_reward_control": "0"
+    },
+    "newborn": {
+      "update": "5439",
+      "x": "38071",
+      "y": "13321",
+      "z": "10015",
+      "locked": "1",
+      "health": "32768",
+      "judge21_cursor": "",
+      "finish_word84": "4096",
+      "reward9": "0",
+      "cloak_record": "261",
+      "cloak_cursor": "1693",
+      "cloak_x": "36334",
+      "cloak_y": "13737",
+      "cloak_z": "10592",
+      "after_reward_control": "0"
+    },
+    "reward": {
+      "update": "5985",
+      "x": "37299",
+      "y": "13321",
+      "z": "10249",
+      "locked": "1",
+      "health": "32768",
+      "judge21_cursor": "",
+      "finish_word84": "",
+      "reward9": "1",
+      "cloak_record": "",
+      "cloak_cursor": "",
+      "cloak_x": "",
+      "cloak_y": "",
+      "cloak_z": "",
+      "after_reward_control": "0"
+    },
+    "first_unlocked_after_reward": {
+      "update": "6031",
+      "x": "37299",
+      "y": "13321",
+      "z": "10249",
+      "locked": "0",
+      "health": "32768",
+      "judge21_cursor": "",
+      "finish_word84": "",
+      "reward9": "1",
+      "cloak_record": "",
+      "cloak_cursor": "",
+      "cloak_x": "",
+      "cloak_y": "",
+      "cloak_z": "",
+      "after_reward_control": "1"
+    },
+    "last_trace": {
+      "update": "6119",
+      "x": "37299",
+      "y": "13321",
+      "z": "10249",
+      "locked": "0",
+      "health": "32768",
+      "judge21_cursor": "",
+      "finish_word84": "",
+      "reward9": "1",
+      "cloak_record": "",
+      "cloak_cursor": "",
+      "cloak_x": "",
+      "cloak_y": "",
+      "cloak_z": "",
+      "after_reward_control": "1"
+    },
+    "markers": [
+      "PC_MAIN_PEEVES_WIN_CLOAK update=5439 finish_word84=4096 record=261 birth=1593 source_fields_forced=0",
+      "PC_MAIN_PEEVES_SOURCE_REWARD update=5985 source_bit9=1 source_fields_forced=0",
+      "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M001.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=6121 front_frames=252",
+      "PC_MAIN_LIFECYCLE scene_activations=0 fade_ticks=0 entry_fade_ticks=12 scene_frames=6121 screen_overlay_frames=0 scene=T1L4M001.WAD"
+    ]
+  },
+  "progress_bits": {
+    "input": {
+      "9": false,
+      "97": true,
+      "160": false,
+      "1726": false,
+      "1731": true,
+      "1732": true
+    },
+    "live": {
+      "9": true,
+      "97": true,
+      "160": false,
+      "1726": true,
+      "1731": true,
+      "1732": true
+    },
+    "output_slot_1": {
+      "9": true,
+      "97": true,
+      "160": false,
+      "1726": true,
+      "1731": true,
+      "1732": true
+    },
+    "loaded": {
+      "9": true,
+      "97": true,
+      "160": false,
+      "1726": true,
+      "1731": true,
+      "1732": true
+    }
+  },
+  "checkpoint": {
+    "file": "source-peeves-cloak-ready.sav",
+    "bytes": 4240,
+    "sha256": "40F7E8D1F314E51AA8CA726F8C283A720D5955741124A6639E848C4E210C41BA",
+    "source": "export_native_route_save, private progress preparation 33D88/17470",
+    "capture": {
+      "scene": "T1L4M001.WAD",
+      "main_updates": 6121,
+      "scene_updates": 6121,
+      "source_fields_forced": 0,
+      "preparation": "33D88/17470",
+      "load_verified": false
+    }
+  },
+  "independent_process": {
+    "result": "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M001.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=121 front_frames=252",
+    "source_fields_forced": false,
+    "known_progress_bytes": 1408,
+    "delta_elapsed": 121,
+    "exit_code": 0
+  },
+  "evidence_archive": "source-peeves-cloak-evidence.zip",
+  "evidence_sha256": "1DF99EF5EE3E5395571213AE4116D231A6FEB3B2723C7BD87F33E5E903062B44",
+  "limits": "No real in-game MemoryChest save or post-cloak door-3 transition in these two runs."
+}

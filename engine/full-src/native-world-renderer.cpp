@@ -1,3 +1,4 @@
+#include "native-graphics-game-frame.h"
 #include "native-world-renderer.h"
 #include "actor_asset.h"
 #include "camera_pose.h"
@@ -16,6 +17,7 @@
 #include "native-particle-cell-elision.h"
 #include "native-effect-line.h"
 #include "native-world-blend.h"
+#include "native-actor-model-packets.h"
 #include "native-actor-light-gte.h"
 #include "native-actor-box-clip.h"
 #include "native-rigid-actor-order.h"
@@ -341,6 +343,15 @@ const NativeWorldRenderStats& NativeWorldRenderer::stats()const noexcept{return 
 bool NativeWorldRenderer::synchronize(const std::filesystem::path& root,const NativeColdSceneContext& world,RendererD3D11& device,std::string& error,const NativeSourceViewState* view){
     error.clear();auto& s=*impl_;
     try{
+        if(world.finished()&&world.finished()->mode==8){
+            const auto* ui=world.source_game_over_frame();const auto* cpu=world.source_cpu_frame();const auto* gpu=device.source_game_frame();
+            if(!ui||ui->failed||!ui->effects_returned||!ui->cpu_published||!cpu||!cpu->ui_prefix||cpu->ordinal!=ui->ordinal||
+               !gpu||!gpu->display_completed||!gpu->framebuffer_committed||device.source_game_frame_pending()||
+               (!ui->return_value&&gpu->cpu_ordinal!=ui->ordinal)||(ui->return_value&&gpu->cpu_ordinal>=ui->ordinal)){
+                error="UI host compositor needs actual completed same-frame UI GPU or returned last publication";return false;
+            }
+            s.clear();return true; // actual UI has no legacy world meshes/camera
+        }
         const auto* scene=world.scene();const auto* pool=world.actor_pools();const auto* frame=world.actor_frame_prefix();
         if(!scene||!pool||!world.entry()||!world.scene_reference_owner()){error="Native render current scene owner unavailable";return false;}
         if(s.owner&&s.owner!=world.scene_reference_owner())s.clear();
@@ -650,7 +661,13 @@ bool NativeWorldRenderer::draw(RendererD3D11& renderer,const NativeSourceViewSta
             else for(auto id:overlay->face_textures[model])if(!observe(id,false,0))return false;
             // The paired fading packet executes BEFORE its textured suffix,
             // so it cannot leak mode2 into the following native particle batch.
-            if(!native_actor_material_suffix_known(draw.lit,draw.light.word_134,draw.light.flags_a0))worldBlend.uncertain=true;
+            if(!native_actor_material_suffix_known(draw.lit,draw.light.word_134)){
+                worldBlend.uncertain=true;
+            }else if(draw.light.flags_a0&0x10u){
+                // Reflection packets can land in a different OT bucket from the
+                // normal pass. This possible writer cannot establish a predecessor.
+                worldBlend.observe_tpage(native_actor_reflection_tpage);
+            }
         }else worldBlend.uncertain=true;
     }
     return s.draw_particles(renderer,sourceView,worldBlend,error);

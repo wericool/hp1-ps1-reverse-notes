@@ -1,4 +1,5 @@
 #pragma once
+#include "native-title-draw-caller.h"
 #include "native-normal-model-frame.h"
 #include "native-ground-shadow-frame.h"
 #include "native-counter-packet-frame.h"
@@ -11,6 +12,7 @@
 #include <cstdio>
 namespace hp1native {
 struct NativeModelRenderCapture {
+    bool map_caller_skipped=false;
     bool depth_scratch_prepared=false;std::uint64_t depth_scratch_parent_revision=0;
     OwnedNativeMapDepthScratch depth_scratch_after;
     bool counter_receipt_known=false,counter_was_already_presented=false;
@@ -21,6 +23,11 @@ struct NativeModelRenderCapture {
 };
 // Immutable archive cache plus ONE last accepted private render result. An ephemeral pending CPU candidate survives GPU retries. No
 // second mutable actor world/process,gameplay update or host pose generation.
+struct NativeModelCaptureSummary {
+    bool cpu_published=false,map_caller_skipped=false,resource_caller_skipped=false;
+    unsigned model_members=0,models=0,model_skipped=0,model_packets=0,shadow_members=0,shadow_packets=0;
+    unsigned counter_quads=0,particle_members=0,particle_nodes=0,resource_quads=0,resource_triangles=0;
+};
 class NativeModelRenderCaptureOwner {
     NativeMapDepthSceneProfile depth_profile_;OwnedNativeMapDepthScratch depth_scratch_;
     bool ready_=false;NativeMode5MapProfile map_;NativeActorPacketSourceProfile actors_;NativeGroundShadowProfile shadows_;NativeCounterPacketProfile counters_;NativeParticlePacketProfile particles_;NativeResourceDrawProfile resource_;ActorArchive archive_;
@@ -28,6 +35,7 @@ class NativeModelRenderCaptureOwner {
 public:
     const NativeModelRenderCapture* snapshot()const noexcept{return last_.known?&last_:nullptr;}
 private:
+    friend class NativeColdSceneContext;
     friend class NativePcSession; // only the session can admit the pre-actor callsite
     void cancel_pending()noexcept{pending_.reset();}
     bool begin_capture(const std::filesystem::path& gam,const std::filesystem::path& archiveRoot,const NativeColdSceneContext& world,const NativeSourceViewState& view,RendererD3D11& renderer,std::uint64_t completed,bool counterAlreadyPresented,std::uint64_t presentation,std::string& error){
@@ -46,7 +54,19 @@ private:
             if(counterAlreadyPresented){const auto* counter=world.counter_effect_frame();if(!counter||!counter->known||counter->update!=presentation){error="Already presented counter receipt differs from actual presentation";return false;}}next.render_word_78a08=renderView.word_78a08;next.tail_word_78a08=view.word_78a08;next.scene_owner=world.scene_reference_owner();next.scene=world.entry()->filename;
             bool thresholdKnown=false;std::uint32_t threshold=0;for(const auto& w:world.scene()->writes)if(w.coordinate==0x7b60c&&w.width==4){thresholdKnown=true;threshold=w.value;}
             if(!world.prepare_source_packet_frame(renderer,next.frame,error))return false;
-            if(world.source_visibility()->mode==5){
+            const auto* cpu=world.source_cpu_frame();
+            if(cpu&&(cpu->title_prefix||cpu->load_menu_prefix||cpu->story_menu_prefix)){
+                const auto* menu=world.pending_source_menu_world();
+                if(!menu||!menu->geometry.begun||cpu->published||!menu->geometry.visibility_returned||
+                   menu->geometry.visibility_sequence!=view.sequence||menu->geometry.process!=view.process_id||
+                   menu->geometry.ordinal!=cpu->ordinal||!menu->actor_zones.returned||!menu->world_prefix.returned||
+                   (menu->world_prefix.camera_slot?(!menu->world_prefix.map_returned||!world.source_visibility()->camera_present):(menu->world_prefix.next_pc!=0x27344||world.source_visibility()->camera_present))){
+                    error="Menu geometry lost its current27334 camera/map result";return false;
+                }
+                next.map_caller_skipped=!menu->world_prefix.camera_slot;
+            }
+            if(next.map_caller_skipped){/* Actual27334 skips1DF98;no map packet child. */}
+            else if(world.source_visibility()->mode==5){
                 if(!next.frame.append_map_scene(map_,*world.scene(),*world.source_visibility(),renderView,threshold,thresholdKnown,next.map,error))return false;
             }else if(world.source_visibility()->mode==2){
                 const auto* cpu=world.source_cpu_frame();
@@ -65,7 +85,7 @@ private:
             static_assert(std::is_nothrow_move_constructible_v<NativeModelRenderCapture>);pending_.emplace(std::move(next));error.clear();return true;
         }catch(const std::exception& ex){error=std::string("Pre-step model render capture: ")+ex.what();return false;}
     }
-    bool finish_capture(NativeColdSceneContext& world,const NativeSourceViewState& view,RendererD3D11& renderer,std::string& error,bool gpu=true){
+    bool finish_capture(NativeColdSceneContext& world,const NativeSourceViewState& view,RendererD3D11& renderer,std::string& error,bool gpu=true,NativeModelCaptureSummary* summary=nullptr){
         if(!pending_){error="Counter/GPU continuation requires pending model frame";return false;}
         auto& next=*pending_;const auto* source=world.counter_effect_frame();const auto* pool=world.particle_boot();
         if(!source||!pool||next.scene_owner!=world.scene_reference_owner()||next.pool_revision!=world.actor_pools()->last_sequence||next.view_sequence!=view.sequence||source->update!=next.counter_presentation||source->sequence!=pool->last_sequence||source->source_view_sequence!=view.sequence){error="Counter/GPU continuation differs from one actual51D44 receipt";return false;}
@@ -89,7 +109,13 @@ private:
             }
             next.cpu_published=true;
         }
-        if(!gpu){pending_.reset();error.clear();return true;}
+        if(!gpu){
+            if(summary){NativeModelCaptureSummary r;r.cpu_published=next.cpu_published;r.map_caller_skipped=next.map_caller_skipped;r.resource_caller_skipped=next.resource.caller_skipped;
+                r.model_members=next.models.members;r.models=next.models.models;r.model_skipped=next.models.skipped;r.model_packets=next.models.normal_packets+next.models.environment_packets;
+                r.shadow_members=next.shadows.members;r.shadow_packets=next.shadows.emitted;r.counter_quads=next.counters.quads;r.particle_members=next.particles.members;r.particle_nodes=next.particles.dma_nodes;
+                r.resource_quads=next.resource.quads;r.resource_triangles=next.resource.triangles;*summary=r;}
+            pending_.reset();error.clear();return true;
+        }
         OwnedNativePacketDraw draw;if(!renderer.render_source_packet_candidate(next.frame,world,draw,error))return false;
         if(!draw.snapshot().gpu_completed||draw.snapshot().whole_frame_completed){error="Partial source capture must complete GPU without whole-frame claim";return false;}
         next.draw=std::move(draw);next.known=true;static_assert(std::is_nothrow_move_assignable_v<NativeModelRenderCapture>);last_=std::move(next);pending_.reset();error.clear();return true;

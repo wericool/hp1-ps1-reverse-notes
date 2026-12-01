@@ -15,6 +15,7 @@
 #include "native_font_palette.h"
 
 namespace hp1native {
+class OwnedTpsxLoadPrefix;class OwnedFinuLoadPrefix;
 class NativeSdkPadWindow;
 class NativePresentationTimeSource;struct NativePresentationClockSnapshot;
 class OwnedNativePacketDraw;
@@ -24,7 +25,12 @@ enum class NativeLoadingProducer;struct NativeLoadingProcessWrite;struct NativeL
 struct NativeLoadingDisplaySnapshot;
 struct NativeLoadingCallerSnapshot;struct NativeMode3LoadingPrelude;struct NativeSceneLoadPreludeReceipt;struct NativeSceneEntryOrderReceipt;
 struct NativeSceneCameraResetReceipt;
+struct NativeTitleVblankReceipt;struct NativeTitleEntryCall;
+struct NativeTitleLoadingPrelude;struct NativeSceneReuseState;
 struct NativeLoadingBackdropSnapshot;struct NativeLoadingBackdropPlan;struct NativeFrontEnd;struct SceneFinishSnapshot;
+class NativePalettedImageProfile;struct NativeTitlePictureCall;struct NativeTitleProcessState;struct NativePalettedImageSnapshot;struct TpsxImage;
+class NativeSourceImageProfile;struct NativeSourceImageCall;struct NativeSourceImageSnapshot;
+struct NativeGraphicsColourPlan;
 class OwnedFrontEndHeap;
 class OwnedNativeLoadingPackets;
 struct NativeOrderingFrameState;struct NativeOrderingFramePlan;struct NativeGraphicsFrameScene;class NativeGraphicsPacketFrame;class OwnedNativePacketStorage;class NativeColdSceneContext;
@@ -75,6 +81,10 @@ public:
     const NativeGraphicsSdkSnapshot* source_graphics_sdk()const noexcept;
     const NativePresentationClockSnapshot* source_presentation_clock()const noexcept;
     bool sample_source_presentation_clock(NativePresentationClockSnapshot&,std::string&);
+    // Source11C44 file/heap/VRAM leaf; caller mode/lifetime admission is separate.
+    bool load_source_image_11c44(const NativeSourceImageProfile&,const std::filesystem::path& archive,const NativeSourceImageCall&,
+        OwnedFrontEndHeap&,NativeSourceImageSnapshot&,std::string&);
+    bool reset_source_background_colour_111cc(NativeGraphicsColourPlan&,std::string&);
     bool boot_source_graphics_layout(const std::filesystem::path& gam,std::string& error);
     const NativeGraphicsLiveLayoutSnapshot* source_graphics_layout()const noexcept;
     bool boot_source_draw_environment(const std::filesystem::path& gam,std::string& error);
@@ -98,6 +108,7 @@ public:
     // Completes backend1150C/141C4 work;does not certify missing game callers.
     bool publish_source_packet_candidate(const OwnedNativePacketDraw&,const NativeColdSceneContext&,std::string&);
     const NativeGraphicsGameFrameSnapshot* source_game_frame()const noexcept;
+    std::uint64_t source_image_uploads()const noexcept;
     bool complete_source_draw_sync(std::string&)const;
     bool begin_source_game_frame(const std::filesystem::path&,const NativeColdSceneContext&,std::string&);
     bool prepare_source_loading_prefix(const std::filesystem::path&,std::uint32_t,bool,OwnedNativeLoadingPrefix&,std::string&);
@@ -195,6 +206,9 @@ public:
     // Native PC policy for the original Center Screen (77814 / 77818 via 1120C): the whole composed frame
     // (scene and overlays) moves by this many client pixels from the next begin_frame on.
     void set_display_offset(float x, float y) noexcept;
+    // 25138/1120C consumes the current 77814/18; 33C34 supplies the loaded values.
+    bool store_source_load_slot_offset(const std::array<std::uint32_t,2>&,std::string&);
+    bool apply_source_display_offset(std::string& error,const std::array<std::uint32_t,2>* loaded=nullptr);
     // Explicit QA capture; call before Present. Copies the composed backbuffer.
     bool readback_rgba(std::vector<std::uint8_t>& pixels,
                        std::uint32_t& width, std::uint32_t& height,
@@ -207,6 +221,32 @@ public:
 
 private:
     friend class NativePcSession;
+    bool accept_source_title_heap_return(const std::filesystem::path&,const NativeLoadingCallerSnapshot&,
+        const OwnedFrontEndHeap&,std::uint32_t,std::uint64_t,std::string&);
+    bool prepare_source_retained_background_caller(const std::filesystem::path&,const NativeColdSceneContext&,unsigned,NativeLoadingCallerSnapshot&,std::string&);
+    bool finish_source_retained_background_caller(const NativeColdSceneContext&,unsigned,NativeLoadingCallerSnapshot&,std::string&);
+    bool wait_source_story_menu_vblank(const std::filesystem::path&,const NativeColdSceneContext&,std::uint64_t,NativeTitleVblankReceipt&,std::string&);
+    bool wait_source_retained_menu_vblank(const std::filesystem::path&,std::uint64_t,std::uint32_t,std::uint64_t,std::uint32_t,
+        std::uint64_t,NativeTitleVblankReceipt&,std::string&);
+    bool wait_source_load_menu_vblank(const std::filesystem::path&,const NativeColdSceneContext&,
+        const struct NativeLoadMenuEntryCall&,std::uint64_t,NativeTitleVblankReceipt&,std::string&);
+    bool wait_source_title_vblank(const std::filesystem::path&,const NativeColdSceneContext&,
+        std::uint64_t,std::uint64_t,const NativeTitleEntryCall&,NativeTitleVblankReceipt&,std::string&);
+    bool upload_source_menu_palette(const NativeColdSceneContext&,const struct NativeMenuPaletteUpload&,TpsxImage&,
+        OwnedNativeTpsxGpuImage&,struct NativeMenuPaletteUploadReceipt&,std::string&);
+    bool acknowledge_source_menu_palette(const NativeColdSceneContext&,std::string&);
+    bool load_source_image_1183c(const NativePalettedImageProfile&,const std::filesystem::path&,
+        const NativeTitlePictureCall&,std::uint64_t,OwnedFrontEndHeap&,NativeTitleProcessState&,
+        TpsxImage&,OwnedNativeTpsxGpuImage&,NativePalettedImageSnapshot&,std::string&);
+    bool finish_source_title_loading_caller(const std::filesystem::path&,const NativeColdSceneContext&,
+        std::uint32_t,std::string&);
+    bool accept_source_title_entry_return(const std::filesystem::path&,const NativeColdSceneContext&,unsigned,std::string&);
+    bool accept_source_title_loader_return(const std::filesystem::path&,OwnedFrontEndHeap&,const SceneFinishSnapshot&,
+        const OwnedDpsxLoadPrefix&,const OwnedTpsxLoadPrefix&,const OwnedFinuLoadPrefix&,std::uint32_t,
+        const std::array<std::uint32_t,4>&,std::uint64_t,std::string&);
+    bool prepare_source_title_loading_caller(const std::filesystem::path&,const NativeTitleLoadingPrelude&,
+        const NativeSceneLoadPreludeReceipt&,const NativeSceneReuseState&,std::uint64_t,std::uint64_t,
+        NativeLoadingCallerSnapshot&,std::string&);
     bool prepare_source_mode3_loading_caller(const std::filesystem::path&,NativeFrontEnd&,std::string&);
     bool prepare_source_mode3_loading_caller_impl(const std::filesystem::path&,const NativeMode3LoadingPrelude&,NativeLoadingCallerSnapshot&,std::string&);
     bool prepare_source_world_loading_caller(const std::filesystem::path&,const NativeMode3LoadingPrelude&,const NativeSceneLoadPreludeReceipt&,

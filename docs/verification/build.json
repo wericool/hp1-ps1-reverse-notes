@@ -1,0 +1,30 @@
+{
+  "original_sha256": "807057e056f7d621dd4617633c52fb8b96d8450ffb4da0816431d948a4a8aa22",
+  "clean_build_sha256": "47b7961ff8f19e8c956707f3738f84557601879fec5717da3d9cb9ec69a94dcc",
+  "identical_when_ignoring_pe_timestamp_and_checksum": true,
+  "identical_sections": [
+    ".text",
+    ".data",
+    ".rdata",
+    "/4",
+    ".pdata",
+    ".xdata",
+    ".bss",
+    ".idata",
+    ".tls",
+    ".rsrc",
+    ".reloc",
+    "/14",
+    "/29",
+    "/41",
+    "/55",
+    "/67",
+    "/80",
+    "/91",
+    "/107",
+    "/123"
+  ],
+  "different_sections": [],
+  "object_count": 178,
+  "different_objects": []
+}

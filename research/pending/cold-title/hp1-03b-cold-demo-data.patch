@@ -1,0 +1,171 @@
+--- /dev/null
++++ b/full-src/native-title-demo-data.h
+@@ -0,0 +1,48 @@
++#pragma once
++#include "native-title-post.h"
++#include "selected_save_startup.h"
++namespace hp1native {
++// GP+528 lives in the loaded EXE's initialized data, below the CRT zero range.
++// 24560 reads the current index; 245A8 and 245BC are its source writers.
++struct NativeTitleDemoState {
++    bool loaded=false;
++    std::uint32_t index=0;
++    std::array<std::array<std::uint8_t,16>,5> records{};
++};
++inline bool load_native_title_demo_data(const std::filesystem::path& gam,NativeTitleDemoState& out,std::string& error){
++    if(out.loaded){error="Title demo process data already loaded";return false;}
++    std::ifstream file(gam,std::ios::binary);
++    std::array<std::uint8_t,84> raw{};
++    file.seekg(0x77b20-0xf800);
++    if(!file.read(reinterpret_cast<char*>(raw.data()),raw.size())){error="Title demo executable table unavailable";return false;}
++    std::uint64_t hash=14695981039346656037ull;
++    for(const auto b:raw)hash=(hash^b)*1099511628211ull;
++    if(hash!=15081470994450919516ull){error="Title demo executable table differs";return false;}
++    NativeTitleDemoState next;next.loaded=true;
++    for(unsigned b=0;b<4;++b)next.index|=std::uint32_t(raw[b])<<(8*b);
++    for(unsigned i=0;i<5;++i)for(unsigned b=0;b<16;++b)next.records[i][b]=raw[4+i*16+b];
++    out=next;error.clear();return true;
++}
++inline bool observe_native_title_demo(const NativeTitleDemoState& demo,NativeTitlePostWords& out,std::string& error){
++    if(!demo.loaded||demo.index>=demo.records.size()){error="Title demo needs the live index and executable record";return false;}
++    out.demo_index=demo.index;out.demo_entry=demo.records[demo.index];error.clear();return true;
++}
++inline bool native_title_demo_save_store(const NativeTitlePostEvent& e){
++    return !e.call&&((e.pc==0x24584&&e.address==0x82421&&e.width==1)||
++        (e.pc==0x24590&&e.address==0x82422&&e.width==1)||(e.pc==0x2459c&&e.address==0x82424&&e.width==2)||
++        (e.pc==0x245ac&&e.address==0x82423&&e.width==1));
++}
++inline bool apply_native_title_demo_save(const NativeTitlePostEvent& e,SelectedProgressImage& progress,std::string& error){
++    if(!native_title_demo_save_store(e)){error="Title demo unexpected save store";return false;}
++    const auto at=e.address-0x82420;
++    for(unsigned b=0;b<e.width;++b){progress.primary[at+b]=std::uint8_t(e.value>>(8*b));progress.primary_known.set(at+b);}
++    error.clear();return true;
++}
++inline bool apply_native_title_demo_index(const NativeTitlePostEvent& e,NativeTitleDemoState& demo,std::string& error){
++    if(!demo.loaded||e.call||e.address!=0x77b20||e.width!=4||
++       !((e.pc==0x245a8&&demo.index<5&&e.value==demo.index+1)||(e.pc==0x245bc&&demo.index==5&&!e.value))){
++        error="Title demo index lost its original writer or preimage";return false;
++    }
++    demo.index=e.value;error.clear();return true;
++}
++}
+--- a/full-src/native-front-end.h
++++ b/full-src/native-front-end.h
+@@ -1,3 +1,4 @@
+ #pragma once
++#include "native-title-demo-data.h"
+ // r607: the PC front end = original mode 6, the load menu (GP+E84 == 1), run before any scene exists. Mode 6 enter 26864:
+ // 25F04 (front-end keys: primary[1] := 1, [2] := 0, [4..5] := 0, [3] := 3), 4C6AC (sound pause), GP+584 := 1, E98/E94/E9C and
+@@ -45,4 +46,5 @@
+     bool title=false;
+     NativeTitleState title_state;
++    NativeTitleDemoState demo;
+     NativeFrontEndBackdrop backdrop;
+     NativeFrontEndFade fade;                     // item 85
+@@ -186,4 +188,5 @@
+        !initialize_native_scene_transition_globals(f.transition_profile,f.crt.snapshot(),2,f.globals,error)||
+        !prepare_selected_progress_reset(gam,f.reset_profile,error))return false;
++    if(entry==NativeFrontEndEntry::TitleBoot&&!load_native_title_demo_data(gam,f.demo,error))return false;
+     f.progress=f.crt.snapshot().progress;f.slots=f.crt.snapshot().slots;f.sequence=2;
+     // Boot 106F0 / mode 1 enter 26398: 3418C default options (primary 0x52..0x57 / 0x570 / 0x571, engine volumes, 77814 / 77818).
+--- a/full-src/native-title-pictures.h
++++ b/full-src/native-title-pictures.h
+@@ -1,3 +1,4 @@
+ #pragma once
++#include "native-title-demo-data.h"
+ #include "native-front-end-title.h"
+ #include "front_end_heap.h"
+@@ -11,4 +12,5 @@
+     bool known=false;std::uint64_t process=0,origin_sequence=0,origin_enters=0,sequence=0;
+     std::uint32_t item_78af4=0;std::uint8_t boot_79458=0,delay_79454=0;
++    NativeTitleDemoState demo;
+     bool pause_wrapper_known=false;std::uint32_t pause_wrapper_77b7c=0; //actual retainedGP584,not the audio graph pause flag
+     bool load_request_known=false;std::uint32_t load_request_7847c=0;
+--- a/full-src/native-pc-session.cpp
++++ b/full-src/native-pc-session.cpp
+@@ -675,5 +675,5 @@
+         if(front&&caller.language.mode==3&&front->title&&front->title_state.enters&&front->backdrop.known){
+             auto& title=next->title_process;title.known=true;title.process=next->process.snapshot().process_id;
+-            title.origin_sequence=front->sequence;title.origin_enters=front->title_state.enters;
++            title.demo=front->demo;title.origin_sequence=front->sequence;title.origin_enters=front->title_state.enters;
+             title.item_78af4=front->title_state.item_78af4;title.boot_79458=front->title_state.boot_79458;
+             title.delay_79454=front->title_state.delay_1e5c;title.backdrop=front->backdrop;
+--- a/full-src/native_cold_scene.cpp
++++ b/full-src/native_cold_scene.cpp
+@@ -1552,4 +1552,6 @@
+             if(globals.callback_known)words.callback=globals.callback_789cc;
+             if(globals.fade_known[0])words.fade_done=globals.fade[0];
++            if(!title.delay_79454&&words.callback&&*words.callback&&words.fade_done&&*words.fade_done&&mode.next==4&&
++               !observe_native_title_demo(title.demo,words,error))return false;
+             if(!title.delay_79454&&words.callback&&!*words.callback){
+                 NativePresentationClockSnapshot tick;if(!renderer.sample_source_presentation_clock(tick,error))return false;words.clock=tick.counter_78afc;
+@@ -1562,5 +1564,5 @@
+             }
+             NativeTitlePostPlan plan;if(!plan_native_title_post(source,words,plan,error))return false;
+-            for(const auto& e:plan.events)if(!e.call&&e.address!=0x7b584&&e.address!=0x77608&&e.address!=0x78af4&&e.address!=0x775f8&&e.address!=0x77600&&e.address!=0x7847c&&e.address!=0x7b5c0&&e.address!=0x7b5ce&&e.address!=0x7b5d0){error="Title demo store still needs its live process/save owner";return false;}
++            for(const auto& e:plan.events)if(!e.call&&e.address!=0x7b584&&e.address!=0x77608&&e.address!=0x78af4&&e.address!=0x775f8&&e.address!=0x77600&&e.address!=0x7847c&&e.address!=0x7b5c0&&e.address!=0x7b5ce&&e.address!=0x7b5d0&&e.address!=0x77b20&&!native_title_demo_save_store(e)){error="Title24418 store owner unavailable";return false;}
+             NativeTitlePostReceipt next;next.planned=true;next.process=mode.process;next.ordinal=impl_->cpu_frame.ordinal;next.scene=impl_->scene_reference_owner;
+             next.current=mode.current;next.next=mode.next;next.before=std::move(words);next.plan=std::move(plan);next.sequence=std::max(sequence,impl_->sequence());r=std::move(next);
+@@ -1569,5 +1571,12 @@
+             const auto& e=r.plan.events[r.committed];sequence=std::max({sequence,impl_->sequence(),process.snapshot().last_sequence+1});
+             if(!e.call){
+-                switch(e.address){
++                if(native_title_demo_save_store(e)){
++                    auto raw=impl_->progress;auto owned=impl_->typed_save;
++                    if(!apply_native_title_demo_save(e,raw,error))return false;
++                    raw.last_sequence=sequence;
++                    if(!impl_->gameplay_progress_known||!observe_selected_progress_image(raw,impl_->gameplay_progress,owned,error))return false;
++                    impl_->typed_save=std::move(owned);impl_->progress=impl_->typed_save.snapshot();
++                }else switch(e.address){
++                case 0x77b20:if(!apply_native_title_demo_index(e,title.demo,error))return false;break;
+                 case 0x7b584:if(!store_front_end_word_7b584(budget,{true,e.pc,r.process,sequence},e.value,process,error))return false;break;
+                 case 0x77608:title.idle_77608=e.value;title.idle_source_sequence=sequence;break;
+--- /dev/null
++++ b/check-title-demo-boot.cpp
+@@ -0,0 +1,46 @@
++#include "scene-entry-caller-original-oracle.h"
++#include "native-title-demo-data.h"
++int main(int argc,char** argv){try{
++    require(argc==2,"pass original EURO1.GAM");std::string error;NativeTitlePostProfile post;NativeTitleDemoState demo;
++    require(prepare_native_title_post(argv[1],post,error),error.c_str());
++    require(load_native_title_demo_data(argv[1],demo,error),error.c_str());
++    require(!load_native_title_demo_data(argv[1],demo,error),"refuse demo cursor restart");
++    SceneEntryCallerOriginal original(argv[1]);original.reset({});original.r[28]=0x775f8;original.r[29]=0x1fd000;
++    require(original.read(0x77b20)==demo.index,"cold original data word");
++    SelectedProgressImage raw;std::mt19937 rnd(0x77b20);
++    for(unsigned b=0;b<raw.primary.size();++b){
++        raw.primary[b]=rnd();raw.backup[b]=rnd();original.write(0x82420+b,raw.primary[b],1);original.write(0x829a0+b,raw.backup[b],1);
++    }
++    original.extra_spans={{0x24418,0x24790}};original.child_targets={0x2a2c8,0x28734};
++    original.child_observer=[&](auto& c){
++        if(c.pc==0x2a2c8){c.write(0x789cc,0x28778);c.r[2]=0;}
++        else if(c.pc==0x28734)c.r[2]=1;
++        else throw std::runtime_error("unbounded child");
++        c.pc=c.r[31];
++    };
++    unsigned wraps=0,enters=0;
++    for(unsigned i=0;i<20;++i){
++        NativeTitlePostWords idle;idle.delay=0;idle.callback=0;idle.clock=0xfffff000u+i*3019;idle.idle=*idle.clock-3001;
++        idle.pressed=0;idle.callback_after_fade=0x28778;
++        original.write(0x79454,0,1);original.write(0x789cc,0);original.write(0x77600,3);original.write(0x775f8,2);
++        original.write(0x78e38,0);original.write(0x78afc,*idle.clock);original.write(0x77608,*idle.idle);
++        NativeTitlePostPlan first;require(plan_native_title_post(post,idle,first,error),error.c_str());
++        original.call(0x24418);require(!first.returned&&!original.r[2]&&original.read(0x77600)==4,"attract fade requests mode4 without entering");
++        NativeTitlePostWords ready;ready.delay=0;ready.callback=0x28778;ready.fade_done=1;ready.next=original.read(0x77600);
++        const auto n=demo.index;require(observe_native_title_demo(demo,ready,error),error.c_str());
++        for(unsigned j=0;j<16;++j)require(original.read(0x77b24+16*n+j,1)==(*ready.demo_entry)[j],"real executable record");
++        NativeTitlePostPlan returned;require(plan_native_title_post(post,ready,returned,error),error.c_str());
++        for(const auto& op:returned.events)if(native_title_demo_save_store(op)){
++            require(apply_native_title_demo_save(op,raw,error),error.c_str());
++        }else if(!op.call&&op.address==0x77b20){
++            require(apply_native_title_demo_index(op,demo,error),error.c_str());wraps+=op.pc==0x245bc;
++        }
++        original.call(0x24418);require(original.r[2]==1&&returned.returned==1&&original.read(0x775f8)==4,"demo actual mode4 transition");++enters;
++        require(demo.index==original.read(0x77b20),"live cursor and 5-to-0 wrap");
++        for(unsigned b=0;b<raw.primary.size();++b){
++            require(original.read(0x82420+b,1)==raw.primary[b],"whole primary");
++            require(original.read(0x829a0+b,1)==raw.backup[b],"whole backup");
++        }
++    }
++    std::cout<<"TITLE_DEMO_BOOT_DATA exact_initial_exe=1 mode4_requests="<<enters<<" returns="<<enters<<" wraps="<<wraps<<" checks="<<arenaOracleChecks<<" source_steps="<<original_instructions<<" failures=0 fade_children_bounded=1\n";return 0;
++}catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}

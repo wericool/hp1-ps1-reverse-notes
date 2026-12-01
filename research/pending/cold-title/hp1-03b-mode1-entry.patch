@@ -1,0 +1,402 @@
+--- /dev/null
++++ b/full-src/native-cold-title-boot.h
+@@ -0,0 +1,110 @@
++#pragma once
++#include "native-title-demo-data.h"
++#include "native-scene-transition.h"
++#include "native-graphics-colour.h"
++#include "native-main-pad-prefix.h"
++#include "native-main-frame-budget.h"
++#include "native-title-entry-caller.h"
++#include "native-title-pictures.h"
++#include "native-main-mode-owner.h"
++#include "native-main-common-tail.h"
++#include "native-scene-reuse.h"
++#include "native-options-menu.h"
++#include "native-save-menu.h"
++#include "audio_manager_dispatch.h"
++#include "language_string_heap.h"
++namespace hp1native {
++class RendererD3D11;
++class NativeAudioStartupContext;
++class NativeColdTitleBootProfile {
++    bool ready_=false;
++    std::array<std::uint8_t,512> header_{};
++    std::uint32_t current_=0,next_=0;
++    friend bool prepare_native_title_boot(const std::filesystem::path&,NativeColdTitleBootProfile&,std::string&);
++public:
++    bool ready()const noexcept{return ready_;}
++    const auto& card_header()const noexcept{return header_;}
++    std::uint32_t initial_mode()const noexcept{return current_;}
++    std::uint32_t initial_next()const noexcept{return next_;}
++    NativeMainModeProfile modes;
++    NativeSceneEntryOrderProfile nested;
++    SelectedProgressResetProfile reset;
++    ProcessFrameBudgetProfile budget;
++};
++inline bool prepare_native_title_boot(const std::filesystem::path& gam,NativeColdTitleBootProfile& out,std::string& error){
++    std::ifstream f(gam,std::ios::binary);
++    NativeColdTitleBootProfile next;
++    struct Span{unsigned begin,end;std::uint64_t hash;};constexpr Span spans[]={
++        {0x26398,0x26458,1769203458466358888ull},
++        {0x243e8,0x24418,431180087700899233ull},
++        {0x26e4c,0x26e54,6381643345684475716ull},
++        {0x262d8,0x26320,2854358842939241126ull},
++        {0x33e38,0x33fd8,12680739347451123202ull},
++        {0x16c44,0x16d58,12546327506410984695ull},
++        {0x30bcc,0x30be8,6890705786224945274ull},
++        {0x3418c,0x34224,3814007509982667206ull},
++        {0x2a2c8,0x2a328,15906326700946949848ull},
++        {0x2a524,0x2a538,15074250460849116939ull},
++        {0x762dc,0x762e0,8256032444554756846ull},
++        {0x775f8,0x77604,6855654258860239844ull},
++        {0x6ac54,0x6ac56,651763038267072250ull},
++        {0x77964,0x77968,10429100391184131414ull},
++        {0x6b04c,0x6b20c,6119276602025789781ull}
++    };
++    for(const auto& span:spans){
++        f.seekg(std::streamoff(span.begin-0xf800));std::uint64_t hash=14695981039346656037ull;
++        for(auto address=span.begin;address<span.end;++address){const auto b=f.get();
++            if(b<0){error="Cold Title executable truncated";return false;}hash=(hash^std::uint8_t(b))*1099511628211ull;}
++        if(hash!=span.hash){error="Cold Title source profile differs";return false;}
++    }
++    const auto word=[&](unsigned address,unsigned width){
++        std::uint32_t v=0;f.seekg(std::streamoff(address-0xf800));
++        for(unsigned b=0;b<width;++b)v|=std::uint32_t(std::uint8_t(f.get()))<<(8*b);
++        return v;
++    };
++    next.current_=word(0x775f8,4);next.next_=word(0x77600,4);
++    if(!prepare_native_main_mode(gam,next.modes,error)||!prepare_native_scene_entry_order(gam,next.nested,error)||
++       !prepare_selected_progress_reset(gam,next.reset,error)||!prepare_process_frame_budget(gam,next.budget,error))return false;
++    auto& h=next.header_;h[0]=0x53;h[1]=0x43;h[2]=0x11;h[3]=1;
++    // 33E38 calls16C44 for the source title's upper-case letters and space.
++    // 16D48 swaps bytes before SH; the source label uses Shift-JIS order.
++    constexpr char title[]="HARRY POTTER";
++    const auto alphabet=word(0x77964,2),start=word(0x77966,2),space=word(0x6ac54,2);
++    for(unsigned n=0;n<sizeof(title)-1;++n){
++        const auto glyph=title[n]==' '?space:alphabet+std::uint8_t(title[n])-start;
++        h[4+2*n]=std::uint8_t(glyph>>8);h[5+2*n]=std::uint8_t(glyph);
++    }
++    f.seekg(0x6b04c-0xf800);
++    if(!f.read(reinterpret_cast<char*>(h.data()+0x60),0x1a0)){error="33E38 source icon unavailable";return false;}
++    next.ready_=true;out=next;error.clear();return true;
++}
++struct NativeColdTitleBootState {
++    std::uint64_t process=0,sequence=0,mode1_common=0,mode11_common=0;
++    unsigned stage=0,option_count=0;bool display_words_returned=false,colour_returned=false;
++    NativeSceneReuseState reuse;
++    std::array<std::uint8_t,512> card_header{};
++    SelectedSaveStartupResult new_game;
++    std::array<AudioOptionsEntryReceipt,4> options{};
++    std::uint8_t byte_7d40c=0;
++    std::uint32_t word_7d320=0,word_775fc=0,word_7d31c=0;
++    NativeTitleEntryStep nested;
++};
++// Hosts supply the actual current owners. The common receipt and process identify the
++// invocation; a world cannot substitute a completed Title or a gameplay save for it.
++struct NativeColdTitleBootOwners {
++    const NativeMainModeOwner& main;OwnedProcessFrameBudget& process;const NativeMainProcessTailReceipt& common;
++    const NativeProcessProjection& projection;NativeSceneTransitionGlobals& globals;
++    SelectedProgressImage& progress;SelectedSaveSlots& slots;NativeSaveMenuState& menu;
++    NativeAudioOptions& options;NativeTitleProcessState& title;NativeAudioStartupContext& audio;
++    RendererD3D11& renderer;
++};
++bool birth_native_cold_title_main(const NativeColdTitleBootProfile&,const OwnedProcessFrameBudget&,NativeMainModeOwner&,std::string&);
++bool run_native_cold_title_mode1(const NativeColdTitleBootProfile&,NativeColdTitleBootOwners,NativeColdTitleBootState&,std::uint64_t&,std::string&);
++bool finish_native_cold_title_mode1(const NativeColdTitleBootProfile&,const NativeMainFrameBudgetReceipt&,const NativeMainPadPrefixReceipt&,NativeMainModeOwner&,
++    const OwnedProcessFrameBudget&,OwnedLanguageStringHeap&,NativeColdTitleBootState&,std::uint64_t&,std::string&);
++bool begin_native_cold_title_mode11(const NativeColdTitleBootProfile&,const NativeMainModeOwner&,const NativeMainProcessTailReceipt&,
++    const OwnedProcessFrameBudget&,const OwnedLanguageStringHeap&,NativeTitleProcessState&,RendererD3D11&,
++    NativeColdTitleBootState&,std::uint64_t&,std::string&);
++}
++
++
+--- /dev/null
++++ b/full-src/native-cold-title-boot.inc
+@@ -0,0 +1,132 @@
++#include "native-cold-title-boot.h"
++#include "native_audio_startup.h"
++#include "renderer_d3d11.h"
++namespace hp1native {
++bool birth_native_cold_title_main(const NativeColdTitleBootProfile& source,const OwnedProcessFrameBudget& process,
++    NativeMainModeOwner& main,std::string& error){
++    const auto& p=process.snapshot();
++    if(!source.ready()||main.snapshot().known||!p.initialized||!p.process_id||p.step_open||p.loop_open||
++       p.main_loop_entry_sequence||p.main_stamp_sequence||p.fresh_sequence||source.initial_mode()!=1){
++        error="Cold Main requires loaded executable mode words and the original CRT process";return false;
++    }
++    NativeMainModeSnapshot current;current.known=true;current.process=p.process_id;current.current=source.initial_mode();
++    current.next=source.initial_next();current.awaiting_entry=true;current.dispatch=source.modes.dispatch()[current.current];
++    main.state_=current;error.clear();return true;
++}
++bool run_native_cold_title_mode1(const NativeColdTitleBootProfile& source,NativeColdTitleBootOwners o,
++    NativeColdTitleBootState& state,std::uint64_t& sequence,std::string& error){
++    const auto& p=o.process.snapshot();const auto& mode=o.main.snapshot();
++    if(!source.ready()||!mode.known||!mode.awaiting_entry||mode.current!=source.initial_mode()||mode.process!=p.process_id||mode.dispatch.enter!=0x26398||
++       !p.initialized||p.step_open||p.loop_open||!o.common.stored||o.common.process!=p.process_id||
++       !o.common.fresh_sequence||!o.projection.known||!o.progress.generation||!o.slots.generation||
++       !o.globals.generation||(state.process&&(state.process!=p.process_id||state.mode1_common!=o.common.fresh_sequence))){
++        error="26398 needs the current mode1 common, projection, process and CRT save owners";return false;
++    }
++    if(state.stage>=5){error.clear();return true;}
++    const auto last=std::max({state.sequence,p.last_sequence,o.progress.last_sequence,o.slots.last_sequence,o.globals.last_sequence});
++    if(last>=UINT64_MAX-8||sequence>=UINT64_MAX-8){error="26398 sequence exhausted";return false;}
++    sequence=std::max(sequence,last+1);
++    if(!state.process){
++        if(!p.fresh_known||p.fresh_sequence!=o.common.fresh_sequence||p.fresh_7d36c!=1){
++            error="26398 lost the preceding 10128 fresh write";return false;}
++        if(!set_process_cold_title_fresh(source.budget,{true,0x263d0,p.process_id,sequence},o.process,error))return false;
++        state.process=p.process_id;state.mode1_common=o.common.fresh_sequence;state.sequence=sequence++;
++        state.reuse.loaded_keys.fill(UINT32_MAX);state.reuse.keys_known.fill(1);
++        state.reuse.fresh_7d36c=1;state.reuse.fresh_known=true;
++    }
++    if(!state.stage){
++        // 2A2C8(0): 5FBB8 reads GTE H; this switch case never calls the audio fader.
++        o.globals.fade[3]=read_native_projection_h(o.projection);o.globals.fade_known[3]=1;
++        o.globals.callback_known=true;o.globals.callback_789cc=0x28778;
++        o.globals.fade[1]=0xff;o.globals.fade_known[1]=1;o.globals.fade[0]=0;o.globals.fade_known[0]=1;
++        o.globals.last_sequence=state.sequence=sequence++;state.stage=1;
++    }
++    if(state.stage==1){
++        SelectedProgressImage raw;SelectedSaveSlots slots;SelectedSaveStartupResult child;
++        if(!execute_selected_save_new_game(source.reset,{sequence,0x100,false,0},o.progress,o.slots,raw,slots,child,error))return false;
++        o.progress=std::move(raw);o.slots=std::move(slots);state.new_game=child;
++        o.globals.known_78adc=true;o.globals.mode_78adc=child.raw_78adc;
++        o.globals.last_sequence=state.sequence=sequence++;state.stage=2;
++    }
++    if(state.stage==2){
++        if(!state.display_words_returned){
++            auto raw=o.progress;NativeAudioOptions opts;std::int32_t x,y;
++            native_options_defaults(raw,opts,x,y);
++            if(!o.renderer.store_source_load_slot_offset({std::uint32_t(x),std::uint32_t(y)},error))return false;
++            raw.last_sequence=state.sequence=sequence++;o.progress=std::move(raw);o.options=opts;state.display_words_returned=true;
++        }
++        while(state.option_count<4){
++            const auto channel=state.option_count;const bool mode=channel==3;AudioOptionsEntryCall call;
++            call.source=mode?0x4c810:0x4c770;call.channel=mode?0:channel;
++            call.value=mode?o.options.mode:o.options.volume[channel];call.scale=128;
++            if(!o.audio.enqueue_source_audio_option(call,state.options[channel],error))return false;
++            ++state.option_count;
++        }
++        state.stage=3;
++    }
++    if(state.stage==3){
++        const auto sign=[](std::uint8_t b){return b<128?std::uint32_t(b):0xffffff00u|b;};
++        if(!o.progress.primary_known[0x55]||!o.progress.primary_known[0x56]){error="33E38 display offsets unknown";return false;}
++        const std::array<std::uint32_t,2> offsets{{sign(o.progress.primary[0x55]),sign(o.progress.primary[0x56])}};
++        if(!o.renderer.apply_source_display_offset(error,&offsets))return false;
++        state.card_header=source.card_header();state.stage=4;state.sequence=sequence++;
++    }
++    // 30BCC and the post-call globals run once, after all preceding children.
++    if(!o.renderer.store_source_title_boot_picture_words(error))return false;
++    o.menu.slot=-1;o.menu.slot_d358=0;
++    o.title.boot_79458=1;o.title.item_78af4=0;o.menu.flag_475=0;
++    o.progress.primary[0x578]=0;o.progress.primary_known.set(0x578);
++    o.globals.word_7ba38=o.globals.word_7d2e0=o.globals.word_7944c=0;
++    o.globals.known_7ba38=o.globals.known_7d2e0=o.globals.known_7944c=true;
++    state.reuse.pause_wrapper_gp584=o.title.pause_wrapper_77b7c=0;
++    state.reuse.pause_wrapper_known=o.title.pause_wrapper_known=true;state.byte_7d40c=0;
++    o.progress.last_sequence=o.globals.last_sequence=state.sequence=sequence++;state.stage=5;
++    error.clear();return true;
++}
++bool finish_native_cold_title_mode1(const NativeColdTitleBootProfile& source,const NativeMainFrameBudgetReceipt& budget,
++    const NativeMainPadPrefixReceipt& pad,NativeMainModeOwner& main,const OwnedProcessFrameBudget& process,
++    OwnedLanguageStringHeap& language,NativeColdTitleBootState& state,std::uint64_t& sequence,std::string& error){
++    const auto& p=process.snapshot();const auto& mode=main.snapshot();
++    if(!source.ready()||state.stage!=5||!mode.known||!mode.awaiting_entry||mode.current!=1||mode.process!=state.process||
++       mode.dispatch.draw!=0x26e4c||mode.dispatch.check!=0x243e8||p.process_id!=state.process||p.step_open||p.loop_open||
++       !budget.returned||budget.process!=state.process||budget.sequence<=state.sequence||p.main_loop_entry_sequence!=budget.sequence||
++       !pad.returned||!pad.ordinal||pad.source_call!=0x10720||pad.source_return!=0x10728||!pad.total_polls){
++        error="243E8 needs completed 26398, current Main budget, pad prefix and the empty 26E4C draw";return false;}
++    const auto last=std::max({state.sequence,p.last_sequence,language.snapshot().last_sequence});
++    if(last>=UINT64_MAX-1||sequence>=UINT64_MAX){error="243E8 sequence exhausted";return false;}
++    sequence=std::max(sequence,last+1);
++    if(!store_language_cold_title_gate(language,sequence,error))return false;
++    state.word_7d320=0;state.word_775fc=0;state.sequence=sequence++;state.stage=6;
++    auto next=mode;next.current=11;next.dispatch=source.modes.dispatch()[11];next.awaiting_entry=true;
++    main.state_=next;error.clear();return true;
++}
++bool begin_native_cold_title_mode11(const NativeColdTitleBootProfile& source,const NativeMainModeOwner& main,
++    const NativeMainProcessTailReceipt& common,const OwnedProcessFrameBudget& process,const OwnedLanguageStringHeap& language,
++    NativeTitleProcessState& title,RendererD3D11& renderer,NativeColdTitleBootState& state,std::uint64_t& sequence,std::string& error){
++    const auto& p=process.snapshot();const auto& mode=main.snapshot();const auto& strings=language.snapshot();
++    const bool forced_language=std::any_of(strings.writes.begin(),strings.writes.end(),[](const auto& w){
++        return w.pc==0x19464&&w.address==0x7ba48&&w.width==1&&w.value==2;});
++    if(!source.ready()||state.stage<6||!mode.known||!mode.awaiting_entry||mode.current!=11||mode.process!=state.process||
++       mode.dispatch.enter!=0x262d8||!common.stored||common.process!=state.process||(state.stage==6&&common.fresh_sequence<=state.sequence)||(state.stage==7&&common.fresh_sequence!=state.mode11_common)||
++       p.process_id!=state.process||p.loop_open||p.step_open||p.fresh_sequence!=common.fresh_sequence||
++       !forced_language||!strings.known||!strings.load_gate_known||strings.load_gate!=1||strings.file_name!="ENGLISH.BIN"||
++       strings.last_sequence>=common.fresh_sequence||strings.last_sequence<=state.mode1_common){
++        error="262D8 needs original mode11 fresh common and forced 194AC language return";return false;}
++    if(state.stage==7){error.clear();return true;}
++    const auto last=std::max({state.sequence,p.last_sequence,common.fresh_sequence});
++    if(last>=UINT64_MAX-1||sequence>=UINT64_MAX){error="262D8 sequence exhausted";return false;}
++    sequence=std::max(sequence,last+1);
++    NativeTitleEntryCursor cursor;cursor.invocation=sequence;NativeTitleEntryStep nested;
++    if(!advance_native_title_entry(source.nested,cursor,title.boot_79458,{},nested,error))return false;
++    if(!nested.call||nested.call->pc!=0x26470||nested.call->target!=0x3407c){error="262D8 lost nested Title caller";return false;}
++    if(!state.colour_returned){
++        NativeGraphicsColourPlan colour;if(!renderer.reset_source_background_colour_111cc(colour,error))return false;
++        state.byte_7d40c=1;state.word_7d31c=0;state.colour_returned=true;
++    }
++    NativePresentationClockSnapshot clock;if(!renderer.sample_source_presentation_clock(clock,error))return false;
++    title.idle_77608=clock.counter_78afc;title.idle_known=true;title.idle_source_sequence=sequence;
++    state.nested=std::move(nested);state.mode11_common=common.fresh_sequence;state.stage=7;state.sequence=sequence++;
++    error.clear();return true;
++}
++}
++
+--- /dev/null
++++ b/check-cold-title-parent.cpp
+@@ -0,0 +1,27 @@
++#include "loading-backdrop-source-oracle.h"
++int main(int argc,char** argv){try{
++    if(argc!=2)throw std::runtime_error("pass EURO1.GAM");
++    OriginalFocus cpu(argv[1]);unsigned checks=0;std::mt19937 rnd(0x26398);
++    const auto ck=[&](bool v,const char* why){++checks;if(!v)throw std::runtime_error(why);};
++    for(unsigned t=0;t<128;++t){
++        cpu.reset({});cpu.r[28]=0x775f8;cpu.r[29]=0x1fd000;
++        ck(cpu.read(0x775f8)==1&&cpu.read(0x6afd8)==0x26398&&cpu.read(0x6b014)==0x26e4c&&cpu.read(0x6af9c)==0x243e8,"mode1 cold EXE dispatch");
++        cpu.extra_spans={{0x26398,0x26458},{0x26e4c,0x26e54},{0x243e8,0x24418},{0x262d8,0x26320}};
++        cpu.leaf_stubs={0x2a2c8,0x3407c,0x3418c,0x33e38,0x30bcc,0x111cc};cpu.leaf_stub_args.clear();
++        const auto seed=rnd();cpu.r[16]=seed;cpu.write(0x78afc,seed);
++        cpu.call(0x26398);ck(cpu.r[16]==seed&&cpu.r[29]==0x1fd000,"parent preserved ABI");
++        const std::array<unsigned,5> targets{{0x2a2c8,0x3407c,0x3418c,0x33e38,0x30bcc}};
++        const std::array<unsigned,5> pcs{{0x263d4,0x263e0,0x263e8,0x263f0,0x263f8}};
++        ck(cpu.leaf_stub_args.size()==5,"five children");
++        for(unsigned j=0;j<5;++j)ck(cpu.leaf_stub_args[j][0]==targets[j]&&cpu.leaf_stub_args[j][7]==pcs[j]+8,"source child and return");
++        ck(!cpu.leaf_stub_args[0][1]&&cpu.leaf_stub_args[1][1]==0x100&&!cpu.leaf_stub_args[1][2],"source parent arguments");
++        for(auto address:{0x7b604u,0x7b5f8u,0x7d354u,0x7c81cu})ck(cpu.read(address)==UINT32_MAX,"reset word");
++        ck(cpu.read(0x7d36c)==1&&cpu.read(0x79458,1)==1&&!cpu.read(0x78af4)&&!cpu.read(0x78475,1)&&!cpu.read(0x82998,1),"mode1 globals");
++        cpu.call(0x26e4c);cpu.call(0x243e8);
++        ck(cpu.r[2]==1&&cpu.read(0x775f8)==11&&cpu.read(0x7ba48,1)==2&&!cpu.read(0x7d320)&&!cpu.read(0x775fc),"returned into Main11");
++        ck(cpu.read(0x6afd4+44)==0x262d8,"mode11 real entry");
++        cpu.call(0x262d8,0x26458);ck(cpu.leaf_stub_args.size()==6&&cpu.leaf_stub_args.back()[0]==0x111cc&&cpu.leaf_stub_args.back()[1]==0x77808,"mode11 colour");
++        ck(cpu.read(0x77608)==seed&&cpu.r[31]==0x26320&&cpu.read(0x7d40c,1)==1&&!cpu.read(0x7d31c),"nested Title 26318");
++    }
++    std::cout<<"TITLE_BOOT_26398 cases=128 children=5 mode_sequence=1,11 nested_26458_pc=26318 checks="<<checks<<" steps="<<original_instructions<<" failures=0 children_bounded=1 common_between_modes_bounded=1\n";return 0;
++}catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}
+--- /dev/null
++++ b/check-cold-title-resources.cpp
+@@ -0,0 +1,32 @@
++#include "loading-backdrop-source-oracle.h"
++#include "native-cold-title-boot.h"
++int main(int argc,char** argv){try{
++    if(argc!=2)throw std::runtime_error("pass EURO1.GAM");
++    OriginalFocus cpu(argv[1]);NativeColdTitleBootProfile profile;std::string error;unsigned checks=0;
++    const auto ck=[&](bool v,const char* why){++checks;if(!v)throw std::runtime_error(why);};
++    ck(prepare_native_title_boot(argv[1],profile,error),error.c_str());
++    ck(profile.initial_mode()==1&&profile.initial_next()==0&&profile.modes.dispatch()[11].enter==0x262d8,"cold main data");
++    OwnedProcessFrameBudget real_process;NativeMainModeOwner main;
++    ck(!birth_native_cold_title_main(profile,real_process,main,error),"cold Main rejects absent CRT");
++    ck(initialize_process_frame_budget(profile.budget,{true,0x5b2d0,77,1},real_process,error),error.c_str());
++    ck(birth_native_cold_title_main(profile,real_process,main,error),error.c_str());
++    ck(main.snapshot().known&&main.snapshot().awaiting_entry&&main.snapshot().current==1&&main.snapshot().next==0&&main.snapshot().dispatch.enter==0x26398,"cold actual dispatch");
++    ck(!birth_native_cold_title_main(profile,real_process,main,error),"reject repeated cold process birth");
++    for(unsigned t=0;t<32;++t){
++        cpu.reset({});cpu.r[28]=0x775f8;cpu.r[29]=0x1fd000;
++        for(unsigned b=0;b<512;++b)cpu.write(0x811a0+b,(b*71+t)&255,1);
++        cpu.extra_spans={{0x33e38,0x33fd8},{0x16c44,0x16d58},{0x3418c,0x34224},{0x30bcc,0x30be8},{0x2a2c8,0x2a328},{0x2a524,0x2a538}};
++        cpu.leaf_stubs={0x1120c,0x4c770,0x4c810,0x5fbb8};cpu.leaf_stub_args.clear();
++        const auto h=t%2?0xffff8000u+t:160+t;cpu.leaf_stub_returns={{0x5fbb8,h}};
++        cpu.r[4]=0;cpu.call(0x2a2c8);ck(cpu.read(0x781dc)==h&&cpu.read(0x789cc)==0x28778&&cpu.read(0x781d4)==255&&!cpu.read(0x781d0),"fade case0 H/callback/fade");
++        cpu.call(0x3418c);ck(cpu.leaf_stub_args.size()==5,"original three volumes and stereo");
++        cpu.write(0x82475,t*11,1);cpu.write(0x82476,255-t,1);
++        cpu.call(0x33e38);ck(cpu.leaf_stub_args.back()[0]==0x1120c,"display child");
++        auto sign=[](unsigned n){return (n&128)?(0xffffff00u|(n&255)):(n&255);};
++        ck(cpu.read(0x77814)==sign(t*11)&&cpu.read(0x77818)==sign(255-t),"33E38 signed display words");
++        for(unsigned b=0;b<512;++b)ck(cpu.read(0x811a0+b,1)==profile.card_header()[b],"original 512-byte header");
++        cpu.write(0x7d324,t);cpu.write(0x7d358,5);cpu.call(0x30bcc);ck(cpu.read(0x7d324)==UINT32_MAX&&!cpu.read(0x7d358),"30BCC slot reset");
++    }
++    std::cout<<"TITLE_BOOT_RESOURCES card_header_bytes=512 cases=32 checks="<<checks<<" steps="<<original_instructions<<" failures=0 audio_display_children_bounded=1\n";return 0;
++}catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}
++
+--- a/full-src/native-main-mode-owner.h
++++ b/full-src/native-main-mode-owner.h
+@@ -98,4 +98,8 @@
+     NativeMainModeSnapshot state_;
+     friend class NativePcSession;
++    friend bool birth_native_cold_title_main(const class NativeColdTitleBootProfile&,const class OwnedProcessFrameBudget&,NativeMainModeOwner&,std::string&);
++    friend bool finish_native_cold_title_mode1(const class NativeColdTitleBootProfile&,const struct NativeMainFrameBudgetReceipt&,
++        const struct NativeMainPadPrefixReceipt&,NativeMainModeOwner&,const class OwnedProcessFrameBudget&,
++        class OwnedLanguageStringHeap&,struct NativeColdTitleBootState&,std::uint64_t&,std::string&);
+     bool birth(const NativeMainModeProfile& source,std::uint64_t process,const SceneFinishSnapshot& finish,std::string& error){
+         // Existing qualified gameplay entry only. Front-end/cold Main and
+--- a/full-src/native-pc-session.cpp
++++ b/full-src/native-pc-session.cpp
+@@ -1,2 +1,3 @@
++#include "native-cold-title-boot.inc"
+ #include "native-load-menu-entry.h"
+ #include "native-load-menu-draw.h"
+--- a/full-src/renderer_d3d11.h
++++ b/full-src/renderer_d3d11.h
+@@ -208,4 +208,5 @@
+     void set_display_offset(float x, float y) noexcept;
+     // 25138/1120C consumes the current 77814/18; 33C34 supplies the loaded values.
++    bool store_source_title_boot_picture_words(std::string&);
+     bool store_source_load_slot_offset(const std::array<std::uint32_t,2>&,std::string&);
+     bool apply_source_display_offset(std::string& error,const std::array<std::uint32_t,2>* loaded=nullptr);
+--- a/full-src/renderer_d3d11.cpp
++++ b/full-src/renderer_d3d11.cpp
+@@ -1271,4 +1271,13 @@
+         static_cast<unsigned long long>(done.serial),static_cast<unsigned long long>(after.completed_loading_callbacks),
+         static_cast<unsigned long long>(done.control->cursor.serial));error.clear();return true;
++}
++bool RendererD3D11::store_source_title_boot_picture_words(std::string& error){
++    if(!state_||!device_healthy()){error="26404 requires the current renderer";return false;}
++    auto& owner=state_->loading_backdrop;
++    if(!owner.initialized||owner.title_initialized||owner.revision==UINT64_MAX||owner.title_entries==UINT64_MAX){
++        error="26404 requires a fresh loading-picture owner";return false;
++    }
++    owner.cycle_79444=1;owner.override_79450=1;owner.title_initialized=true;
++    ++owner.revision;++owner.title_entries;error.clear();return true;
+ }
+ bool RendererD3D11::observe_source_loading_title_boot(const std::filesystem::path& gam,const NativeFrontEnd& front,std::string& error){
+--- a/full-src/process_frame_budget.h
++++ b/full-src/process_frame_budget.h
+@@ -84,4 +84,5 @@
+ // Actual26084 retained-scene branch stores0 at26104; no old known value is
+ // required by that unconditional store. Its callers supply the real reuse proof.
++bool set_process_cold_title_fresh(const ProcessFrameBudgetProfile&,const ProcessBudgetCall&,OwnedProcessFrameBudget&,std::string&);
+ bool clear_process_scene_reuse_fresh(const ProcessFrameBudgetProfile&,const ProcessBudgetCall&,OwnedProcessFrameBudget&,std::string&);
+ bool finish_process_texture_effect_boot(const ProcessFrameBudgetProfile&,const ProcessBudgetCall&,OwnedProcessFrameBudget&,std::string&);
+--- a/full-src/process_frame_budget.cpp
++++ b/full-src/process_frame_budget.cpp
+@@ -75,4 +75,14 @@
+     ProcessFrameBudgetAccess::state(owner)=next;error.clear();return true;
+ }
++bool set_process_cold_title_fresh(const ProcessFrameBudgetProfile& p,const ProcessBudgetCall& call,
++    OwnedProcessFrameBudget& owner,std::string& error){
++    if(!admit(p,call,owner,0x263d0,error))return false;
++    const auto& before=owner.snapshot();
++    if(before.loop_open||before.step_open||!before.fresh_known||before.fresh_7d36c!=1||!before.fresh_sequence){
++        return fail(error,"263D0 needs the real completed main common fresh store");
++    }
++    auto& now=ProcessFrameBudgetAccess::state(owner);now.fresh_7d36c=1;now.fresh_sequence=now.last_sequence=call.sequence;
++    error.clear();return true;
++}
+ bool clear_process_scene_reuse_fresh(const ProcessFrameBudgetProfile& p,const ProcessBudgetCall& c,OwnedProcessFrameBudget& owner,std::string& error){
+     if(!admit(p,c,owner,0x26104,error))return false;
+--- a/full-src/language_string_heap.h
++++ b/full-src/language_string_heap.h
+@@ -39,4 +39,5 @@
+ };
+ bool prepare_language_string_heap(const std::filesystem::path&,LanguageStringHeapProfile&,std::string&);
++bool store_language_cold_title_gate(OwnedLanguageStringHeap&,std::uint64_t,std::string&);
+ // Actual194AC cold branch: 816-byte pointer table then204 allocations of
+ // 2*payload BYTE length, with only payload bytes read/known. Reuses the existing
+--- a/full-src/language_string_heap.cpp
++++ b/full-src/language_string_heap.cpp
+@@ -90,4 +90,12 @@
+     }catch(const std::bad_alloc&){return fail(error,"Language cold native allocation refused");}
+ }
++bool store_language_cold_title_gate(OwnedLanguageStringHeap& language,std::uint64_t sequence,std::string& error){
++    const auto& before=language.snapshot();
++    if(!before.known||!before.load_gate_known||!sequence||sequence<=before.last_sequence){
++        error="243FC requires the current language and fresh sequence";return false;
++    }
++    auto& now=LanguageStringHeapAccess::state(language);now.load_gate=2;now.last_sequence=sequence;
++    error.clear();return true;
++}
+ bool execute_language_strings_retained(const LanguageStringHeapProfile& p,const LanguageStringColdCall& c,
+     OwnedFrontEndHeap& heap,OwnedLanguageStringHeap& language,std::string& error){

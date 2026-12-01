@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-01",
+  "window": {
+    "exit": 0,
+    "profile_mode": true,
+    "responding": true,
+    "title": "Harry Potter",
+    "outside_working_directory": true
+  },
+  "exe_sha256": "47b7961ff8f19e8c956707f3738f84557601879fec5717da3d9cb9ec69a94dcc",
+  "new_game": "PC_MAIN_NEW_GAME_DONE scene=T1L1M001.WAD updates=4316 movement_samples=60 distance=8701 speech_completions=16",
+  "save_load": "PC_MAIN_SAVED_SCENE_CHECK scene=T1L4M002.WAD location_matches=1 source_fields_forced=0 prefix_replayed=0 updates=121 front_frames=252",
+  "memorychest_save": "MEMORYCHEST_MAIN exit=0 natural_keyboard_save=1 diagnostic_open_used=0",
+  "memorychest_reload": "MEMORYCHEST_RELOAD exit=0 scene=T1L1M004.WAD progress_matches_slot=1 updates=121 source_fields_forced=0",
+  "direct_slot": "MAIN6_LOAD_MENU_NATURAL checks=758443 failures=0 same_Main=1 actual26864=1 actual2777C=1 actual25104=1 source_GPU=1 source_slot_scanout=1 source_right=1",
+  "original_checks": {
+    "check-load-menu-entry-original": "LOAD_MENU_ENTRY_ORIGINAL cases=256 checks=731650 failures=0 calls=2048 stores=1280 original_steps=13056 whole26864_control=1 other_children_bounded=1 whole25F04_mode6=1 all_nonstack_RAM=1",
+    "check-load-menu-screen-init-original": "LOAD_MENU_SCREEN_INIT_ORIGINAL cases=512 checks=2049 failures=0 original_steps=13312 whole30C54=1 cardSDK_bounded=1 all_nonstack_RAM=1 unwritten_fields_preserved=1",
+    "signed-remainder-check": "SUMMARY checks=49184 failures=0 original_calls=8192 negative_dividends=4132 raw_fractional=8187 original_instructions=163866 arithmetic_traps=2 typed_refusals=22"
+  },
+  "corridor": {
+    "start_sha256": "4809efb576891e1f1b1b1c34bb40ebf4e88a4b27b86bc1dabffdb1e2367d6fb8",
+    "key": {
+      "update": "2135",
+      "scene": "T1L4M002.WAD",
+      "step": "68",
+      "kind": "key",
+      "actor": "78",
+      "key": "1",
+      "locked": "0",
+      "x": "116932",
+      "y": "5512",
+      "z": "14410",
+      "bit9": "1",
+      "bit160": "0"
+    },
+    "door": {
+      "update": "2253",
+      "scene": "T1L4M002.WAD",
+      "step": "70",
+      "kind": "door",
+      "actor": "79",
+      "key": "0",
+      "locked": "1",
+      "x": "113459",
+      "y": "1033",
+      "z": "10240",
+      "bit9": "1",
+      "bit160": "0"
+    },
+    "last_observed": {
+      "update": "5259",
+      "scene": "T1L4M002.WAD",
+      "step": "159",
+      "kind": "walk",
+      "actor": "0",
+      "key": "0",
+      "locked": "0",
+      "x": "70873",
+      "y": "1033",
+      "z": "18556",
+      "bit9": "1",
+      "bit160": "0"
+    },
+    "stop": "Stopped private input replay after the first key and locked door had been observed. No completion or mirror result claimed."
+  }
+}

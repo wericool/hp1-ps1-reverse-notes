@@ -26,7 +26,7 @@ inline bool prepare_native_actor_sound_fields(const SourceAudioSpatialProfile& p
     const bool special=pool.special.stride==200&&slot>=pool.special.base&&(slot-pool.special.base)%200==0&&std::uint64_t(slot-pool.special.base)+200<=pool.special.bytes.size();
     const auto& r=special?pool.special:pool.normal;const unsigned stride=special?200u:364u;
     if(!pool.known||!pool.generation||r.stride!=stride||r.bytes.size()!=r.byte_known.size()||slot<r.base||(slot-r.base)%stride||std::uint64_t(slot-r.base)+stride>r.bytes.size())return refuse("Sound request current normal slot unavailable");
-    if(!listenerOwner||!listenerLifetime||!listener.known||listener.owner!=listenerOwner||listener.generation!=listenerLifetime||listener.quantum!=listenerOrdinal)return refuse("Sound request retained listener owner/lifetime/ordinal differs");
+    if(!source_audio_listener_owned_at(listener,listenerOwner,listenerLifetime,listenerOrdinal))return refuse("Sound request retained listener owner/lifetime/ordinal differs");
     const auto at=std::size_t(slot-r.base);
     if(!callback_bytes_known(r.bytes,r.byte_known,at+0xc0,2)||!callback_bytes_known(r.bytes,r.byte_known,at+0xb4,4)||!callback_bytes_known(r.bytes,r.byte_known,at+0xbc,4))return refuse("Sound request consumed actor fields unknown");
     NativeActorSoundRequest next;next.raw_id=rawId;next.bank=bank;next.group_coordinate=callback_read(r.bytes,at+0xbc,4);next.needs_group=next.group_coordinate==0;

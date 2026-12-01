@@ -8,9 +8,11 @@ inline bool qualify_native_main_pad_prefix(const std::filesystem::path& gam,std:
     for(unsigned n=0;n<64;++n){const auto b=f.get();if(b<0){error="Main10710 source truncated";return false;}hash=(hash^std::uint8_t(b))*1099511628211ull;}
     if(hash!=6647131460598552362ull){error="Main10710 source differs";return false;}error.clear();return true;
 }
+struct NativeMainPadPrefixReceipt;
 struct NativeMainPadPrefixCall {
     void* context=nullptr;
     bool (*poll)(void*,std::string&)=nullptr;
+    const NativeMainPadPrefixReceipt* (*snapshot)(void*)=nullptr;
 };
 struct NativeMainPadPrefixReceipt {
     bool returned=false,disconnected_reset=false;

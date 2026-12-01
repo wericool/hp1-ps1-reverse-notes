@@ -25,13 +25,21 @@ bool validate_model_texture_overlay(const ModelTextureOverlay& current,std::uint
     if(!valid(current,owner,lifetime))return fail(error,"Texture overlay journal history/ownership invalid");
     error.clear();return true;
 }
+bool prepare_texture_descriptor_overlay(const TpsxImage& image,std::uint64_t owner,std::uint64_t lifetime,ModelTextureOverlay& out,std::string& error){
+    if(!owner||!lifetime||!valid_tpsx_image_extent(image)||
+        image.descriptors.size()!=std::size_t(image.stored_descriptor_count)+16||image.stored_descriptor_count>65519)
+        return fail(error,"Texture descriptor resource ownership/count unavailable");
+    ModelTextureOverlay result;result.ready=true;result.owner=owner;result.lifetime=lifetime;
+    result.temporary_base=image.stored_descriptor_count;result.descriptors=image.descriptors;
+    out=std::move(result);error.clear();return true;
+}
 bool prepare_model_texture_overlay(const ActorArchive& archive,const TpsxImage& image,std::uint64_t owner,std::uint64_t lifetime,ModelTextureOverlay& out,std::string& error){
     if(!owner||!lifetime||!valid_tpsx_image_extent(image)||archive.textures.size()!=image.stored_descriptor_count||
         image.descriptors.size()!=std::size_t(image.stored_descriptor_count)+16||image.stored_descriptor_count>65519)
         return fail(error,"Texture overlay resource ownership/count unavailable");
     for(unsigned i=0;i<image.stored_descriptor_count;++i)if(archive.textures[i].raw!=image.descriptors[i])return fail(error,"Texture overlay descriptor binding differs");
-    ModelTextureOverlay result;result.ready=true;result.owner=owner;result.lifetime=lifetime;
-    result.temporary_base=image.stored_descriptor_count;result.descriptors=image.descriptors;
+    ModelTextureOverlay result;
+    if(!prepare_texture_descriptor_overlay(image,owner,lifetime,result,error))return false;
     for(const auto& model:archive.models){std::vector<std::uint16_t> faces;
         for(const auto& face:model.faces){if(face.texture>=result.temporary_base)return fail(error,"Texture overlay original face lacks descriptor");faces.push_back(face.texture);}
         result.face_textures.push_back(std::move(faces));

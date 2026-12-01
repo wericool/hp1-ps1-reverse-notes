@@ -1,3 +1,7 @@
+# Archived November camera experiment
+
+The active engine incorporates later camera work. The patch and its base hashes below belong to the November snapshot. See [current work](../../CONTINUE.md).
+
 # Unfinished mode-camera return candidate
 
 Base:source-modal-primary-input. This directory is excluded from the default runtime source list. The candidate compiled in the original workspace before the same export-only data-path portability fix;no new camera-caller original/live acceptance exists. It is NOT a completed camera stage.

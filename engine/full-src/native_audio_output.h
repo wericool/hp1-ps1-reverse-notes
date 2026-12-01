@@ -119,6 +119,10 @@ public:
     // original ADPCM history/seed/ADSR still require separate source qualification.
     bool submit_loop_region_pcm(NativePcmAudio,float,std::uint32_t begin_frames,
         std::uint32_t length_frames,NativeAudioVoiceId&,std::string&);
+    // A bank KEYON at SPU pitch zero starts the envelope with the oscillator at
+    // frame zero. Queue this owned PCM and loop extent on its first positive pitch.
+    bool submit_zero_pitch_bank_pcm(NativePcmAudio,float,std::uint32_t loop_begin,
+        std::uint32_t loop_length,NativeAudioVoiceId&,std::string&);
     // Selected-region submissions only; admit after a genuine OnLoopEnd: ExitLoop before reaching the loop
     // has no effect. Natural completion still comes from actual callbacks.
     // Owned mono ADPCM, decoded into bounded preallocated PCM chunks. Repeat
@@ -214,7 +218,7 @@ public:
 private:
     bool attach_processing_effect(NativeAudioVoiceId,bool,std::uint16_t,std::uint16_t,std::string&);
     bool submit_owned_pcm(NativePcmAudio,float,NativeAudioVoiceId&,std::string&,bool looping,
-        std::uint32_t loop_begin=0,std::uint32_t loop_length=0,bool explicit_region=false);
+        std::uint32_t loop_begin=0,std::uint32_t loop_length=0,bool explicit_region=false,bool held_keyon=false);
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };

@@ -17,6 +17,9 @@ struct ModelTextureOverlay {
     std::array<ModelTextureJournalEntry,16> journal{};
 };
 // The caller supplies resource lifetime identity; no guest address is retained.
+// Bind the actual loaded TPSX descriptors independently of actor face journals.
+bool prepare_texture_descriptor_overlay(const TpsxImage&,std::uint64_t owner,
+    std::uint64_t lifetime,ModelTextureOverlay&,std::string&);
 bool prepare_model_texture_overlay(const ActorArchive&,const TpsxImage&,
     std::uint64_t owner,std::uint64_t lifetime,ModelTextureOverlay&,std::string&);
 bool validate_model_texture_overlay(const ModelTextureOverlay&,std::uint64_t owner,

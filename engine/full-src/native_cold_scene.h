@@ -1,3 +1,4 @@
+#include "native-game-over-frame.h"
 #include "native-main-tail-budget.h"
 #include "native-main-pad-prefix.h"
 #include "native-main-room-frame.h"
@@ -52,6 +53,7 @@
 #include "native-world-text-window.h"
 #include "native-text-speech.h"
 #include "particle_boot.h"
+#include "native-mode8-main-tail.h"
 #include "native-counter-effects.h"
 #include "levelsetup_firstyield.h"
 #include "word_arena_reference_bank.h"
@@ -83,8 +85,8 @@ struct NativeSceneResourceInitializationProof {
  OwnedNativeTpsxGpuImage gpu;
 };
 struct NativeCpuFrameReceipt {
- bool begun=false,published=false;
- bool black_fade_checked=false,black_fade_stepped=false;unsigned black_fade_packets=0;
+ bool begun=false,published=false,ui_prefix=false,title_prefix=false;
+ bool black_fade_checked=false,black_fade_stepped=false,load_menu_prefix=false,story_menu_prefix=false;unsigned black_fade_packets=0;
  std::uint32_t black_fade_callback=0;std::uint64_t black_fade_sequence=0;
  std::uint64_t ordinal=0,ordering_revision=0,publication_sequence=0,view_sequence=0;
  std::uint32_t index=0,scene_owner=0;
@@ -118,6 +120,9 @@ struct NativeFontFrameReceipt {
 };
 struct NativeWindowTextFrameReceipt {
     bool known=false,packets_published=false;
+    bool source_pad_known=false;
+    std::uint32_t pad_78e10=0;
+    std::uint64_t pad_ordinal=0,pad_receive_generation=0;
     bool presentation_clock_known=false;std::uint32_t presentation_clock=0;
     std::uint64_t presentation_callbacks=0,presentation_sample_ns=0;
     std::uint64_t ordinal=0,actor_ordinal=0,cpu_ordinal=0,sequence=0;
@@ -173,8 +178,118 @@ struct NativeBlackFadePrefixCall {
 };
 class NativeColdSceneContext {
     friend class NativePcSession;
+    bool load_source_title_background(const NativeColdSceneInputs&,RendererD3D11&,const struct NativeMainModeSnapshot&,
+        const NativeColdSceneContext&,NativeColdSceneContext&,OwnedProcessFrameBudget&,struct NativeMode2ReturnEntryReceipt&,std::string&);
+    bool prepare_source_title_background(RendererD3D11&,const struct NativeMainModeSnapshot&,
+        const NativeColdSceneContext&,NativeColdSceneContext&,OwnedProcessFrameBudget&,
+        struct NativeMode2ReturnEntryReceipt&,std::string&);
+    bool prepare_source_game_over_quit(const NativeColdSceneInputs&,RendererD3D11&,
+        const struct NativeMainModeSnapshot&,const struct NativeMode8EntryReceipt&,const NativeColdSceneContext&,
+        NativeColdSceneContext&,NativeSourceViewState&,SourceActorFrameClock&,OwnedProcessFrameBudget&,
+        NativePrimaryInputState&,struct NativeMode2ReturnEntryReceipt&,std::string&);
+    bool complete_source_game_over_ui(RendererD3D11&,OwnedProcessFrameBudget&,NativePrimaryInputState&,NativePadWords&,const NativeSourceViewState&,std::uint64_t&,std::string&);
+    bool prepare_source_game_over_continue(const NativeColdSceneInputs&,RendererD3D11&,
+        const struct NativeMainModeSnapshot&,const struct NativeMode8EntryReceipt&,const NativeColdSceneContext&,
+        NativeColdSceneContext&,NativeSourceViewState&,SourceActorFrameClock&,OwnedProcessFrameBudget&,
+        NativePrimaryInputState&,struct NativeMode3ReturnEntryReceipt&,std::string&);
     bool begin_initial_main_frame_budget(RendererD3D11&,OwnedProcessFrameBudget&,std::uint64_t&,std::string&);
+    bool load_source_returned_game_resources(const NativeColdSceneInputs&,RendererD3D11&,
+        const struct NativeMainModeSnapshot&,const NativeColdSceneContext*,NativeColdSceneContext&,
+        OwnedProcessFrameBudget&,struct NativeMode3ReturnEntryReceipt&,std::string&);
+    bool activate_source_title_main(RendererD3D11&,const struct NativeMainModeSnapshot&,NativeColdSceneContext&,
+        const OwnedProcessFrameBudget&,const SourceActorFrameClock&,const NativePrimaryInputState&,const NativePadWords&,
+        struct NativeMode2ReturnEntryReceipt&,class NativeGraphicsSceneColourPublication&,std::string&);
+    template<class Entry> bool complete_retained_menu_main(RendererD3D11&,const struct NativeMainModeSnapshot&,
+        const class NativeSceneReuseProfile&,const struct NativeSceneReuseState&,const ProcessFrameBudgetProfile&,const NativeMainCommonTailProfile&,
+        OwnedProcessFrameBudget&,SourceActorFrameClock&,NativeSourceViewState&,Entry&,std::uint64_t&,std::string&);
+    bool begin_source_story_menu_entry(RendererD3D11&,const struct NativeMainModeSnapshot&,OwnedProcessFrameBudget&,SourceActorFrameClock&,
+        const NativePrimaryInputState&,NativeSourceViewState&,struct NativeTitleProcessState&,std::uint64_t&,std::string&);
+    bool advance_source_story_menu_entry_tail(RendererD3D11&,OwnedProcessFrameBudget&,struct NativeTitleProcessState&,NativeSourceViewState&,std::uint64_t&,std::string&);
+    bool begin_source_load_menu_entry(RendererD3D11&,const struct NativeMainModeSnapshot&,const struct NativeTitlePostReceipt&,
+        OwnedProcessFrameBudget&,SourceActorFrameClock&,NativeSourceViewState&,std::uint64_t&,std::string&);
+    bool advance_source_load_menu_entry_prefix(struct NativeTitleProcessState&,std::uint64_t&,std::string&);
+    template<class Entry> bool advance_retained_menu_background(unsigned,Entry&,RendererD3D11&,OwnedProcessFrameBudget&,
+        struct NativeTitleProcessState&,NativeSourceViewState&,std::uint64_t&,std::string&);
+    template<class Entry> bool prepare_retained_menu_pictures(unsigned,Entry&,OwnedProcessFrameBudget&,struct NativeTitleProcessState&,
+        const class NativeTitlePicturesProfile&,const FrontEndHeapProfile&,const ProcessFrameBudgetProfile&,std::uint64_t,std::uint64_t&,std::string&);
+    bool advance_source_load_menu_background(RendererD3D11&,OwnedProcessFrameBudget&,struct NativeTitleProcessState&,
+        NativeSourceViewState&,std::uint64_t&,std::string&);
+    bool advance_source_load_menu_entry_tail(RendererD3D11&,OwnedProcessFrameBudget&,struct NativeTitleProcessState&,
+        NativeSourceViewState&,const struct NativeSaveFileMenuBackend&,std::uint64_t&,std::string&);
+    bool begin_source_load_menu_world(const struct NativeMainModeSnapshot&,const OwnedProcessFrameBudget&,std::string&);
+    bool begin_next_source_menu_frame(const RendererD3D11&,const struct NativeSdkPadWindowSnapshot&,const NativeMainTailBudgetReceipt&,
+        const OwnedProcessFrameBudget&,std::uint64_t&,std::string&);
+    bool advance_source_title_map_prefix(const ProcessFrameBudgetProfile&,OwnedProcessFrameBudget&,NativeSourceViewState&,std::uint64_t&,std::string&);
+    bool advance_source_visibility_impl(std::uint64_t,const ProcessFrameBudgetProfile&,OwnedProcessFrameBudget&,NativeSourceViewState&,
+        std::string&,bool,bool,bool);
+    bool complete_source_title_backdrop(RendererD3D11&,OwnedProcessFrameBudget&,const NativePrimaryInputState&,
+        struct NativeTitleProcessState&,std::uint64_t&,std::string&);
+    bool complete_source_title_logo(RendererD3D11&,const OwnedProcessFrameBudget&,const NativeSourceViewState&,
+        struct NativeTitleProcessState&,std::uint64_t&,std::string&);
+    bool prepare_source_menu_palette(const struct NativeTitleProcessState&,const struct NativeTitlePostReceipt&,
+        const struct NativeMainModeSnapshot&,const struct NativeMainTailBudgetReceipt&,const OwnedProcessFrameBudget&,std::uint64_t&,std::string&);
+    bool finish_source_menu_palette(RendererD3D11&,const struct NativeTitleProcessState&,std::uint64_t&,std::string&);
+    bool complete_source_title_post(RendererD3D11&,const ProcessFrameBudgetProfile&,OwnedProcessFrameBudget&,
+        const NativePrimaryInputState&,struct NativeTitleProcessState&,const struct NativeMode2ReturnEntryReceipt&,
+        const struct NativeMainModeSnapshot&,const NativeSourceViewState&,struct NativeTitlePostReceipt&,std::uint64_t&,std::string&);
+    bool advance_source_title_tail_prefix(RendererD3D11&,const OwnedProcessFrameBudget&,const SourceActorFrameClock&,
+        NativeSourceViewState&,std::uint64_t presentation,std::uint64_t&,std::string&);
+    bool begin_source_title_actor_tail(const ProcessFrameBudgetProfile&,OwnedProcessFrameBudget&,SourceActorFrameClock&,
+        NativePrimaryInputState&,const NativePadWords&,const SourceAudioListener&,std::uint64_t&,std::string&);
+    bool acknowledge_source_title_world(const OwnedProcessFrameBudget&,std::uint64_t&,std::string&);
+    bool advance_source_title_geometry(RendererD3D11&,const ProcessFrameBudgetProfile&,OwnedProcessFrameBudget&,NativeSourceViewState&,
+        class NativeModelRenderCaptureOwner&,std::uint64_t completed_updates,bool& counter_presented,std::uint64_t& counter_presentations,std::uint64_t&,std::string&);
+    bool advance_source_title_actor_zones(const OwnedProcessFrameBudget&,const NativeSourceViewState&,std::uint64_t&,std::string&);
+    bool advance_source_title_world_prefix(const OwnedProcessFrameBudget&,const SourceAudioListener&,NativeSourceViewState&,std::uint64_t&,std::string&);
+    bool advance_source_title_draw(RendererD3D11&,OwnedProcessFrameBudget&,NativePrimaryInputState&,
+        const NativePadWords&,struct NativeTitleProcessState&,const NativeSourceViewState&,std::uint64_t&,std::string&);
+    bool execute_main_pad_text_effects(const class NativeSceneEntryOrderProfile&,OwnedProcessFrameBudget&,
+        NativePrimaryInputState&,HarryWorldTextState&,NativeTextWindow&,NativeTextWindow&,std::uint64_t&,std::string&);
+    bool execute_main_entry_budget(RendererD3D11&,OwnedProcessFrameBudget&,std::uint64_t&,std::string&);
+    bool boot_post_entry_resources_impl(RendererD3D11&,const std::vector<ParticleLiveRecord>&,std::string&);
+    bool boot_particle_registry_impl(const NativeParticleBootEntryCall&,const std::vector<ParticleLiveRecord>&,std::string&);
+    bool prepare_source_title_main_post(RendererD3D11&,const struct NativeMainModeSnapshot&,NativeColdSceneContext&,
+        OwnedProcessFrameBudget&,const SourceActorFrameClock&,NativePrimaryInputState&,HarryWorldTextState&,
+        struct NativeTitleProcessState&,struct NativeMode2ReturnEntryReceipt&,class NativeGraphicsSceneColourPublication&,std::string&);
+    bool finish_source_title_parent(RendererD3D11&,const struct NativeMainModeSnapshot&,NativeColdSceneContext&,
+        const OwnedProcessFrameBudget&,struct NativeTitleProcessState&,struct NativeMode2ReturnEntryReceipt&,std::string&);
+    bool load_source_title_images(RendererD3D11&,const struct NativeMainModeSnapshot&,NativeColdSceneContext&,
+        const OwnedProcessFrameBudget&,struct NativeTitleProcessState&,struct NativeMode2ReturnEntryReceipt&,std::string&);
+    bool prepare_source_title_parent_prefix(RendererD3D11&,const struct NativeMainModeSnapshot&,NativeColdSceneContext&,
+        OwnedProcessFrameBudget&,NativeSourceViewState&,struct NativeTitleProcessState&,struct NativeMode2ReturnEntryReceipt&,std::string&);
+    bool execute_source_hud_boot(const OwnedProcessFrameBudget&,std::uint64_t,std::string&);
+    bool prepare_source_title_entry_tail(RendererD3D11&,const struct NativeMainModeSnapshot&,
+        const NativeColdSceneContext&,NativeColdSceneContext&,OwnedProcessFrameBudget&,SourceActorFrameClock&,
+        NativePrimaryInputState&,const NativePadWords&,SourceAudioListener&,NativeSourceViewState&,HarryWorldTextState&,
+        struct NativeMode2ReturnEntryReceipt&,std::string&);
+    bool prepare_source_title_actors(RendererD3D11&,const struct NativeMainModeSnapshot&,
+        const NativeColdSceneContext&,NativeColdSceneContext&,OwnedProcessFrameBudget&,NativeSourceViewState&,
+        struct NativeMode2ReturnEntryReceipt&,std::string&);
+    bool prepare_source_returned_game_actors(RendererD3D11&,const struct NativeMainModeSnapshot&,
+        const NativeColdSceneContext*,NativeColdSceneContext&,NativeSourceViewState&,
+        struct NativeMode3ReturnEntryReceipt&,std::string&);
+    bool prepare_actor_resources_impl(const std::filesystem::path&,const ModeProgressionInput&,
+        const hp1_native::gameplay::Globals&,NativeSceneResourceReport&,std::string&);
+    bool prepare_static_actor_resources_impl(const std::filesystem::path&,NativeSceneResourceReport&,std::string&);
+    bool activate_source_returned_game(RendererD3D11&,const struct NativeMainModeSnapshot&,
+        const NativeColdSceneContext*,NativeColdSceneContext&,OwnedProcessFrameBudget&,SourceActorFrameClock&,
+        NativePrimaryInputState&,const NativePadWords&,SourceAudioListener&,NativeSourceViewState&,HarryWorldTextState&,
+        struct NativeMode3ReturnEntryReceipt&,NativeSceneActivationReceipt&,class NativeGraphicsSceneColourPublication&,std::string&);
+    bool describe_source_selected_game_return(const struct NativeMainModeSnapshot&,struct NativeSelectedGameReturn&,std::string&)const;
+    bool owns_source_mode3_return(const struct NativeMainModeSnapshot&,const NativeColdSceneContext*,const NativeColdSceneContext&,
+        const struct NativeMode3ReturnEntryReceipt&,std::string&)const;
+    bool prepare_source_mode3_return_prefix(const NativeColdSceneInputs&,RendererD3D11&,const struct NativeMainModeSnapshot&,
+        const ModeProgressionState&,const OwnedSelectedProgressImage&,NativeColdSceneContext&,NativeSourceViewState&,
+        SourceActorFrameClock&,OwnedProcessFrameBudget&,struct NativeMode3ReturnEntryReceipt&,std::string&);
+    bool activate_scene_entry_impl(const std::filesystem::path&,NativeColdSceneContext&,
+        OwnedProcessFrameBudget&,SourceActorFrameClock&,NativePrimaryInputState&,SourceAudioListener&,
+        NativeSceneActivationReceipt&,std::string&,NativeSourceViewState*,RendererD3D11*,
+        class NativeGraphicsSceneColourPublication*,HarryWorldTextState*,bool,bool=false);
     bool prepare_source_heap_for_loading(RendererD3D11&,std::uint64_t,std::string&);
+    bool prepare_source_game_over_entry(const NativeColdSceneInputs&,RendererD3D11&,
+        const struct NativeMainModeSnapshot&,const struct NativeGameplayModePostPlan&,NativeColdSceneContext&,
+        NativeSourceViewState&,SourceActorFrameClock&,OwnedProcessFrameBudget&,NativePrimaryInputState&,HarryWorldTextState&,
+        struct NativeMode8EntryReceipt&,std::string&);
     bool begin_front_loading_caller(NativeFrontEnd&,RendererD3D11&,std::string&);
     bool prepare_requested_common_resources(const NativeColdSceneInputs&,RendererD3D11&,NativeColdSceneContext&,NativeSourceViewState&,SourceActorFrameClock&,OwnedProcessFrameBudget&,std::string&)const;
     bool adopt_loaded_texture_effect_flag(const ProcessFrameBudgetProfile&,OwnedProcessFrameBudget&,std::uint64_t,std::string&);
@@ -187,6 +302,9 @@ class NativeColdSceneContext {
     friend bool native_feedback_research_request(NativeColdSceneContext&,std::uint32_t,std::string&);
     struct Impl;
     std::unique_ptr<Impl> impl_;
+    bool snapshot_mode_listener_camera(ActorInstance&,std::uint32_t&,std::string&)const;
+    bool apply_actor_audio_tail(std::uint64_t,const OwnedProcessFrameBudget&,std::uint64_t,std::string&);
+    bool apply_runtime_audio(std::uint64_t,const OwnedProcessFrameBudget&,std::uint64_t,std::string&);
     bool load_impl(const std::filesystem::path&,const std::filesystem::path&,
         const std::filesystem::path&,const NativeColdSceneInputs&,bool,
         RendererD3D11&,std::string&,bool = false,const char** = nullptr,bool = false,NativeSceneResourceInitializationProof* = nullptr);
@@ -228,10 +346,16 @@ public:
     // enter: same CRT data, slots and transition profile/globals (78ADC := 0 as the scene activation does), next_mode 3.
     bool game_over_requested()const noexcept;
     bool prepare_game_over_continue(const SelectedProgressImage& restored,NativeFrontEnd& out,std::string&)const;
-    // Isolated read-only resource inventory. Mode4 is an explicit diagnostic
-    // policy; it cannot bootstrap actors or become an active gameplay world.
+    // Isolated resource inventory: diagnostic mode4 or actual mode8 loader
+    // branches for exact269C4 tuple(0,0,999,3). Neither can bootstrap actors
+    // or become an active gameplay world; retained Main lifetime is separate.
     bool inspect_scene_resources(const std::filesystem::path&,const std::filesystem::path&,
         const std::filesystem::path&,const NativeColdSceneInputs&,RendererD3D11&,NativeSceneResourceReport&,std::string&,NativeSceneResourceInitializationProof* = nullptr);
+    // Unpublished generic Main tail on real loaded mode8 resources. Does not
+    // activate this context or acknowledge269C4/common Main lifetime.
+    bool plan_source_mode8_main_tail(const OwnedProcessFrameBudget&,const NativePrimaryInputState&,
+        const NativeTextWindow&,const NativeTextWindow&,const ParticleCounterRegion&,
+        std::uint64_t,NativeMode8MainTailPlan&,std::string&)const;
     // Prepare the REAL requested scene using current retained save bytes.
     // Separate native arena/audio resource owners; no old-world release or
     // activation is claimed until an explicit lifecycle handoff is implemented.
@@ -280,6 +404,7 @@ public:
     const NativePcText* pc_text()const noexcept;
     // The original 204 global strings of the loaded language heap; nullptr before it is loaded.
     const hp1_native::text::GameStrings* game_strings()const noexcept;
+    const LanguageStringHeapSnapshot* source_language()const noexcept;
     // r607: in-game save screen opened by ASL 0x1EC: while active the frame driver runs this instead of the process step
     // (2763C skips it while 77610 != 0); one call = 318B8 then 24D34 with the pad's newly pressed bits (78E38).
     // Closes when 24CA4 sets 77610 back to 0 (resume_audio = its 4C6F8).
@@ -289,6 +414,8 @@ public:
     // retrying packet/font/GPU publication never repeats a storage operation.
     bool begin_source_save_menu_frame(RendererD3D11&,std::uint32_t pad_pressed,NativeSaveMenuBackend&,std::string&);
     const NativeSaveMenuResult* source_save_menu_calls()const noexcept;
+    bool apply_source_save_input_reset(NativePrimaryInputState&,NativePadWords&,std::string&);
+    const struct NativeSaveInputOwnerReceipt* source_save_input_owner()const noexcept;
     bool append_source_save_menu_packets(RendererD3D11&,std::string&);
     //2760C after the actual53568 window receipt, before13A20/actor continuation.
     bool append_source_story_book(RendererD3D11&,const NativeSourceViewState&,std::string&);
@@ -301,6 +428,7 @@ public:
     bool diagnostic_open_save_screen(std::string&);
     // The slot image the open save screen works on (read from the save file at its state 0); nullptr when it is closed.
     const SelectedSaveSlots* save_screen_slots()const noexcept;
+    const ActorScriptEntry* dynamic_actor_birth(std::uint32_t record,std::uint32_t slot)const noexcept;
     bool snapshot_actor_vm(const std::filesystem::path&,std::uint32_t,NativeActorVmSnapshot&,std::string&)const;
     // Read-only diagnostic projection through the CURRENT world's real actor
     // capability bank/lifetime. Output is a source coordinate, never a host pointer.
@@ -358,6 +486,7 @@ public:
     NativeFrameSourceCounters frame_source_counters()const noexcept;
     // Read-only131CC context at a completed native frame boundary. No invented
     // executing actor; root may be any qualified common-layout subject.
+    bool snapshot_source_game_over_pad(std::uint64_t,std::int16_t,NativePadContext&,std::string&)const;
     bool snapshot_native_pad_context(std::uint64_t,std::int16_t,NativeScenePadContext&,std::string&)const;
     // r607 item 136 NATIVE POLICY: the FIRST frame of a world started from the front end (new game / "Load and continue") has no
     // previous native poll; its pad context takes the camera yaw 0x240D4 would compute from the live C6 camera pose now.
@@ -368,6 +497,28 @@ public:
     // The native backend consumes the recorded ASL 0x1A3/0x1A7 emit requests; the staged queue is bounded (4096), so it must be drained regularly.
     std::size_t drain_particle_emit_requests(std::vector<NativeParticleEmitRequest>& out);
     const std::vector<NativeFrontEndSoundRequest>* front_end_sound_requests()const noexcept;
+    const struct NativeMenuPaletteFrame* source_menu_palette_frame()const noexcept;
+    bool complete_source_load_menu_post(RendererD3D11&,const NativeMainModeSnapshot&,const OwnedProcessFrameBudget&,
+        NativePrimaryInputState&,NativePadWords&,const NativeSourceViewState&,std::uint64_t&,std::string&);
+
+    const struct NativeStoryMenuFrameReceipt* source_story_menu_frame()const noexcept;
+    bool begin_source_story_menu_frame(const NativeMainModeSnapshot&,const OwnedProcessFrameBudget&,std::string&);
+    bool draw_source_story_choices(RendererD3D11&,const NativePadWords&,std::uint64_t&,std::string&);
+    bool complete_source_story_check(const NativeMainModeSnapshot&,const OwnedProcessFrameBudget&,const NativePrimaryInputState&,NativeTitleProcessState&,NativeSourceViewState&,std::uint64_t&,std::string&);
+    const struct NativeLoadMenuFrameReceipt* source_load_menu_frame()const noexcept;
+    const struct NativeMenuWorldFrame* pending_source_menu_world()const noexcept;
+    bool prepare_source_loaded_game_prefix(const NativeColdSceneInputs&,RendererD3D11&,const struct NativeMainModeSnapshot&,
+        NativeColdSceneContext&,NativeSourceViewState&,SourceActorFrameClock&,OwnedProcessFrameBudget&,struct NativeMode3ReturnEntryReceipt&,std::string&);
+    bool begin_source_loaded_game(RendererD3D11&,const struct NativeMainModeSnapshot&,const OwnedProcessFrameBudget&,
+        const SourceActorFrameClock&,const NativePrimaryInputState&,const struct NativeSourceViewState&,struct NativeMode3ReturnEntryReceipt&,std::string&);
+    bool complete_source_load_slot(RendererD3D11&,NativeAudioOptions&,std::array<std::int32_t,2>&,std::uint64_t&,std::string&);
+    const struct NativeLoadSlotReceipt* source_load_slot_apply()const noexcept;
+    const struct NativeStoryMenuEntryReceipt* source_story_menu_entry()const noexcept;
+    const struct NativeLoadMenuEntryReceipt* source_load_menu_entry()const noexcept;
+    bool complete_source_load_menu_318b8(RendererD3D11&, OwnedProcessFrameBudget&, NativePrimaryInputState&, NativePadWords&, NativeSaveFileMenuBackend&, struct NativeAudioOptions&, std::array<std::int32_t,2>&, std::uint64_t&, std::string&);
+    const struct NativeLoadMenuDrawReceipt* source_load_menu_318b8()const noexcept;
+    const NativeSaveMenuState* source_load_menu_state()const noexcept;
+    const struct NativeTitleFrameReceipt* source_title_frame()const noexcept;
     const NativeTextWindow* dialogue_window()const noexcept;
     const NativeTextWindow* narration_window()const noexcept;
     std::uint32_t letterbox_789b0()const noexcept;
@@ -397,7 +548,11 @@ public:
     bool finish_particle_step(std::uint64_t,OwnedProcessFrameBudget&,std::string&); // 4F8FC incl. non-empty live list (appended ABI)
     bool finish_world_batch(std::uint64_t,const ProcessFrameBudgetProfile&,OwnedProcessFrameBudget&,std::string&);
     bool finish_actor_audio_tail(std::uint64_t,const OwnedProcessFrameBudget&,std::string&);
+    const struct NativeNoActorTailReceipt* source_no_actor_tail()const noexcept;
+    bool finish_source_no_actor_tail(const struct NativeModePadEdgesReceipt&,const OwnedProcessFrameBudget&,std::uint64_t,SourceAudioListener&,std::string&);
     bool finish_runtime_audio(std::uint64_t,const OwnedProcessFrameBudget&,std::string&);
+    const struct NativeModeCameraReturnReceipt* source_mode_camera_return()const noexcept;
+    bool finish_source_modal_camera_return(const struct NativeModalPrimaryInputReceipt&,const OwnedProcessFrameBudget&,SourceAudioListener&,std::string&);
     bool finish_frame_listener(std::uint64_t,const OwnedProcessFrameBudget&,bool,std::uint32_t,SourceAudioListener&,std::string&);
     bool begin_post_actor_pass(std::uint64_t,const OwnedProcessFrameBudget&,std::string&);
     const NativePostActorPassSnapshot* post_actor_pass()const noexcept;
@@ -446,12 +601,15 @@ public:
     const NativeSceneFadeReceipt* source_black_fade_frame()const noexcept;
     bool publish_source_cpu_frame(RendererD3D11&,NativeGraphicsPacketFrame&,const struct NativeResourceDrawPlan&,std::uint64_t,std::string&);
     const NativeCpuFrameReceipt* source_cpu_frame()const noexcept;
+    const NativeGameOverFrameReceipt* source_game_over_frame()const noexcept;
     const NativeMainRoomFrameReceipt* source_room_bank_frame()const noexcept;
     const SceneResourceProgramSnapshot* source_resource_draw_preimage()const noexcept;
     bool initialize_source_packet_arenas(std::string&);
     const NativePacketArenasReceipt* source_packet_arenas()const noexcept;
     const NativePacketStorageSnapshot* source_packet_storage()const noexcept;
     const TpsxImage* source_texture_image()const noexcept;
+    const TpsxLoadPrefixSnapshot* source_texture_state()const noexcept;
+    const SceneMarkerHelperSnapshot* source_scene_marker()const noexcept;
     const FinuLoadPrefixSnapshot* source_font()const noexcept;
     const NativeFontFrameReceipt* source_font_frame()const noexcept;
     const NativeWindowTextFrameReceipt* source_window_text_frame()const noexcept;
@@ -474,6 +632,8 @@ public:
     // r607 item 127: per-frame iris callbacks 789CC = 0x28C9C (close, F9 raw 3.0) / 0x29088 (open, FA raw 3.0): BD8/BDC/BE0 step.
     bool advance_iris_presentation(std::uint64_t,std::string&);
     bool scene_transition_fade_ready()const noexcept;
+    bool begin_source_mode_post_fade(const NativeSourceViewState&,std::uint64_t,std::string&);
+    bool finish_source_mode_post_fade(std::uint64_t,std::string&);
     bool begin_scene_load_preparation(const std::filesystem::path&,std::uint64_t,NativeSceneLoadPreludeReceipt&,std::string&);
     const NativeSceneLoadPreludeReceipt* scene_load_preparation()const noexcept;
     bool preview_pending_scene_entry(const std::filesystem::path&,SceneLoaderEntryResult&,std::string&)const;

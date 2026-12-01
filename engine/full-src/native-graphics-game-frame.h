@@ -1,13 +1,33 @@
 #pragma once
+#include "native-menu-palette.h"
 #include "native-graphics-first-frame.h"
 #include "native-graphics-first-submit.h"
 namespace hp1native {
+// Whole12C50 is qualified independently from1150C. Its only dynamic menu
+// paths are modes2/11; modes3/8 return without reading menu/list/packet words
+// for every value (including an unknown value) of byte7D40C.
+class NativeGraphicsEmptyMenuProfile {
+    bool ready_=false;
+    friend bool prepare_native_graphics_empty_menu(const std::filesystem::path&,NativeGraphicsEmptyMenuProfile&,std::string&);
+public:bool ready()const noexcept{return ready_;}
+};
+inline bool prepare_native_graphics_empty_menu(const std::filesystem::path& gam,NativeGraphicsEmptyMenuProfile& out,std::string& error){
+    std::ifstream f(gam,std::ios::binary);f.seekg(0x12c50-0xf800);std::uint64_t hash=14695981039346656037ull;
+    for(unsigned j=0;j<292;++j){const auto b=f.get();if(b<0){error="Menu12C50 source truncated";return false;}hash=(hash^std::uint8_t(b))*1099511628211ull;}
+    if(hash!=574944070538350522ull){error="Menu12C50 source differs";return false;}
+    NativeGraphicsEmptyMenuProfile next;next.ready_=true;out=next;error.clear();return true;
+}
+inline bool native_graphics_menu_is_empty(const NativeGraphicsEmptyMenuProfile& profile,std::uint32_t mode,bool modeKnown)noexcept{
+    // This qualification deliberately admits only the composed game/UI roles.
+    // It does not stand in for caller ownership or for the font producer55B84.
+    return profile.ready()&&modeKnown&&(mode==3||mode==8);
+}
 struct NativeGraphicsGameFrameProfile {
-    NativeGraphicsFirstFrameProfile prefix;NativeGraphicsSubmitProfile submit;bool ready=false;
+    NativeGraphicsFirstFrameProfile prefix;NativeGraphicsSubmitProfile submit;NativeGraphicsEmptyMenuProfile menu;bool ready=false;
 };
 inline bool prepare_native_graphics_game_frame(const std::filesystem::path& gam,NativeGraphicsGameFrameProfile& out,std::string& error){
     NativeGraphicsGameFrameProfile next;
-    if(!prepare_native_graphics_first_frame(gam,next.prefix,error)||!prepare_native_graphics_submit(gam,next.submit,error))return false;
+    if(!prepare_native_graphics_first_frame(gam,next.prefix,error)||!prepare_native_graphics_submit(gam,next.submit,error)||!prepare_native_graphics_empty_menu(gam,next.menu,error))return false;
     next.ready=true;out=std::move(next);return true;
 }
 struct NativeGraphicsGameFramePlan {
@@ -21,23 +41,26 @@ struct NativeGraphicsGameFramePlan {
 };
 // General post-startup1150C/593D8 protocol for the actual game's PAL512x256
 // buffers. No VBlank, clear, display or DMA completion is inferred here.
-// In mode3,12C50 returns before any dynamic menu writes,independent of8D40C.
+// Modes3/8 use qualified empty12C50,independent of7D40C. This CPU plan
+// supplies no Main entry,actor/UI role or GPU publication receipt.
 // The font producer55B84 and the native draw receipt remain caller obligations.
 namespace native_graphics_game_frame_detail {
 inline bool plan(const NativeGraphicsGameFrameProfile& profile,
     const NativeGraphicsLiveLayoutSnapshot& bank,const NativeGraphicsOrderingSnapshot& order,
     const NativeGraphicsSdkSnapshot& sdk,const NativeGraphicsDisplaySnapshot& display,
     const std::array<std::uint32_t,6>& draw,std::uint32_t mode,bool modeKnown,
-    NativeGraphicsGameFramePlan& out,std::string& error,bool alternate){
+    NativeGraphicsGameFramePlan& out,std::string& error,bool alternate,const NativeMenuPaletteFrame* menu=nullptr){
     const auto fail=[&](const char* why){error=why;return false;};
-    if(!profile.ready||!modeKnown||mode!=3||!bank.initialized||!bank.layout.known.all()||!bank.display_index_known||bank.display_index>1||
+    const bool activeMenu=!alternate&&modeKnown&&(mode==2||mode==6||mode==13)&&menu&&menu->prepared&&!menu->failed&&menu->process&&menu->ordinal&&
+        menu->scene==order.scene_owner&&menu->before.mode&&*menu->before.mode==mode;
+    if(!profile.ready||(!native_graphics_menu_is_empty(profile.menu,mode,modeKnown)&&!activeMenu)||(alternate&&mode!=3)||!bank.initialized||!bank.layout.known.all()||!bank.display_index_known||bank.display_index>1||
        !bank.revision||bank.revision==UINT64_MAX||!order.initialized||!order.revision||order.revision==UINT64_MAX||!order.arena_bindings||
        !sdk.full_startup_completed||!sdk.first_ordering_submitted||!sdk.source_display_enabled||!sdk.known.all()||
        sdk.video_mode!=1||sdk.bytes[2]||sdk.bytes[3]||sdk.fence_sequence>UINT64_MAX-2||
        !sdk.device_identity||bank.device_identity!=sdk.device_identity||order.device!=sdk.device_identity||
        !display.initialized||display.device!=sdk.device_identity||display.width!=512||display.height!=256||
        display.parameters[4]!=1024||display.parameters[5]!=512||display.parameters[6]!=1||draw[5]!=0xe6000000)
-        return fail("Game frame requires actual current post-startup mode3 PAL512x256 owners");
+        return fail("Game frame requires qualified mode3/8 PAL512x256 owners (loading remains mode3)");
     try{
         NativeGraphicsGameFramePlan next;next.alternate=alternate;
         if(!native_graphics_quiescent_queue_state(sdk,next.sdk_after,error))return false;
@@ -98,8 +121,8 @@ inline bool plan_native_graphics_game_frame(const NativeGraphicsGameFrameProfile
     const NativeGraphicsLiveLayoutSnapshot& bank,const NativeGraphicsOrderingSnapshot& order,
     const NativeGraphicsSdkSnapshot& sdk,const NativeGraphicsDisplaySnapshot& display,
     const std::array<std::uint32_t,6>& draw,std::uint32_t mode,bool modeKnown,
-    NativeGraphicsGameFramePlan& out,std::string& error){
-    return native_graphics_game_frame_detail::plan(profile,bank,order,sdk,display,draw,mode,modeKnown,out,error,false);
+    NativeGraphicsGameFramePlan& out,std::string& error,const NativeMenuPaletteFrame* menu=nullptr){
+    return native_graphics_game_frame_detail::plan(profile,bank,order,sdk,display,draw,mode,modeKnown,out,error,false,menu);
 }
 // Loading11630 has NO VSync or FillRect. Keep that protocol distinct from the
 // ordinary1150C caller;12C50/55B84,loading IRQ and submission remain obligations.
@@ -122,5 +145,6 @@ struct NativeGraphicsGameFrameSnapshot {
 struct NativeGraphicsGamePendingSnapshot {
     std::uint64_t id=0,cpu_ordinal=0,font_before=0,fence=0;
     std::uint32_t scene_owner=0;unsigned index=0;
+    bool menu_required=false,menu_returned=false;
 };
 }

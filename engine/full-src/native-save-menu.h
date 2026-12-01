@@ -214,11 +214,16 @@ inline void native_save_menu_leave(NativeSaveMenuState& m,bool back,NativeSaveMe
 }
 // 24D34: the screen's pad step.
 inline bool native_save_menu_input(NativeSaveMenuState& m,SelectedSaveSlots& slots,SelectedProgressImage& progress,
-    NativeSaveMenuResult& out,std::string& error){
+    NativeSaveMenuResult& out,std::string& error,bool bonus_known=true){
     using namespace save_menu_detail;Run run{m,out};
+    const auto leave_forward=[&](){
+        // 24CA4 reads 7BA38 only for a forward exit from the load menu.
+        if(m.gp_e84&&!bonus_known){error="Load24CA4 forward exit needs actual 7BA38";return false;}
+        native_save_menu_leave(m,false,out);return true;
+    };
     const auto exit_front_end=[&]{if(m.gp_e84!=0)run.call(native_menu_front_end_exit,{1});};
     if(m.finished!=0){
-        exit_front_end();native_save_menu_leave(m,false,out);
+        exit_front_end();if(!leave_forward())return false;
         if(m.state==26){m.slot=-1;m.slot_d358=0;}
         error.clear();return true;
     }
@@ -230,7 +235,7 @@ inline bool native_save_menu_input(NativeSaveMenuState& m,SelectedSaveSlots& slo
         std::uint32_t r=0;if(!native_save_menu_cross(m,slots,progress,out,r,error))return false;
         if(r==1){run.sound(1);m.finished=1;}
         else if(r==2){run.sound(1);exit_front_end();native_save_menu_leave(m,true,out);}
-        else if(r==3){run.sound(1);exit_front_end();native_save_menu_leave(m,false,out);}
+        else if(r==3){run.sound(1);exit_front_end();if(!leave_forward())return false;}
     }
     error.clear();return true;
 }

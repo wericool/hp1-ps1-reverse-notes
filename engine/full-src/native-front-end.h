@@ -12,6 +12,7 @@
 #include "native-save-screen.h"
 #include "native-options-menu.h"
 #include "native-front-end-title.h"
+#include "native-story-menu-plan.h"
 #include "crt_save_data.h"
 #include "selected_save_startup.h"
 #include "mode_progression.h"
@@ -68,16 +69,20 @@ inline bool new_game_slot(NativeFrontEnd& f,std::uint32_t a0,std::uint32_t a1,st
 }
 // 33AE0(arg): 7BA38 / 7D2E0 / 7C798 / 7B608 := 0, 7A4A4[0..5] / 7D328 / 7C6C4 / 7C7B0 [6] := 0; arg != 0: 16F48(0,0x37,0), then
 // primary[0x572 + i] := 0 and the word primary[0x544 + 4i] := 0 for i < 6. Words without a native consumer (7C798, 7B608, the
-// three word arrays) have no owner here; the modelled ones are written.
-inline bool reset_tables(NativeFrontEnd& f,std::uint32_t arg,std::string& error){
-    auto g=f.globals;auto p=f.progress;
+// three word arrays) live with the other summary globals.
+inline bool reset_tables(NativeSceneTransitionGlobals& globals,SelectedProgressImage& progress,std::uint32_t arg,std::string& error){
+    auto g=globals;auto p=progress;
+    g.summary_flags.fill(0);for(auto& table:g.summary_tables)table.fill(0);g.summary_tables_known=true;
     g.word_7ba38=g.word_7d2e0=0;g.known_7ba38=g.known_7d2e0=true;g.summary.fill(0);g.summary_known.fill(1);
     if(arg!=0){
         if(!p.primary_known[0x27b]){error="Front-end 33AE0 flag byte unknown";return false;}
         put(p,0x27b,std::uint8_t(p.primary[0x27b]&~0x80u));
         for(unsigned i=0;i<6;++i){put(p,0x572+i,0);for(unsigned b=0;b<4;++b)put(p,0x544+4*i+b,0);}
     }
-    f.globals=g;f.progress=std::move(p);return true;
+    globals=g;progress=std::move(p);return true;
+}
+inline bool reset_tables(NativeFrontEnd& f,std::uint32_t arg,std::string& error){
+    return reset_tables(f.globals,f.progress,arg,error);
 }
 // 25F70.
 inline void default_keys(SelectedProgressImage& p){
@@ -141,6 +146,11 @@ inline bool title_enter(NativeFrontEnd& f,const NativeFrontEndHooks* hooks,std::
     f.scene_image=f.progress;
     f.globals.mode_78adc=0;f.globals.known_78adc=true;
     if(hooks&&!native_front_end_backdrop_reset(f.backdrop,*hooks,error))return false;
+    // Actual264B4 after the first title's26734/25D18: retain this process
+    // word for later mode2 entries. Their earlier264F4 must read the prior
+    // value,not borrow the clear that follows their own background return.
+    f.globals.word_79448=0;f.globals.known_79448=true; //actual264B0, before264B4
+    f.globals.word_7944c=0;f.globals.known_7944c=true;
     auto& t=f.title_state;
     if(t.boot_79458){t.boot_79458=0;t.delay_1e5c=0x50;}
     f.gp_584=0;                                  // 26048 (7D36C == 1: no 4C6F8)
@@ -287,7 +297,7 @@ inline bool native_front_end_step(NativeFrontEnd& f,std::uint32_t pressed,Native
     }
     f=std::move(next);error.clear();return true;
 }
-// Item 220: one mode 13 frame on the newly pressed pad (78E38). Frame 277AC: 12660 (mode 13: no sky work), then with 78DE4 == 2
+// Item 220: one mode 13 frame on the newly pressed pad (78E38). Frame 277AC: 12660 (mode 13: sky scroll and strips), then with 78DE4 == 2
 // (the PC pad) two 11D4C picture tiles (ids 501 / 502 at y 24 / 120; 502 greyed while 7BA38 == 0) and two 19D98 texts
 // [7D350]+0x234 (141) / +0x23C (143) at x 290, y 72 / 168, shade 0x80 for the cursor row (primary[0x578] = 82998: 0 / 1) and
 // 0x40 for the other; 19E98 text +0x2B4 (173) at y 220; 339F8; the world frame (27028, the caller). Check 25508:
@@ -307,28 +317,25 @@ inline bool native_front_end_mode13_step(NativeFrontEnd& f,std::uint32_t pressed
     const bool fading=next.fade.callback_789cc!=0;
     if(!native_front_end_backdrop(next.backdrop,13,fading,pressed,hooks,error))return false;
     if(!p.primary_known[0x578]){error="Front-end mode 13 cursor byte unknown";return false;}
-    const std::uint32_t cursor=p.primary[0x578],s4=cursor==0?0x80u:0x40u,s5=cursor==0?0x40u:0x80u;
+    const std::uint32_t cursor=p.primary[0x578];
     if(!next.globals.known_7ba38){error="Front-end mode 13 global 7BA38 unknown";return false;}
-    call(native_menu_image,{501,24,s4,0});
-    call(native_menu_image,{502,120,s5,next.globals.word_7ba38==0?1u:0u});
-    call(native_menu_text_xy,{141,72,s4,290});
-    call(native_menu_text_xy,{143,168,s5,290});
-    call(native_menu_line,{173,220,128,128,128});
+    const auto draw=plan_native_story_draw(2,cursor,next.globals.word_7ba38);
+    for(const auto& row:draw.pictures)call(native_menu_image,{row.clut_y,row.screen_y,row.shade,row.semi});
+    for(const auto& label:draw.labels.calls){
+        if(label.pc==native_menu_text_xy)call(label.pc,{label.a[0],label.a[1],label.a[2],label.arg6});
+        else out.calls.push_back(label);
+    }
     if(!native_progress_summary_339f8(next.progress,next.globals,error))return false;
     //277AC's27028 completes AFTER frame339F8 but BEFORE check25508.
     if(background_frame&&!background_frame())return false;
     // 25508.
-    if(!fading){
-        if(pressed&0x4000){
-            if(cursor==1){
-                if(next.globals.word_7ba38!=0){error="Front-end next mode not ported: 12";return false;}
-            }else{next.m13_target=3;next.fade.start_out();sound(1);}
-        }else if(pressed&0x1000){next.m13_target=6;next.fade.start_out();sound(2);}
-        else{
-            if((pressed&0x10)&&p.primary[0x578]==1){front_end_detail::put(p,0x578,0);sound(0);}
-            if((pressed&0x40)&&p.primary[0x578]==0){front_end_detail::put(p,0x578,1);sound(0);}
-        }
-    }else if(next.fade.done_bd8&&next.m13_target){
+    const auto check=plan_native_story_check(next.fade.callback_789cc,next.fade.done_bd8,pressed,cursor,next.globals.word_7ba38,next.m13_target);
+    if(check.fade){
+        if(check.next==12){error="Front-end next mode not ported: 12";return false;}
+        next.m13_target=check.next;next.fade.start_out();
+    }else if(check.cursor!=cursor)front_end_detail::put(p,0x578,check.cursor);
+    for(const auto& s:check.sounds)sound(s.kind);
+    if(check.restore&&next.m13_target){
         front_end_detail::put(p,1,next.story_ba70);front_end_detail::put(p,2,next.story_ba90);
         front_end_detail::put(p,4,std::uint8_t(next.story_ba58));front_end_detail::put(p,5,std::uint8_t(next.story_ba58>>8));
         front_end_detail::put(p,3,next.story_b548);

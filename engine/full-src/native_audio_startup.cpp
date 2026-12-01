@@ -2092,7 +2092,27 @@ bool NativeAudioStartupContext::publish_source_audio_frame(NativeSourceAudioFram
         frame.owner_=nullptr;out=receipt;error.clear();return true;
     }catch(const std::exception& e){error=e.what();return false;}
 }
-bool NativeAudioStartupContext::enqueue_source_menu_sound(unsigned kind,AudioMenuSoundReceipt& out,std::string& error,const std::filesystem::path& fixture){
+bool NativeAudioStartupContext::stage_source_title_menu_store(std::uint32_t pc,std::uint32_t address,unsigned width,std::uint32_t value,std::string& error){
+    if(!impl_||!impl_->driver.current_thread()||impl_->source_main_pending||impl_->source_frame_output_failed||!impl_->menu_bank.snapshot().loader_returned){error="Title menu descriptor needs current returned bank0 and closed Main audio";return false;}
+    const bool flags=(pc==0x244e4||pc==0x24690||pc==0x24728||pc==0x33738||pc==0x337a0||pc==0x25624||pc==0x256a4)&&address==0x7b5c0&&width==4&&value==9;
+    const bool channel=(pc==0x244f0||pc==0x2469c||pc==0x24734||pc==0x33740||pc==0x337ac||pc==0x25630||pc==0x256b0)&&address==0x7b5ce&&width==2&&(value&0xffff)==0xffff;
+    const bool volume=(pc==0x244fc||pc==0x246a8||pc==0x24740||pc==0x337b8||pc==0x2563c||pc==0x256bc)&&address==0x7b5d0&&width==4&&value==127;
+    if(!flags&&!channel&&!volume){error="Title menu descriptor source store differs";return false;}
+    for(unsigned b=0;b<width;++b){impl_->menu_request.bytes[address-0x7b5c0+b]=std::uint8_t(value>>(8*b));impl_->menu_request.known[address-0x7b5c0+b]=1;}
+    error.clear();return true;
+}
+bool NativeAudioStartupContext::select_source_title_menu_sound(unsigned kind,std::string& error){
+    if(!impl_||!impl_->driver.current_thread()||impl_->source_main_pending||impl_->source_frame_output_failed||!impl_->menu_bank.snapshot().loader_returned){error="Title4CDD0 needs current returned bank0";return false;}
+    const auto& current=impl_->menu_request;
+    const auto read=[&](unsigned at,unsigned width,std::uint32_t expected){for(unsigned b=0;b<width;++b)if(!current.known[at+b]||current.bytes[at+b]!=std::uint8_t(expected>>(8*b)))return false;return true;};
+    if(!read(0,4,9)||!read(14,2,0xffff)||!read(16,4,127)){error="Title4CDD0 lacks actual preceding descriptor stores";return false;}
+    AudioSoundRequestCapture packet;std::uint32_t count=0;std::vector<AudioBankMetadataWrite> recipe;
+    if(!build_audio_menu_request(impl_->menu_profile,impl_->headers,kind,current,packet,count,recipe,error)||count!=3){if(error.empty())error="Title bank0 count differs";return false;}
+    // The three caller stores already happened. Only4CDD0/4CE54/4CE5C
+    // publishes descriptor/kind now;source4CD3C remains a separate call.
+    impl_->menu_request=packet;error.clear();return true;
+}
+bool NativeAudioStartupContext::enqueue_source_menu_sound(unsigned kind,AudioMenuSoundReceipt& out,std::string& error,const std::filesystem::path& fixture,bool prepared){
     if(!impl_||!impl_->driver.current_thread()||impl_->source_main_pending||impl_->source_frame_output_failed||out.known||
        !impl_->menu_bank.snapshot().loader_returned){error="Menu source request needs current bank0 owner/fresh receipt and no pending Main frame";return false;}
     try{NativeSourceAudioFramePlan p;if(!capture_source_audio_world(p,error))return false;
@@ -2101,6 +2121,10 @@ bool NativeAudioStartupContext::enqueue_source_menu_sound(unsigned kind,AudioMen
         AudioSoundRequestCapture packet;std::uint32_t bankCount=0;std::vector<AudioBankMetadataWrite> recipe;
         if(!build_audio_menu_request(impl_->menu_profile,impl_->headers,kind,impl_->menu_request,packet,bankCount,recipe,error))return false;
         if(bankCount!=3){error="Menu source real bank0 header count differs";return false;}
+        if(prepared){
+            if(packet.bytes!=impl_->menu_request.bytes||packet.known!=impl_->menu_request.known){error="Title4CD3C lacks actual prepared4CDD0 request";return false;}
+            packet=impl_->menu_request;
+        }
         const auto packetBefore=packet;const auto before=p.tail_.snapshot().engine;
         const auto oldWrites=p.managers_[0].snapshot().writes.size();AudioMenuSoundReceipt receipt;
         if(!enqueue_audio_menu_sound(impl_->manager_profile,p.state_.last_sequence+1,impl_->menu_bank,impl_->headers,impl_->menu_upload,
@@ -2515,6 +2539,11 @@ void NativeAudioStartupContext::reconcile_source_runtime_after_commit()noexcept{
     impl_->source_disc.state_.last_sequence=std::max(impl_->source_disc.snapshot().last_sequence,impl_->source_runtime_sequence);
 }
 namespace {
+bool observed_initial_zero_pitch(const NativeAudioSnapshot& native,const NativeAudioProcessingSnapshot& processing){
+    return native.playback_admitted&&native.source_pitch_zero&&!native.buffer_started&&!native.samples_played&&
+        !native.buffer_consumed&&!native.stream_ended&&processing.source_pitch_zero_requested&&
+        processing.source_pitch_zero_processed&&processing.source_pitch_zero_frames&&processing.envelope_started&&processing.envelope_frames;
+}
 bool observe_admitted_native_envelope(const NativeAudioSnapshot& native,const NativeAudioProcessingSnapshot& processing,bool consumed,NativeAudioActiveEnvelopeQuery& query,std::string& error){
                 // XAudio2 SamplesPlayed resets at END_OF_STREAM. Genuine
                 // terminal callbacks plus completed processed ADSR are another
@@ -2522,9 +2551,10 @@ bool observe_admitted_native_envelope(const NativeAudioSnapshot& native,const Na
                 const bool completed=!native.looping&&native.stream_ended&&native.buffer_consumed&&
                     native.state==NativeAudioState::Finished&&processing.envelope_phase==NativeEnvelopePhase::Finished&&
                     processing.envelope_level==0;
-                if(!consumed||!native.playback_admitted||native.paused||native.backend_error||!native.buffer_started||
+                const bool progressed=observed_initial_zero_pitch(native,processing)||(native.buffer_started&&(native.samples_played||completed));
+                if(!consumed||!native.playback_admitted||native.paused||native.backend_error||!progressed||
                    !processing.attached||!processing.envelope_enabled||!processing.envelope_started||processing.processing_error||
-                   processing.counts_exhausted||processing.envelope_level>32767||(!native.samples_played&&!completed)||!processing.envelope_frames){
+                   processing.counts_exhausted||processing.envelope_level>32767||!processing.envelope_frames){
                     error="Active source envelope read requires real admitted/processed unpaused native effect";return false;
                 }
                 query.native_observed=true;query.native_stream_completed=completed;query.observed_level=std::uint16_t(processing.envelope_level);
@@ -2717,7 +2747,7 @@ bool NativeAudioStartupContext::prepare_source_audio_frame_output(const NativeSo
                 if(raw&0x8000)throw std::logic_error("Output physical volume sweep requires live sweep renderer");
                 p.requested_gains[j]=float(raw>=0x4000?std::int32_t(raw)-0x8000:std::int32_t(raw))/16384.0f;
             }
-            if(!p.raw_pitch||p.raw_pitch>0x3FFF)throw std::logic_error("Output physical pitch outside qualified renderer range");
+            if(p.raw_pitch>0x3FFF)throw std::logic_error("Output physical pitch outside qualified renderer range");
             c.voice.clock=physical==frame.voice_.snapshot().physical_coordinate;
             if(c.voice.clock){
                 if(p.raw_pitch!=1024||p.requested_gains[0]!=0||p.requested_gains[1]!=0||p.loop_byte_address!=p.start_byte_address||
@@ -2729,7 +2759,8 @@ bool NativeAudioStartupContext::prepare_source_audio_frame_output(const NativeSo
                 if(!bind_source_bank_pcm(frame,c.voice,c.pcm,c.loop,error))return false;
             }
             if(c.pcm.channels!=1||!c.pcm.sample_rate||c.pcm.samples.empty())throw std::logic_error("Output mono copied sample PCM unavailable");
-            p.pcm_frames=c.pcm.samples.size();p.nominal_pcm_rate=c.pcm.sample_rate;p.requested_frequency_ratio=float((44100.0*p.raw_pitch/4096.0)/c.pcm.sample_rate);
+            p.pcm_frames=c.pcm.samples.size();p.nominal_pcm_rate=c.pcm.sample_rate;
+            p.requested_frequency_ratio=p.raw_pitch?float((44100.0*p.raw_pitch/4096.0)/c.pcm.sample_rate):1.0f;
             p.pcm_fnv1a=14695981039346656037ull;for(auto sample:c.pcm.samples){const auto raw=std::uint16_t(sample);p.pcm_fnv1a=(p.pcm_fnv1a^std::uint8_t(raw))*1099511628211ull;p.pcm_fnv1a=(p.pcm_fnv1a^std::uint8_t(raw>>8))*1099511628211ull;}
             candidates.push_back(std::move(c));
         }
@@ -2747,7 +2778,13 @@ bool NativeAudioStartupContext::prepare_source_audio_frame_output(const NativeSo
         graph_changed=true;
         if(!impl_->output.set_native_reverb_depth(reverb.depth[0],reverb.depth[1],true,error)||!impl_->output.set_native_original_reverb_writes(reverb.source_writes_enabled,error)){rollback();return false;}
         for(auto& c:candidates){auto& p=c.voice.prepared;NativeAudioVoiceId id;
-            const bool success=c.loop.looping?impl_->output.submit_looping_pcm(std::move(c.pcm),1,id,error):impl_->output.submit(std::move(c.pcm),1,id,error);
+            bool success=false;
+            if(!p.raw_pitch){
+                const auto begin=c.loop.begin_frames;
+                const auto length=c.loop.looping?std::uint32_t(p.pcm_frames-begin):0u;
+                success=impl_->output.submit_zero_pitch_bank_pcm(std::move(c.pcm),1,begin,length,id,error);
+            }else if(c.loop.looping)success=impl_->output.submit_looping_pcm(std::move(c.pcm),1,id,error);
+            else success=impl_->output.submit(std::move(c.pcm),1,id,error);
             if(!success){rollback();return false;}++impl_->source_output_submitted;submitted.push_back(id);p.native_voice=id;
             NativeMonoRoutingReceipt routing;
             if(!impl_->output.set_mono_routing(id,p.requested_gains[0],p.requested_gains[1],f.frame_sequence,routing,error)||
@@ -2889,7 +2926,7 @@ bool NativeAudioStartupContext::prepare_source_audio_frame_join(const NativeSour
             if(member>=bankManager.logical_records.coordinate&&std::uint64_t(member-bankManager.logical_records.coordinate)+76<=bankManager.logical_records.bytes.size()){
                 Candidate c;auto& p=c.voice.prepared;p.generation=frame.generation_;p.frame_sequence=f.frame_sequence;p.physical_coordinate=physical;p.physical_index=index;
                 p.raw_pitch=std::uint16_t(read(pool,physical+0x28,2));p.start_byte_address=read(pool,physical+0x30,4);p.loop_byte_address=read(pool,physical+0x34,4);p.adsr1=std::uint16_t(read(pool,physical+0x4e,2));p.adsr2=std::uint16_t(read(pool,physical+0x50,2));
-                if(!p.raw_pitch||p.raw_pitch>0x3fff)throw std::logic_error("Native bank join pitch outside qualified hardware units");
+                if(p.raw_pitch>0x3fff)throw std::logic_error("Native bank join pitch outside qualified hardware units");
                 for(unsigned lane=0;lane<2;++lane){const auto raw=read(pool,physical+0x1c+2*lane,2);if(raw&0x8000u)throw std::logic_error("Native bank join volume sweep is not composed");p.requested_gains[lane]=float(raw>=0x4000?int(raw)-0x8000:int(raw))/16384.0f;}
                 BankLoop loop;if(!bind_source_bank_pcm(frame,c.voice,c.pcm,loop,error))return false;
                 c.looping=loop.looping;c.voice.loop_begin_frames=loop.begin_frames;
@@ -2897,7 +2934,9 @@ bool NativeAudioStartupContext::prepare_source_audio_frame_join(const NativeSour
                 for(unsigned j=0;j<values.size();++j){const auto reg=16*index+offsets[j];bool known=controls.register_known[reg/2]!=0;unsigned effective=controls.registers[reg/2];for(const auto& node:f.attributes.nodes)if(node.physical_coordinate==physical)for(const auto& request:node.requests)if(request.register_offset==reg){known=true;effective=request.value;}
                     if(!known||effective!=values[j])throw std::logic_error("Native bank join differs from actual SDK cache plus pending source stores");}
                 if(c.pcm.channels!=1||c.pcm.samples.empty()||!c.pcm.sample_rate)throw std::logic_error("Native bank join PCM domain unavailable");
-                p.pcm_frames=c.pcm.samples.size();p.nominal_pcm_rate=c.pcm.sample_rate;p.requested_frequency_ratio=float((44100.0*p.raw_pitch/4096.0)/c.pcm.sample_rate);p.pcm_fnv1a=14695981039346656037ull;
+                p.pcm_frames=c.pcm.samples.size();p.nominal_pcm_rate=c.pcm.sample_rate;
+                // No PCM is queued at pitch zero. Keep the native mixer at its default ratio until unhold.
+                p.requested_frequency_ratio=p.raw_pitch?float((44100.0*p.raw_pitch/4096.0)/c.pcm.sample_rate):1.0f;p.pcm_fnv1a=14695981039346656037ull;
                 for(const auto sample:c.pcm.samples){const auto raw=std::uint16_t(sample);p.pcm_fnv1a=(p.pcm_fnv1a^std::uint8_t(raw))*1099511628211ull;p.pcm_fnv1a=(p.pcm_fnv1a^std::uint8_t(raw>>8))*1099511628211ull;}
                 matched|=mask;candidates.push_back(std::move(c));continue;
             }
@@ -2989,7 +3028,11 @@ bool NativeAudioStartupContext::prepare_source_audio_frame_join(const NativeSour
         auto newEngine=frame.tail_.snapshot().engine,newPool=pool;
         for(auto& c:candidates){auto& p=c.voice.prepared;NativeAudioVoiceId id;
             bool submitted=false;
-            if(!c.loop_encoded.empty())submitted=impl_->output.submit_looping_adpcm(std::move(c.loop_encoded),p.nominal_pcm_rate,std::uint32_t(c.voice.loop_begin_frames),1,id,error);
+            if(!p.raw_pitch&&!c.voice.clock&&!c.voice.stream){
+                const auto begin=std::uint32_t(c.voice.loop_begin_frames);
+                const auto length=c.looping?std::uint32_t(p.pcm_frames-begin):0u;
+                submitted=impl_->output.submit_zero_pitch_bank_pcm(std::move(c.pcm),1,begin,length,id,error);
+            }else if(!c.loop_encoded.empty())submitted=impl_->output.submit_looping_adpcm(std::move(c.loop_encoded),p.nominal_pcm_rate,std::uint32_t(c.voice.loop_begin_frames),1,id,error);
             else if(c.looping)submitted=impl_->output.submit_loop_region_pcm(std::move(c.pcm),1,std::uint32_t(c.voice.loop_begin_frames),std::uint32_t(p.pcm_frames-c.voice.loop_begin_frames),id,error);
             else submitted=impl_->output.submit(std::move(c.pcm),1,id,error);
             if(!submitted){rollback();return false;}
@@ -3283,7 +3326,10 @@ bool NativeAudioStartupContext::execute_source_audio_frame_flush(NativeSourceAud
                 if(voice->clock&&gain!=bound.requested_gains[lane])throw std::logic_error("Source clock routing change needs clock qualification");
                 gain_updates[index]=gain_updates[index]||gain!=bound.requested_gains[lane];bound.requested_gains[lane]=gain;
             }else if(request.kind==AudioAttributeKind::Pitch){
-                if(request.value>0x3FFF||!bound.nominal_pcm_rate||(!request.value&&!bound.source_keyon_consumed))throw std::logic_error("Source pitch requires qualified units/current started zero-pitch owner");
+                const bool held_keyon=!voice->stream&&!voice->clock&&!bound.raw_pitch&&bound.native.source_pitch_zero&&
+                    f.has_keyon&&(f.keyon.mask&node.voice_mask);
+                if(request.value>0x3FFF||!bound.nominal_pcm_rate||(!request.value&&!bound.source_keyon_consumed&&!held_keyon))
+                    throw std::logic_error("Source pitch requires qualified units and a matching oscillator owner");
                 if(voice->clock&&request.value&&request.value!=0x400)throw std::logic_error("Source clock only admits original11025Hz or zero pitch");
                 pitch_updates[index]=pitch_updates[index]||request.value!=bound.raw_pitch;bound.raw_pitch=request.value;
                 if(request.value){const auto ratio=float((44100.0*request.value/4096.0)/bound.nominal_pcm_rate);
@@ -3310,7 +3356,18 @@ bool NativeAudioStartupContext::execute_source_audio_frame_flush(NativeSourceAud
                     if(gain_updates[index]){NativeMonoRoutingReceipt routed;native_changed=true;if(!impl_->output.set_source_mono_routing(target.native_voice,target.requested_gains[0],target.requested_gains[1],sequence,routed,error))return false;}
                     if(pitch_updates[index]){native_changed=true;
                         if(!target.raw_pitch){if(!impl_->output.set_source_pitch_zero(target.native_voice,true,error))return false;}
-                        else{if(!impl_->output.set_frequency_ratio(target.native_voice,target.requested_frequency_ratio,error))return false;if(target.native.source_pitch_zero&&!impl_->output.set_source_pitch_zero(target.native_voice,false,error))return false;}
+                        else{
+                            if(!impl_->output.set_frequency_ratio(target.native_voice,target.requested_frequency_ratio,error))return false;
+                            if(target.native.source_pitch_zero){
+                                if(!impl_->output.set_source_pitch_zero(target.native_voice,false,error))return false;
+                                // This node reads its envelope immediately below. Wait for deferred PCM
+                                // to enter its first real processing pass after the positive pitch store.
+                                if(!target.native.buffer_started){
+                                    std::uint64_t passes=0;
+                                    if(!impl_->output.observe_prepared_controls(passes,error))return false;
+                                }
+                            }
+                        }
                     }
                 }
                 const NativePreparedBankVoiceSnapshot* bound=nullptr;
@@ -3465,7 +3522,13 @@ bool NativeAudioStartupContext::execute_source_audio_frame_flush(NativeSourceAud
         impl_->cancelled_bank_keyons=std::move(cancelled);
         if(cancelled_bank_mask)std::cout<<"SOURCE_BANK_KEYON_CANCELLED mask="<<cancelled_bank_mask<<" original_ordered_stores=1 native_voice_created=0 native_completion_fabricated=0\n";
         impl_->source_frame_output=std::move(remaining);
-        for(auto& voice:impl_->source_frame_output.voices)voice.prepared.source_keyon_consumed=true;
+        for(auto& voice:impl_->source_frame_output.voices){
+            auto& v=voice.prepared;
+            if(!v.source_keyon_consumed&&!voice.clock&&!voice.stream&&!v.raw_pitch)
+                std::cout<<"SOURCE_BANK_ZERO_PITCH_KEYON frame="<<f.frame_sequence<<" physical="<<v.physical_index
+                    <<" bank="<<v.bank<<" sample="<<v.sample_index<<" raw_pitch=0 native_voice="<<v.native_voice.value<<" group_committed=1\n";
+            v.source_keyon_consumed=true;
+        }
         impl_->source_frame_output.execution_pending=false;impl_->source_frame_output.frame_sequence=f.frame_sequence;impl_->source_frame_output.pending_mask&=~native_keyon;
         impl_->source_frame_join_prepared=false;impl_->source_frame_join_voices.clear();impl_->source_frame_join_before={};impl_->source_frame_join_engine_before={};impl_->source_frame_join_physical_before={};
         frame=std::move(p);native_done=true;return true;
@@ -3549,8 +3612,9 @@ bool NativeAudioStartupContext::observe_source_audio_frame_output(NativeSourceAu
     NativeSourceAudioOutputSnapshot observed;if(!source_audio_frame_output_snapshot(observed,error))return false;
     if(!wait_for_processing&&std::any_of(observed.voices.begin(),observed.voices.end(),[](const auto& voice){
         const auto& p=voice.prepared;
-        return p.source_keyon_consumed&&!p.native.paused&&!p.native.source_pitch_zero&&
-            (!p.native.buffer_started||!p.processing.envelope_started||!p.processing.envelope_frames);
+        return p.source_keyon_consumed&&!p.native.paused&&
+            ((!p.native.buffer_started&&!observed_initial_zero_pitch(p.native,p.processing))||
+             !p.processing.envelope_started||!p.processing.envelope_frames);
     })){
         // A newly admitted voice still needs its first real processing witness
         // before the original envelope query can read it. Wait only at start,
@@ -3558,7 +3622,8 @@ bool NativeAudioStartupContext::observe_source_audio_frame_output(NativeSourceAu
         if(!impl_->output.observe_prepared_controls(passes,error)||!source_audio_frame_output_snapshot(observed,error))return false;
     }
     std::vector<NativeAudioVoiceId> done;done.reserve(observed.release_tails.size());
-    for(const auto& tail:observed.release_tails)if(tail.prepared.native.buffer_started&&tail.prepared.processing.envelope_started&&tail.prepared.processing.envelope_phase==NativeEnvelopePhase::Finished&&!tail.prepared.processing.envelope_level)done.push_back(tail.prepared.native_voice);
+    for(const auto& tail:observed.release_tails)if((tail.prepared.native.buffer_started||observed_initial_zero_pitch(tail.prepared.native,tail.prepared.processing))&&
+        tail.prepared.processing.envelope_started&&tail.prepared.processing.envelope_phase==NativeEnvelopePhase::Finished&&!tail.prepared.processing.envelope_level)done.push_back(tail.prepared.native_voice);
     for(const auto id:done){if(!impl_->output.release(id)){impl_->source_frame_output_failed=true;error="Completed native stream tail DestroyVoice failed";return false;}++impl_->source_output_destroyed;++impl_->source_frame_output.completed_release_tails;
         auto& tails=impl_->source_frame_output.release_tails;tails.erase(std::remove_if(tails.begin(),tails.end(),[&](const auto& v){return v.prepared.native_voice.value==id.value&&v.prepared.native_voice.owner==id.owner;}),tails.end());}
     return source_audio_frame_output_snapshot(out,error);

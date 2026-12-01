@@ -1,9 +1,13 @@
-# Current engine state — 2026-11-29
+# Native Windows port · 1 December 2026
 
-Accepted baseline:r713/source-modal-primary-input. Current runtime source:engine/full-src. Full game is incomplete:45% readiness checklist,9/20accepted gates,whole_game_frame_completed=false. Old68% was an address-mention count,not completion.
+The editable r713 engine contains 178 translation units and 825 C++ source and header files in their build dependency closure. The production tree now includes the mode-camera return, save/load UI and game-over paths. November's standalone camera patch predates this tree.
 
-Completed recent composition:early10720/131CC poll;shared renderer-owned source SDK pad windows;inner pause Cross-release3/VSync0/0 continuation inside one mode;whole13A20 and real27630 call;real paused/save27724/13A64 source-word updates without actor steps;menu primary-edge cadence and275AC resume-held stores. Source fields and unknowns are not forced.
+**Campaign checkpoint.** From the genuine M142 entrance 3 save, native Main passed doors 79, 9 and 107. Harry jumped at update 7447, acquired key 88 at 7477 and landed on the upper shelf at 7479. After the return to the start at 7643, his inventory retained the key through the last sample at 9081. The input driver used ordinary controls. The 760-second run ended before door 89. The replay seed is the checkpoint before collecting the key. [Input hashes and run details](docs/verification/m142-key88/run.json)
 
-The accepted ordinary kernel source uses C++17/D3D11/XAudio2. Existing PC UI/HUD is reused. Shared13A64 arithmetic passed6785old actor-input checks. The latest local baseline has512original modal/resume cases/10883checks,18actual modal replays including11diagnostic-save calls/528checks,actual window Cross/focus/save-close cycles,and default/fixed-time121comparisons. Precise results:docs/validated and docs/validation/local-summary.json. These are scoped local results,not a complete-game claim or bundled test fixtures.
+The mirror actor compared its zone with Harry's 9,091 times. Its zone was 5 and Harry visited zones 2, 4, 8, 11 and 12. Scene 31 is the first unobserved event. The following book transition, bit 160 and return of control await a gameplay run. [Trace and route analysis](docs/CAMPAIGN.md)
 
-An unfinished camera-return candidate compiled in the source workspace and is preserved separately under work-in-progress/. It is not the accepted default engine. Next work is described in CONTINUE.md. The exported accepted engine also has the documented single data-path portability fix;fresh export build/verification is recorded separately.
+**Production checks in the source workspace.** New Game reached M001 control at update 4316. Loading M142 ran for 121 updates. The M004 book wrote a save through keyboard input and reloaded it in a fresh process. A clean rebuild matched all 178 original object files. A second Continue after defeat, the cold title path and a continuous campaign to the credits remain open. [Gameplay checks](docs/verification/acceptance.json) · [Build comparison](docs/verification/build.json)
+
+**Research coverage.** The European decoder covers 441 ASL commands. The scan indexed 59 WADs, 312 distinct map-request sites, 117 parent door scripts and 103 candidate transitions. Two maps have partially explored script paths. Static transitions alone cannot establish gameplay completion. [Campaign index](research/campaign/transitions.json)
+
+The GitHub checkout was also built and launched using regenerated menu images. The 68 Python tests and six original-code comparisons passed. A separate 25-second M142 load and input replay reached update 207. [Checkout verification](docs/verification/github-checkout.json)

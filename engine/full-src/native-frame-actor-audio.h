@@ -12,6 +12,9 @@ struct NativeActorSoundFrameService {
     // Optional: true when the actor with UNKNOWN BC is a live front-end (manager 0, ASL 0xD0) sound owned by the native
     // backend (see native-actor-sound-start99.h); the source update of such an actor is then not replayed.
     bool (*front_end_active)(void*,const ActorPoolRegion&,std::size_t actor_offset,std::uint32_t slot)=nullptr;
+    //36880..36898 may KEEP a flagged group. Only the current mode owner may
+    //qualify that comparison; an absent service still refuses the branch.
+    bool (*mode_kept)(void*,const ActorPoolRegion&,std::size_t actor_offset,std::uint32_t slot,std::string&)=nullptr;
 };
 inline bool native_frame_actor_audio_gates(const NativeActorCameraBindProfile& profile,
     const NativeActorUpdateOrder& order,const ActorPoolBootstrapSnapshot& pools,std::string& error,
@@ -49,7 +52,10 @@ inline bool native_frame_actor_audio_gates(const NativeActorCameraBindProfile& p
             if(!callback_bytes_known(r.bytes,r.byte_known,at+0xa0,4)){
                 return refuse("Nonnull actor audio consumed A0 unknown");
             }
-            if(callback_read(r.bytes,at+0xa0,4)&0x800000u){return refuse("Actor audio mode release needs actual manager/mode service");}
+            if(callback_read(r.bytes,at+0xa0,4)&0x800000u){
+                if(!sound||!sound->mode_kept)return refuse("Actor audio mode release needs actual manager/mode service");
+                if(!sound->mode_kept(sound->user,r,at,slot,error))return false;
+            }
             if(!callback_bytes_known(r.bytes,r.byte_known,at+0xb8,4)){return refuse("Nonnull actor audio consumed B8 unknown");}
             if(callback_read(r.bytes,at+0xb8,4)){
                 if(!sound||!sound->verify){return refuse("Active actor audio needs actual owned group/listener/queue service");}

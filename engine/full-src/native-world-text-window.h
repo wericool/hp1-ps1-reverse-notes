@@ -55,7 +55,7 @@ struct NativeTextEnv {
     bool modal_counter_known=false;std::uint32_t modal_counter=0; // actual789AC at52804
     std::uint32_t letterbox=0;     // [0x789B0]
     std::uint16_t batch_7ba6c=0;   // previous frame's final batch count
-    std::uint16_t pad_78e10=0;     // [0x78E10]
+    std::uint32_t pad_78e10=0;     // source LW[0x78E10], including direction flags
     bool french_rule=false;        // [0x7D320]==1
     bool russian=false;
     // Voice clip length in logic-frame units (same unit as [0x7BA6C]) for bank 4 sample `sample`; false = unknown (refuse).

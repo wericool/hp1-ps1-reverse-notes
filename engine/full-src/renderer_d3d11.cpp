@@ -1,4 +1,9 @@
+#include "native-load-menu-entry.h"
+#include "native-story-menu-entry.h"
+#include "native-mode2-return-entry.h"
+#include "native-paletted-image.h"
 #include "renderer_d3d11.h"
+#include "native-title-loading-prelude.h"
 #include "native-sdk-pad-window.h"
 #include "native-host-frame-profile.h"
 #include "native-presentation-clock.h"
@@ -19,6 +24,7 @@
 #include "native-scene-load-prelude.h"
 #include "native-loading-callback.h"
 #include "native-loading-backdrop.h"
+#include "native-source-image.h"
 #include "native-scene-reuse.h"
 #include "native-loading-packets.h"
 #include "native-finu-image.h"
@@ -438,6 +444,7 @@ struct RendererD3D11::State {
     std::optional<PendingGameFrame> source_pending_frame;std::uint64_t source_prefix_count=0;
     NativeGraphicsGameFrameProfile source_game_profile;
     NativeGraphicsGameFrameSnapshot source_game_frame;
+    NativeSourceImageSnapshot source_image;std::uint64_t source_image_uploads=0;
     ComPtr<ID3D11Buffer> source_draw_parameters;
     NativeScanoutResources source_scanout;NativePacketPipeline source_packet_pipeline;NativeGpuCompletion source_completion;
     NativeGraphicsDisplaySnapshot source_display;
@@ -459,6 +466,8 @@ struct RendererD3D11::State {
     std::shared_ptr<NativePresentationTimeSource> presentation_time;
     OwnedNativeGraphicsLayout source_layout;
     NativeGraphicsColourProfile source_colour_profile;
+    std::array<std::uint8_t,3> source_clear_rgb_77808{};
+    bool source_clear_rgb_known=false;
     std::array<std::uint32_t,6> source_draw_state{};
     std::bitset<1024*512> source_pixel_known;
     std::bitset<1024*512> source_pixel_stp;
@@ -915,6 +924,36 @@ bool RendererD3D11::prepare_source_mode3_loading_caller_impl(const std::filesyst
     std::printf("SOURCE_LOADING_CALLER_PRELUDE serial=%llu raw77848=%u raw7784A=%u source16D58_before_backdrop=1\n",
         static_cast<unsigned long long>(next.serial),prelude.raw_77848,prelude.raw_7784a);error.clear();return true;
 }
+bool RendererD3D11::prepare_source_title_loading_caller(const std::filesystem::path& gam,const NativeTitleLoadingPrelude& prelude,
+    const NativeSceneLoadPreludeReceipt& receipt,const NativeSceneReuseState& loaded,std::uint64_t owner,std::uint64_t request,
+    NativeLoadingCallerSnapshot& out,std::string& error){
+    if(!state_||!device_healthy()||state_->frame_open||state_->source_pending_frame||!owner||!request||!receipt.known||
+       !receipt.sequence||receipt.next_source_pc!=0x26608||prelude.scene.raw_77848!=receipt.raw_77848||prelude.scene.raw_7784a!=receipt.raw_7784a||
+       !state_->loading_process.snapshot().native_loading_callbacks_enabled||!state_->loading_backdrop.title_initialized||
+       (state_->loading_caller.prefix_prepared&&!state_->loading_caller.completed)||state_->loading_caller.serial==UINT64_MAX||
+       state_->source_ordering.snapshot().loading_binding||state_->source_ordering.snapshot().scene_owner!=owner){
+        error="Title loading prefix needs actual privately owned16D58/UI/process boundary";return false;
+    }
+    NativePresentationClockSnapshot clock;if(!sample_source_presentation_clock(clock,error))return false;
+    const auto& process=state_->loading_process.snapshot();
+    if(!process.gate_known||process.gate_79190||process.pending_IRQ_opportunities||!process.IRQ_history_completed){error="Title loading prefix requires completed prior loading history";return false;}
+    NativeSceneEntryOrderProfile source;NativeSceneReuseProfile reuse;NativeSceneCallerStep control;NativeLoadingProcessSnapshot cleared;
+    const auto serial=state_->loading_caller.serial+1;
+    if(!prepare_native_scene_entry_order(gam,source,error)||!prepare_native_scene_reuse(gam,reuse,error)||
+       !prepare_native_title_loading_control(source,reuse,prelude,loaded,serial,control,error)||
+       !plan_native_loading_caller_clear(source,process,control.writes[0].pc,cleared,error))return false;
+    NativeLoadingCallerSnapshot next;next.prefix_prepared=next.prefix_returned=next.retained_world=next.control_prefix_connected=true;
+    next.serial=serial;next.device=process.device;next.archive_before=process.archives;
+    next.retained_owner=owner;next.request_sequence=request;next.prelude_sequence=receipt.sequence;next.prelude=prelude.scene;
+    next.title_policy_known=prelude.picture_policy_known;next.title_policy_7944c=prelude.picture_policy_7944c;
+    next.backdrop_before=next.backdrop_after=state_->loading_backdrop.revision;next.word_77618=0;next.last_pc=0x26634;
+    try{next.control=std::make_shared<const NativeSceneCallerStep>(std::move(control));}
+    catch(const std::exception& ex){error=ex.what();return false;}
+    state_->loading_process.state_=cleared;state_->loading_caller=next;out=next;
+    std::printf("SOURCE_TITLE_LOADING_CALLER serial=%llu mode=2 policy7944C=%u first26084=0 loading26120=0 second26084_fresh=1 pc=26608 gate=0 pc2=26610 word77618=0 awaiting=17754 raw77848=%u raw7784A=%u no_mode3_halfword_stores=1\n",
+        static_cast<unsigned long long>(serial),prelude.picture_policy_7944c,prelude.scene.raw_77848,prelude.scene.raw_7784a);
+    error.clear();return true;
+}
 bool RendererD3D11::prepare_source_world_loading_caller(const std::filesystem::path& gam,const NativeMode3LoadingPrelude& prelude,const NativeSceneLoadPreludeReceipt& receipt,
     std::uint64_t owner,std::uint64_t request,NativeLoadingCallerSnapshot& out,std::string& error){
     if(!owner||!request||!receipt.known||!receipt.sequence||receipt.next_source_pc!=0x265ec||
@@ -941,6 +980,41 @@ bool RendererD3D11::finish_source_loading_caller_prefix(const std::filesystem::p
     caller.word_77618=0;caller.last_pc=0x26634;caller.backdrop_after=backdrop.revision;caller.prefix_returned=true;
     state_->loading_process.state_=after;state_->loading_caller=caller;receipt=caller;
     std::printf("SOURCE_LOADING_CALLER_PREFIX serial=%llu pc=26608 gate=0 pc2=26610 word77618=0 second26084_fresh=1 control_invocation=%llu control_child=%llu awaiting=17754 no_repeated16D58=1\n",static_cast<unsigned long long>(caller.serial),static_cast<unsigned long long>(caller.control->cursor.invocation),static_cast<unsigned long long>(caller.control->cursor.serial));error.clear();return true;
+}
+bool RendererD3D11::accept_source_title_loader_return(const std::filesystem::path& gam,OwnedFrontEndHeap& heap,
+    const SceneFinishSnapshot& finished,const OwnedDpsxLoadPrefix& scene,const OwnedTpsxLoadPrefix& texture,
+    const OwnedFinuLoadPrefix& font,std::uint32_t sceneOwner,const std::array<std::uint32_t,4>& target,
+    std::uint64_t sequence,std::string& error){
+    if(!state_||!device_healthy()||!sceneOwner||state_->source_pending_frame){error="Title loader return needs current completed resources";return false;}
+    auto caller=state_->loading_caller;const auto loading=source_loading_process();
+    if(!caller.prefix_returned||caller.completed||!caller.retained_world||!caller.control_prefix_connected||
+       caller.control_loader_connected||caller.postloader_heap_return_ready||!caller.control||
+       caller.prelude.input.current_mode!=2||!caller.title_policy_known||caller.title_policy_7944c||
+       caller.prelude.target!=target||caller.archive_before==UINT64_MAX||loading.archives!=caller.archive_before+1||
+       !loading.gate_known||loading.gate_79190||loading.pending_IRQ_opportunities||!loading.IRQ_history_completed||
+       state_->loading_scene_lease.current()||!finished.known||!finished.returned||finished.mode!=2||
+       finished.source_return!=0x19410||finished.next_source_address||!scene.snapshot().known||!scene.snapshot().map.present||
+       finished.return_value!=scene.snapshot().base+scene.snapshot().map.header||texture.snapshot().input_mode!=2||
+       !font.snapshot().handler_returned||!tpsx_image_matches(texture.snapshot().gpu_image,texture.snapshot().image)||
+       sequence<=finished.sequence||sequence<=heap.snapshot().last_sequence){
+        error="Title loader return requires actual mode2/policy0 WAD and inactive loading history";return false;
+    }
+    for(const auto& w:font.snapshot().writes)if(w.pc==0x17e3c||w.pc==0x17e44||w.pc==0x17e48){error="Policy0 title must not fabricate FINU loading-enable writes";return false;}
+    NativeSceneEntryOrderProfile source;FrontEndHeapProfile heapSource;NativeSceneCallerStep control;
+    auto staged=heap;FrontEndHeapCall call;call.observed=true;call.source_address=0x10804;
+    call.generation=heap.snapshot().generation;call.sequence=sequence;FrontEndHeapResult result;
+    if(!prepare_native_scene_entry_order(gam,source,error)||!prepare_front_end_heap(gam,heapSource,error)||
+       !resume_native_mode3_caller_loader(source,caller.prelude,*caller.control,finished.return_value,control,error)||
+       !execute_front_end_heap(heapSource,call,staged,result,error))return false;
+    if(result.value!=heap.snapshot().frontier||staged.snapshot().frontier!=heap.snapshot().frontier){error="Title10804 changed the actual frontier";return false;}
+    try{caller.control=std::make_shared<const NativeSceneCallerStep>(std::move(control));}
+    catch(const std::exception& ex){error=ex.what();return false;}
+    caller.control_loader_connected=true;caller.loaded_map=finished.return_value;caller.title_scene_owner=sceneOwner;
+    caller.postloader_heap_return_ready=true;caller.postloader_heap_return=result.value;caller.postloader_heap_sequence=sequence;caller.last_pc=0x26660;
+    heap=std::move(staged);state_->loading_caller=caller;
+    std::printf("SOURCE_TITLE_LOADER_RETURN serial=%llu scene=%u mode=2 policy7944C=0 map=%u heap_return=%u heap_sequence=%llu actual10804=1 loading_IRQ_borrow=0 awaiting=10804_entry_reset\n",
+        static_cast<unsigned long long>(caller.serial),sceneOwner,caller.loaded_map,caller.postloader_heap_return,static_cast<unsigned long long>(sequence));
+    error.clear();return true;
 }
 bool RendererD3D11::accept_source_loading_scene_return(const std::filesystem::path& gam,OwnedFrontEndHeap& heap,
     const SceneFinishSnapshot& finished,const std::array<std::uint32_t,4>& target,std::uint64_t sequence,std::string& error){
@@ -980,6 +1054,109 @@ bool RendererD3D11::accept_source_loading_scene_return(const std::filesystem::pa
     std::printf("SOURCE_LOADING_CALLER_LOADER serial=%llu map=%u heap_return=%u heap_sequence=%llu control_child=%llu awaiting=10804 heap_return_ready=1 boot_boundary_reused=0 bootstrap_acknowledged=0\n",
         static_cast<unsigned long long>(caller.serial),caller.loaded_map,caller.postloader_heap_return,
         static_cast<unsigned long long>(sequence),static_cast<unsigned long long>(caller.control->cursor.serial));
+    error.clear();return true;
+}
+bool RendererD3D11::accept_source_title_heap_return(const std::filesystem::path& gam,const NativeLoadingCallerSnapshot& receipt,
+    const OwnedFrontEndHeap& heap,std::uint32_t scene,std::uint64_t process,std::string& error){
+    if(!state_||!device_healthy()||!process||!scene||state_->loading_scene_lease.current()){
+        error="Title heap return needs actual inactive loading owner";return false;
+    }
+    auto caller=state_->loading_caller;const auto loading=source_loading_process();
+    if(caller.prelude.input.current_mode!=2||!caller.title_policy_known||caller.title_policy_7944c||caller.title_scene_owner!=scene||
+       caller.completed||!caller.control_loader_connected||!caller.postloader_heap_return_ready||caller.control_heap_connected||
+       !caller.control||receipt.control!=caller.control||receipt.serial!=caller.serial||caller.archive_before==UINT64_MAX||
+       loading.archives!=caller.archive_before+1||!loading.gate_known||loading.gate_79190||loading.pending_IRQ_opportunities||!loading.IRQ_history_completed||
+       heap.snapshot().last_sequence!=caller.postloader_heap_sequence||heap.snapshot().frontier!=caller.postloader_heap_return){
+        error="Title10804 return is stale,foreign,already consumed or loading-active";return false;
+    }
+    NativeSceneEntryOrderProfile source;NativeSceneCallerStep next;
+    if(!prepare_native_scene_entry_order(gam,source,error)||
+       !resume_native_mode3_caller_heap(source,*caller.control,caller.loaded_map,caller.postloader_heap_return,next,error))return false;
+    try{caller.control=std::make_shared<const NativeSceneCallerStep>(std::move(next));}
+    catch(const std::exception& ex){error=ex.what();return false;}
+    caller.postloader_heap_return_ready=false;caller.control_heap_connected=true;caller.saved_scene_heap_7760c=caller.postloader_heap_return;
+    caller.screen_effects_process=process;caller.last_pc=0x26680;state_->loading_caller=caller;
+    std::printf("SOURCE_TITLE_HEAP_RETURN serial=%llu scene=%u process=%llu saved_heap=%u actual10804_adopted=1 cooldown=0 getter_replayed=0 loading_IRQ_borrow=0\n",
+        static_cast<unsigned long long>(caller.serial),scene,static_cast<unsigned long long>(process),caller.saved_scene_heap_7760c);
+    error.clear();return true;
+}
+bool RendererD3D11::accept_source_title_entry_return(const std::filesystem::path& gam,const NativeColdSceneContext& world,
+    unsigned phase,std::string& error){
+    if(!state_||!device_healthy()||(phase!=1&&phase!=2)||state_->loading_scene_lease.current()){
+        error="Title child return needs actual inactive loading context";return false;
+    }
+    auto caller=state_->loading_caller;const auto loading=source_loading_process();const auto* finish=world.finished();const auto* scene=world.scene();
+    if(!finish||!finish->returned||finish->mode!=2||!scene||!scene->map.present||world.scene_reference_owner()!=caller.title_scene_owner||
+       caller.prelude.input.current_mode!=2||!caller.title_policy_known||caller.title_policy_7944c||!caller.control_heap_connected||
+       caller.completed||!caller.control||!caller.control->call||caller.archive_before==UINT64_MAX||loading.archives!=caller.archive_before+1||
+       !loading.gate_known||loading.gate_79190||loading.pending_IRQ_opportunities||!loading.IRQ_history_completed||
+       (phase==1?caller.bootstrap_return_sequence!=0:(!caller.bootstrap_return_sequence||caller.setup_return_sequence))){
+        error="Title child return has foreign,stale,active or unordered resources";return false;
+    }
+    NativeSceneCallerInputs in;in.map=scene->base+scene->map.header;
+    for(const auto& w:scene->writes)if(w.coordinate==0x78ae8&&w.width==4)in.terrain=w.value;
+    const auto call=*caller.control->call;std::uint64_t producer=0;
+    if(phase==1){
+        const auto* returned=world.actor_bootstrap_return();const auto* pass=world.static_actor_pass();
+        if(!returned||!returned->returned||returned->source_return!=0x36ebc||returned->sequence<=caller.postloader_heap_sequence||
+           !pass||!pass->known||pass->pending||pass->next_source_address!=0x36cb8||call.operation!=NativeSceneCallerOperation::Bootstrap||
+           call.pc!=0x26688||call.arguments[0]!=*in.map){error="Title actor return lacks actual36EBC/current36CDC child";return false;}
+        producer=returned->sequence;
+    }else{
+        const auto* setup=world.source_visibility();const auto* camera=world.source_camera_reset();
+        if(!setup||!setup->source_setup_returned||setup->setup_return_pc!=0x1bcb4||setup->sequence<=caller.bootstrap_return_sequence||
+           !camera||!camera->returned||camera->scene!=caller.title_scene_owner||camera->process!=caller.screen_effects_process||
+           camera->source_return!=0x240cc||camera->sequence<=setup->sequence||camera->result.return_value!=0x1000||
+           call.operation!=NativeSceneCallerOperation::SetupMap||call.pc!=0x266a0||call.arguments[0]!=*in.map||
+           !in.terrain||call.arguments[1]!=*in.terrain){error="Title setup/camera return lacks actual1B5A0/2408C child order";return false;}
+        producer=setup->sequence;
+    }
+    NativeSceneEntryOrderProfile source;NativeSceneCallerStep next;
+    if(!prepare_native_scene_entry_order(gam,source,error)||!advance_native_scene_entry_caller(source,caller.control->cursor,in,
+        NativeSceneCallerReturn{call.operation,call.serial,call.pc,{},call.invocation},next,error))return false;
+    if(phase==2){
+        const auto* camera=world.source_camera_reset();
+        if(!next.call||next.call->operation!=NativeSceneCallerOperation::ResetRotation||next.call->pc!=0x266b0){error="Title setup did not select actual2408C";return false;}
+        const auto c=*next.call;NativeSceneCallerStep rotated;
+        if(!advance_native_scene_entry_caller(source,next.cursor,in,NativeSceneCallerReturn{c.operation,c.serial,c.pc,camera->result.return_value,c.invocation},rotated,error))return false;
+        next=std::move(rotated);caller.control_camera_connected=true;caller.camera_return_sequence=camera->sequence;
+    }
+    try{caller.control=std::make_shared<const NativeSceneCallerStep>(std::move(next));}
+    catch(const std::exception& ex){error=ex.what();return false;}
+    if(phase==1)caller.bootstrap_return_sequence=producer;else caller.setup_return_sequence=producer;
+    caller.last_pc=phase==1?0x26690:0x266b8;state_->loading_caller=caller;
+    std::printf("SOURCE_TITLE_ENTRY_RETURN serial=%llu scene=%u phase=%u producer=%llu camera=%llu awaiting=%X loading_IRQ_borrow=0 child_replayed=0\n",
+        static_cast<unsigned long long>(caller.serial),caller.title_scene_owner,phase,static_cast<unsigned long long>(producer),
+        static_cast<unsigned long long>(caller.camera_return_sequence),caller.control->call?caller.control->call->target:0);
+    error.clear();return true;
+}
+bool RendererD3D11::finish_source_title_loading_caller(const std::filesystem::path& gam,const NativeColdSceneContext& world,
+    std::uint32_t flags,std::string& error){
+    if(!state_||!device_healthy()||state_->loading_scene_lease.current()||source_game_frame_pending()){
+        error="Title264F4 return needs inactive loading and no pending frame";return false;}
+    auto caller=state_->loading_caller;const auto loading=source_loading_process();const auto* entry=world.source_entry_order();
+    const auto* finish=world.finished();const auto* camera=world.source_camera_reset();
+    if(!finish||!finish->returned||finish->mode!=2||!entry||!camera||!camera->returned||caller.completed||
+       !caller.prefix_returned||!caller.control_camera_connected||!caller.control||
+       caller.prelude.input.current_mode!=2||!caller.title_policy_known||caller.title_policy_7944c||
+       world.scene_reference_owner()!=caller.title_scene_owner||entry->scene!=caller.title_scene_owner||
+       entry->process!=caller.screen_effects_process||entry->save_sequence<=caller.camera_return_sequence||
+       camera->sequence!=caller.camera_return_sequence||caller.archive_before==UINT64_MAX||loading.archives!=caller.archive_before+1||
+       !loading.gate_known||loading.gate_79190||!loading.IRQ_history_completed||loading.pending_IRQ_opportunities||
+       !entry->tail_prepared||entry->allocations_after_tail||entry->original_caller_complete){
+        error="Title264F4 return lacks actual mode2 scene/camera/entry provenance";return false;}
+    NativeSceneEntryOrderProfile source;NativeSceneCallerStep completed;NativeLoadingProcessSnapshot after;
+    if(!prepare_native_scene_entry_order(gam,source,error)||
+       !resume_native_mode3_caller_tail(source,*caller.control,*entry,flags,completed,error)||
+       !plan_native_loading_caller_clear(source,loading,completed.writes.back().pc,after,error))return false;
+    try{caller.control=std::make_shared<const NativeSceneCallerStep>(std::move(completed));}
+    catch(const std::exception& ex){error=ex.what();return false;}
+    caller.completed=true;caller.control_tail_connected=true;caller.last_pc=0x26724;
+    state_->loading_process.state_=after;state_->loading_caller=caller;
+    std::printf("SOURCE_TITLE_CALLER_RETURN serial=%llu scene=%u process=%llu save=%llu input=%llu HUD=%llu light=%llu fade=%llu pc=26720 gate=0 actual_tail_returns=5 child_replayed=0 loading_IRQ_borrow=0 Main_callback_ack=0\n",
+        static_cast<unsigned long long>(caller.serial),caller.title_scene_owner,static_cast<unsigned long long>(entry->process),
+        static_cast<unsigned long long>(entry->save_sequence),static_cast<unsigned long long>(entry->input_sequence),
+        static_cast<unsigned long long>(entry->hud_sequence),static_cast<unsigned long long>(entry->light_sequence),static_cast<unsigned long long>(entry->fade_sequence));
     error.clear();return true;
 }
 bool RendererD3D11::accept_source_loading_heap_return(const std::filesystem::path& gam,const NativeLoadingCallerSnapshot& receipt,
@@ -1100,7 +1277,17 @@ bool RendererD3D11::observe_source_loading_title_boot(const std::filesystem::pat
     // native_front_end_open combines26398 with26458:the latter has already
     // consumed79458=1 and produced the initial80-tick title delay.
     if(!state_||!device_healthy()||!front.title||front.title_state.enters!=1||front.title_state.delay_1e5c!=0x50||front.next_mode||!state_->loading_backdrop.initialized||state_->loading_backdrop.revision==UINT64_MAX||state_->loading_backdrop.title_entries==UINT64_MAX){error="Loading picture init needs actual mode1/26458 title entry";return false;}
-    auto next=state_->loading_backdrop;next.cycle_79444=next.override_79450=1;next.title_initialized=true;++next.revision;++next.title_entries;state_->loading_backdrop=std::move(next);error.clear();return true;
+    // Gameplay GPU consumes the real 264F4 loading return before its first
+    // 101B0 budget. Select its loading callback path here, while the initial
+    // title still owns the inactive CRT gate and no archive has been opened.
+    auto& loading=state_->loading_process.state_;
+    if(!loading.native_loading_callbacks_enabled&&
+       (!loading.initialized||loading.archives||loading.producer_writes||!loading.gate_known||
+        loading.gate_79190||!loading.IRQ_history_completed)){
+        error="Gameplay GPU needs loading callbacks before the first archive";return false;
+    }
+    auto next=state_->loading_backdrop;next.cycle_79444=next.override_79450=1;next.title_initialized=true;++next.revision;++next.title_entries;
+    state_->loading_backdrop=std::move(next);loading.native_loading_callbacks_enabled=true;error.clear();return true;
 }
 bool RendererD3D11::plan_source_loading_backdrop(const std::filesystem::path& gam,const NativeFrontEnd& front,const SceneFinishSnapshot& previous,NativeLoadingBackdropPlan& out,std::string& error){
     if(!state_||!device_healthy()||!state_->loading_backdrop.title_initialized||front.next_mode!=3||!front.globals.known_78adc||front.globals.mode_78adc==5||!state_->loading_process.snapshot().gate_known||state_->loading_process.snapshot().gate_79190){error="Loading backdrop needs qualified mode3 caller/title state and disabled IRQ";return false;}
@@ -1151,6 +1338,273 @@ bool RendererD3D11::publish_source_loading_backdrop(const NativeLoadingBackdropP
         std::printf("SOURCE_LOADING_BACKDROP filename=%s cycle=%u override=%u pixels=%u rect_x=%u y0=%u y1=%u source11700_bytes=245760 outside_unchanged=1\n",plan.filename.c_str(),plan.after_cycle,plan.after_override,2*512*240,x,y0,y1);error.clear();return true;
     }catch(const std::exception& e){error=std::string("Loading IMG publication: ")+e.what();return false;}
 }
+bool RendererD3D11::load_source_image_11c44(const NativeSourceImageProfile& profile,const std::filesystem::path& archive,
+    const NativeSourceImageCall& call,OwnedFrontEndHeap& heap,NativeSourceImageSnapshot& out,std::string& error){
+    //11C44 is a LoadImage into the SAME source VRAM, not a PC picture overlay.
+    // Host archive IO replaces10AF8/10CDC/10CAC;107D4/1082C remain native.
+    if(!state_||!device_healthy()){error="Source image11C44 requires healthy native device";return false;}
+    auto& s=*state_;
+    if(!call.observed||!call.sequence||call.sequence<=out.sequence||!s.source_surface||
+       !s.source_sdk.snapshot().full_startup_completed||s.source_sdk.snapshot().fence_sequence==UINT64_MAX){error="Source image11C44 requires completed source startup and fresh call";return false;}
+    const std::filesystem::path filename=call.filename;
+    if(filename.empty()||filename.filename()!=filename||filename.extension()!=L".IMG"){error="Source image11C44 requires bounded IMG basename";return false;}
+    const unsigned width=call.width&65535,height=call.height&65535;
+    if(!width||!height||(call.x&65535)+width>1024||(call.y&65535)+height>512){error="Source image11C44 rectangle exceeds native VRAM";return false;}
+    try{
+        std::ifstream file(archive/filename,std::ios::binary);if(!file){error="Source image11C44 IMG unavailable";return false;}
+        std::vector<std::uint8_t> bytes(std::size_t(width)*height*2);file.read(reinterpret_cast<char*>(bytes.data()),std::streamsize(bytes.size()));
+        if(file.gcount()!=std::streamsize(bytes.size())){error="Source image11C44 exact read unavailable";return false;}
+        if(s.source_image_uploads==UINT64_MAX){error="Source image upload count exhausted";return false;}
+        NativeSourceImagePlan plan;if(!plan_native_source_image_11c44(profile,call,bytes,heap,plan,error))return false;
+        auto receipt=plan.snapshot();receipt.device=s.source_sdk.snapshot().device_identity;
+        const auto x=receipt.rectangle[0],y=receipt.rectangle[1];
+        std::vector<std::uint8_t> rgba(std::size_t(width)*height*4),previous;
+        for(unsigned i=0;i<plan.words_.size();++i){const auto word=plan.words_[i];for(unsigned c=0;c<3;++c)rgba[4*i+c]=std::uint8_t((((word>>(5*c))&31)*527+23)>>6);rgba[4*i+3]=255;}
+        if(!readback_source_surface(previous,error))return false;
+        auto expected=previous;auto known=s.source_pixel_known,stp=s.source_pixel_stp;
+        for(unsigned row=0;row<height;++row)for(unsigned col=0;col<width;++col){const auto src=row*width+col,dst=(y+row)*1024+x+col;std::memcpy(expected.data()+4*dst,rgba.data()+4*src,4);known.set(dst);stp[dst]=(plan.words_[src]&0x8000)!=0;}
+        D3D11_TEXTURE2D_DESC td{};td.Width=width;td.Height=height;td.MipLevels=td.ArraySize=1;td.Format=DXGI_FORMAT_R8G8B8A8_UNORM;td.SampleDesc.Count=1;td.Usage=D3D11_USAGE_DEFAULT;
+        D3D11_SUBRESOURCE_DATA data{};data.pSysMem=rgba.data();data.SysMemPitch=width*4;ComPtr<ID3D11Texture2D> image;
+        auto hr=s.device->CreateTexture2D(&td,&data,image.put());ComPtr<ID3D11Query> fence;D3D11_QUERY_DESC q{};q.Query=D3D11_QUERY_EVENT;
+        if(SUCCEEDED(hr))hr=s.device->CreateQuery(&q,fence.put());
+        if(FAILED(hr)){error=hresult_error("Prepare source11C44 LoadImage",hr,s.device.get());return false;}
+        if(!s.source_completion.prepare(s.device.get(),s.context.get(),error)||!complete_source_draw_sync(error))return false; //11CF4
+        s.source_draw_failed=true;s.context->ClearState();s.context->CopySubresourceRegion(s.source_surface.get(),0,x,y,0,image.get(),0,nullptr); //11D00
+        if(!s.source_completion.complete(s.device.get(),s.context.get(),fence.get(),error))return false; //11D08 actual completion
+        std::vector<std::uint8_t> actual;if(!readback_native_rgba(s.device.get(),s.context.get(),s.source_surface.get(),1024,512,actual,error)||actual!=expected){if(error.empty())error="Source11C44 LoadImage changed unexpected pixels";return false;}
+        file.close();if(file.fail()){error="Source11C44 host file close failed after GPU publication";return false;} //11D10
+        auto sdk=s.source_sdk.snapshot();++sdk.fence_sequence;sdk.source_known_pixels=unsigned(known.count());receipt.fence=sdk.fence_sequence;
+        receipt.returned=receipt.gpu_published=receipt.scratch_rewound=true;
+        heap=plan.after_heap_;s.source_pixel_known=known;s.source_pixel_stp=stp;s.source_sdk.state_=std::move(sdk);out=receipt;s.source_image=receipt;++s.source_image_uploads;s.source_draw_failed=false; //11D18
+        std::printf("SOURCE_IMAGE11C44 filename=%s bytes=%u nonzero=%u rect=%u,%u,%u,%u scratch=%u fence=%llu source_syncs=2 VBlank_waits=0 heap_rewound=1 outside_unchanged=1\n",call.filename.c_str(),receipt.read_bytes,receipt.nonzero_pixels,unsigned(x),unsigned(y),width,height,receipt.scratch,static_cast<unsigned long long>(receipt.fence));error.clear();return true;
+    }catch(const std::exception& ex){error=std::string("Source image11C44: ")+ex.what();return false;}
+}
+bool RendererD3D11::prepare_source_retained_background_caller(const std::filesystem::path& gam,const NativeColdSceneContext& world,
+    unsigned mode,NativeLoadingCallerSnapshot& out,std::string& error){
+    const auto commit=[&](const auto* entry){
+        if(!state_||!device_healthy()||!entry||!entry->common_returned||entry->failed||entry->background_gate_returned||
+           !entry->background_progression_returned||entry->scene!=world.scene_reference_owner()||
+           entry->background.input.current_mode!=mode||
+           !entry->background_control.call||entry->background_control.call->operation!=NativeSceneCallerOperation::ProbeReuse||entry->background_control.call->pc!=0x26614||
+           state_->source_pending_frame||state_->frame_open||state_->loading_scene_lease.current()||!state_->loading_caller.completed||
+           state_->loading_caller.serial==UINT64_MAX||state_->source_ordering.snapshot().loading_binding||state_->source_ordering.snapshot().scene_owner!=entry->scene){
+            error="Retained background gate needs actual same-world26734/16D58/26608 caller";return false;
+        }
+        const auto& writes=entry->background_control.writes;
+        if(writes.size()!=2||writes[0].pc!=0x26608||writes[0].address!=0x79190||writes[0].width!=4||writes[0].value||
+           writes[1].pc!=0x26610||writes[1].address!=0x77618||writes[1].width!=4||writes[1].value){error="Retained background gate stores differ";return false;}
+        NativeSceneEntryOrderProfile source;NativeLoadingProcessSnapshot cleared;
+        if(!prepare_native_scene_entry_order(gam,source,error)||!complete_source_draw_sync(error)||
+           !plan_native_loading_caller_clear(source,state_->loading_process.snapshot(),0x26608,cleared,error))return false;
+        NativeLoadingCallerSnapshot next;next.prefix_prepared=next.prefix_returned=next.retained_world=next.control_prefix_connected=true;
+        next.serial=state_->loading_caller.serial+1;next.device=cleared.device;next.archive_before=cleared.archives;next.retained_owner=entry->scene;
+        next.request_sequence=entry->return_sequence;next.prelude_sequence=entry->background_sequence;next.prelude=entry->background;
+        next.screen_effects_process=entry->process;next.word_77618=0;next.last_pc=0x26614;
+        next.backdrop_before=next.backdrop_after=state_->loading_backdrop.revision;
+        try{next.control=std::make_shared<const NativeSceneCallerStep>(entry->background_control);}
+        catch(const std::exception& ex){error=ex.what();return false;}
+        state_->loading_process.state_=cleared;state_->loading_caller=next;out=next;
+        std::printf("SOURCE_RETAINED_BACKGROUND_GATE serial=%llu process=%llu scene=%u mode=%u source26608=1 source26610=1 gate=0 word77618=0 archive_opened=0 awaiting=26084\n",
+            static_cast<unsigned long long>(next.serial),static_cast<unsigned long long>(entry->process),entry->scene,mode);
+        error.clear();return true;
+    };
+    if(mode==13){
+        const auto* r=world.source_story_menu_entry();
+        if(r&&r->prefix_returned&&!r->background_returned)return commit(r);
+    }else if(mode==6){
+        const auto* r=world.source_load_menu_entry();
+        if(r&&r->entry.call&&r->entry.call->operation==NativeLoadMenuEntryOperation::Background&&r->entry.call->pc==0x268a4)return commit(r);
+    }
+    error="No active retained26734 caller";return false;
+}
+bool RendererD3D11::finish_source_retained_background_caller(const NativeColdSceneContext& world,unsigned mode,NativeLoadingCallerSnapshot& out,std::string& error){
+    const auto commit=[&](const auto* entry){
+        if(!state_||!device_healthy()||!entry||entry->failed||!entry->background_gate_returned||!entry->background_reuse_returned||!entry->background_fade_returned||
+           !entry->background_control.cursor.completed||entry->background_control.call||entry->background_caller.serial!=state_->loading_caller.serial||
+           state_->loading_caller.prelude.input.current_mode!=mode||entry->scene!=world.scene_reference_owner()||state_->loading_caller.retained_owner!=entry->scene||state_->loading_caller.completed||
+           !state_->loading_process.snapshot().gate_known||state_->loading_process.snapshot().gate_79190||state_->source_pending_frame||state_->frame_open){
+            error="Retained background return needs actual26624 fade and completed264F4 on the same caller";return false;
+        }
+        auto next=state_->loading_caller;
+        try{next.control=std::make_shared<const NativeSceneCallerStep>(entry->background_control);}
+        catch(const std::exception& ex){error=ex.what();return false;}
+        next.completed=true;next.last_pc=0x2662c;state_->loading_caller=next;out=next;
+        error.clear();return true;
+    };
+    if(mode==6)return commit(world.source_load_menu_entry());
+    if(mode==13)return commit(world.source_story_menu_entry());
+    error="Invalid retained26734 caller";return false;
+}
+bool RendererD3D11::wait_source_load_menu_vblank(const std::filesystem::path& gam,const NativeColdSceneContext& world,
+    const NativeLoadMenuEntryCall& call,std::uint64_t sequence,NativeTitleVblankReceipt& out,std::string& error){
+    const auto* entry=world.source_load_menu_entry();
+    if(!state_||!device_healthy()||!entry||!entry->background_returned||!entry->menu_returned||!entry->pictures_returned||entry->failed||
+       !entry->entry.call||&call!=&*entry->entry.call||call.operation!=NativeLoadMenuEntryOperation::VSync||
+       (call.pc!=0x268bc&&call.pc!=0x268cc)||call.target!=0x5b5f8||call.argument_count!=1||call.arguments[0]||
+       out.returned||!sequence||!state_->swap_chain||state_->source_pending_frame||state_->frame_open||state_->loading_scene_lease.current()||
+       entry->scene!=world.scene_reference_owner()||!state_->loading_caller.completed||state_->loading_caller.serial!=entry->background_caller.serial||
+       state_->loading_caller.prelude.input.current_mode!=6||state_->loading_caller.retained_owner!=entry->scene||state_->source_host_vblank_waits==UINT64_MAX){
+        error="Load menu wait needs actual26864 VSync0 on same returned retained background/menu/pictures";return false;
+    }
+    return wait_source_retained_menu_vblank(gam,entry->process,entry->scene,call.invocation,call.pc,sequence,out,error);
+}
+bool RendererD3D11::wait_source_story_menu_vblank(const std::filesystem::path& gam,const NativeColdSceneContext& world,
+    std::uint64_t sequence,NativeTitleVblankReceipt& out,std::string& error){
+    const auto* r=world.source_story_menu_entry();
+    if(!state_||!device_healthy()||!r||!r->pictures_returned||!r->background_returned||r->failed||
+       out.returned||!sequence||!state_->swap_chain||state_->source_pending_frame||state_->frame_open||state_->loading_scene_lease.current()||
+       r->scene!=world.scene_reference_owner()||!state_->loading_caller.completed||state_->loading_caller.serial!=r->background_caller.serial||
+       state_->loading_caller.prelude.input.current_mode!=13||state_->loading_caller.retained_owner!=r->scene||state_->source_host_vblank_waits==UINT64_MAX){
+        error="26994 needs actual returned story background and25D18";return false;}
+    return wait_source_retained_menu_vblank(gam,r->process,r->scene,r->return_sequence,0x26994,sequence,out,error);
+}
+bool RendererD3D11::wait_source_retained_menu_vblank(const std::filesystem::path& gam,std::uint64_t process,std::uint32_t scene,
+    std::uint64_t invocation,std::uint32_t pc,std::uint64_t sequence,NativeTitleVblankReceipt& out,std::string& error){
+    const auto* clock=source_presentation_clock();NativeGraphicsFirstFrameProfile source;
+    if(!clock||!clock->initialized||!prepare_native_graphics_first_frame(gam,source,error)||!complete_source_draw_sync(error))return false;
+    NativeTitleVblankReceipt receipt;receipt.process=process;receipt.scene=scene;receipt.invocation=invocation;
+    receipt.sequence=sequence;receipt.device=state_->source_sdk.snapshot().device_identity;receipt.source_call=pc;receipt.caller_return=pc+8;
+    receipt.engine_counter_before=clock->counter_78afc;receipt.host_events_before=state_->source_host_vblank_waits;receipt.fence=state_->source_sdk.snapshot().fence_sequence;
+    if(!wait_native_output_blank(state_->swap_chain.get(),state_->device.get(),receipt.host_wait_ns,error)||!device_healthy())return false;
+    ++state_->source_host_vblank_waits;state_->source_host_vblank_last_ns=receipt.host_wait_ns;
+    receipt.host_events_after=state_->source_host_vblank_waits;receipt.engine_counter_after=source_presentation_clock()->counter_78afc;
+    receipt.returned=receipt.host_output_observed=true;out=receipt;
+    std::printf("SOURCE_LOAD_MENU_VBLANK process=%llu scene=%llu call=%X return=%X sequence=%llu host_before=%llu host_after=%llu counter_before=%u counter_after=%u Windows_output_adapter=1 source_return_known=0 game_frame_added=0\n",
+        static_cast<unsigned long long>(receipt.process),static_cast<unsigned long long>(receipt.scene),pc,receipt.caller_return,static_cast<unsigned long long>(sequence),
+        static_cast<unsigned long long>(receipt.host_events_before),static_cast<unsigned long long>(receipt.host_events_after),receipt.engine_counter_before,receipt.engine_counter_after);
+    error.clear();return true;
+}
+bool RendererD3D11::wait_source_title_vblank(const std::filesystem::path& gam,const NativeColdSceneContext& world,
+    std::uint64_t process,std::uint64_t sequence,const NativeTitleEntryCall& call,NativeTitleVblankReceipt& out,std::string& error){
+    if(!state_||!device_healthy()||!process||!sequence||out.returned||!state_->swap_chain||
+       state_->source_pending_frame||state_->frame_open||state_->loading_scene_lease.current()||
+       call.operation!=NativeTitleEntryOperation::VSync||call.pc!=0x264d0||call.target!=0x5b5f8||call.argument_count!=1||call.arguments[0]){
+        error="Title264D0 wait requires exact unused-return nativeVSync0 and idle owners";return false;}
+    const auto& caller=state_->loading_caller;const auto* finished=world.finished();const auto* order=world.source_entry_order();
+    const auto* clock=source_presentation_clock();
+    if(!caller.completed||caller.prelude.input.current_mode!=2||!caller.title_policy_known||caller.title_policy_7944c||
+       call.invocation!=caller.request_sequence||world.scene_reference_owner()!=caller.title_scene_owner||caller.screen_effects_process!=process||
+       !finished||!finished->returned||finished->mode!=2||!order||!order->original_caller_complete||order->process!=process||
+       !clock||!clock->initialized||state_->source_host_vblank_waits==UINT64_MAX){
+        error="Title VBlank lost actual current scene/process/callback provenance";return false;}
+    NativeGraphicsFirstFrameProfile source;if(!prepare_native_graphics_first_frame(gam,source,error)||!complete_source_draw_sync(error))return false;
+    NativeTitleVblankReceipt receipt;receipt.process=process;receipt.scene=caller.title_scene_owner;receipt.invocation=call.invocation;
+    receipt.sequence=sequence;receipt.device=state_->source_sdk.snapshot().device_identity;receipt.source_call=call.pc;receipt.caller_return=0x264d8;
+    receipt.engine_counter_before=clock->counter_78afc;receipt.host_events_before=state_->source_host_vblank_waits;receipt.fence=state_->source_sdk.snapshot().fence_sequence;
+    // Actual native platform operation,shared with1150C. No Present, source
+    // game frame, SDK70A94/HSYNC value or53EC0 callback is fabricated here.
+    if(!wait_native_output_blank(state_->swap_chain.get(),state_->device.get(),receipt.host_wait_ns,error)||!device_healthy())return false;
+    ++state_->source_host_vblank_waits;state_->source_host_vblank_last_ns=receipt.host_wait_ns;
+    receipt.host_events_after=state_->source_host_vblank_waits;receipt.engine_counter_after=source_presentation_clock()->counter_78afc;
+    receipt.returned=receipt.host_output_observed=true;out=receipt;
+    std::printf("SOURCE_TITLE_VBLANK process=%llu scene=%llu sequence=%llu call=264D0 target=5B5F8 return=264D8 host_wait_ns=%llu host_before=%llu host_after=%llu counter_before=%u counter_after=%u Windows_output_adapter=1 return_value_known=0 whole_SDK_clock_proven=0 game_frame_added=0\n",
+        static_cast<unsigned long long>(process),static_cast<unsigned long long>(receipt.scene),static_cast<unsigned long long>(sequence),
+        static_cast<unsigned long long>(receipt.host_wait_ns),static_cast<unsigned long long>(receipt.host_events_before),static_cast<unsigned long long>(receipt.host_events_after),receipt.engine_counter_before,receipt.engine_counter_after);
+    error.clear();return true;
+}
+bool RendererD3D11::upload_source_menu_palette(const NativeColdSceneContext& world,const NativeMenuPaletteUpload& upload,
+    TpsxImage& image,OwnedNativeTpsxGpuImage& gpu,NativeMenuPaletteUploadReceipt& out,std::string& error){
+    const auto* menu=world.source_menu_palette_frame();const auto* cpu=world.source_cpu_frame();
+    if(!state_||!device_healthy()||state_->frame_open||state_->source_draw_failed||state_->source_game_frame_failed||!state_->source_pending_frame||
+       !menu||!menu->prepared||menu->failed||menu->returned||menu->completed>=menu->caller.count||&upload!=&menu->uploads[menu->completed]||
+       !cpu||menu->ordinal!=cpu->ordinal||menu->scene!=cpu->scene_owner||!world.source_texture_gpu()||gpu.snapshot().identity!=world.source_texture_gpu()->snapshot().identity||
+       !tpsx_image_matches(gpu,image)||out.returned){error="12AB4 upload needs actual pending same menu/atlas owner";return false;}
+    auto& s=*state_;auto& pending=*s.source_pending_frame;
+    if(!pending.state.menu_required||pending.state.menu_returned||pending.state.cpu_ordinal!=menu->ordinal||pending.state.scene_owner!=menu->scene||
+       pending.state.fence!=s.source_sdk.snapshot().fence_sequence||s.source_sdk.snapshot().fence_sequence==UINT64_MAX||upload.skipped||!upload.returned){error="12AB4 pending prefix/leaf return differs";return false;}
+    try{
+        std::array<std::uint8_t,128> queue;if(!native_graphics_quiescent_queue_state(s.source_sdk.snapshot(),queue,error))return false;
+        NativePalettedImageUpload transfer;transfer.call_pc=0x12c30;transfer.source=upload.direct?upload.palette:0;transfer.rectangle=upload.rectangle;transfer.words.assign(upload.words.begin(),upload.words.end());
+        std::vector<NativePalettedImageUpload> transfers;transfers.push_back(std::move(transfer));TpsxImage atlas;OwnedNativeTpsxGpuImage resident;
+        if(!compose_native_paletted_uploads(image,transfers,atlas,error)||!upload_tpsx_image(atlas,resident,error))return false;
+        std::vector<std::uint8_t> actualBytes,actualKnown;auto expectedKnown=atlas.page_known;if(expectedKnown.empty())expectedKnown.assign(atlas.page.size(),1);
+        if(!readback_tpsx_image(resident,actualBytes,actualKnown,error)||actualBytes!=atlas.page||actualKnown!=expectedKnown){if(error.empty())error="12AB4 atlas bytes/knownness differ";return false;}
+        std::vector<std::uint8_t> expected;if(!readback_native_rgba(s.device.get(),s.context.get(),s.source_surface.get(),1024,512,expected,error))return false;
+        const auto& r=upload.rectangle;std::array<std::uint8_t,1024> rgba{};
+        for(unsigned j=0;j<256;++j){const auto word=upload.words[j];for(unsigned c=0;c<3;++c)rgba[4*j+c]=std::uint8_t(((((word>>(5*c))&31)*527)+23)>>6);rgba[4*j+3]=255;}
+        D3D11_TEXTURE2D_DESC td{};td.Width=r[2];td.Height=r[3];td.MipLevels=td.ArraySize=1;td.Format=DXGI_FORMAT_R8G8B8A8_UNORM;td.SampleDesc.Count=1;td.Usage=D3D11_USAGE_DEFAULT;
+        D3D11_SUBRESOURCE_DATA initial{};initial.pSysMem=rgba.data();initial.SysMemPitch=1024;ComPtr<ID3D11Texture2D> texture;ComPtr<ID3D11Query> fence;D3D11_QUERY_DESC q{};q.Query=D3D11_QUERY_EVENT;
+        auto hr=s.device->CreateTexture2D(&td,&initial,texture.put());if(SUCCEEDED(hr))hr=s.device->CreateQuery(&q,fence.put());
+        if(FAILED(hr)){error=hresult_error("12AB4 native LoadImage preparation",hr,s.device.get());return false;}
+        if(!s.source_completion.prepare(s.device.get(),s.context.get(),error))return false;
+        auto known=s.source_pixel_known,stp=s.source_pixel_stp;
+        for(unsigned x=0;x<256;++x){const auto dst=r[1]*1024+r[0]+x;std::memcpy(expected.data()+4*dst,rgba.data()+4*x,4);known.set(dst);stp[dst]=(upload.words[x]&0x8000)!=0;}
+        s.source_draw_failed=true;s.context->ClearState();s.context->CopySubresourceRegion(s.source_surface.get(),0,r[0],r[1],0,texture.get(),0,nullptr);
+        if(!s.source_completion.complete(s.device.get(),s.context.get(),fence.get(),error))return false;
+        std::vector<std::uint8_t> actual;if(!readback_native_rgba(s.device.get(),s.context.get(),s.source_surface.get(),1024,512,actual,error)||actual!=expected){if(error.empty())error="12AB4 physical VRAM or untouched pixels differ";return false;}
+        auto sdk=s.source_sdk.snapshot();++sdk.fence_sequence;sdk.source_known_pixels=unsigned(known.count());
+        NativeMenuPaletteUploadReceipt receipt;receipt.returned=true;receipt.device=sdk.device_identity;receipt.fence=sdk.fence_sequence;receipt.words=256;
+        image=std::move(atlas);gpu=std::move(resident);s.source_sdk.state_=std::move(sdk);s.source_pixel_known=known;s.source_pixel_stp=stp;
+        pending.state.fence=receipt.fence;s.source_draw_failed=false;out=receipt;
+        std::printf("SOURCE_MENU12AB4 ordinal=%llu slot=%u strength=%u direct=%u x=%u y=%u words=256 fence=%llu VRAM_readback=1 atlas_readback=1 untouched_pixels=1 VBlank_waits=0\n",
+            static_cast<unsigned long long>(menu->ordinal),upload.slot,upload.strength,unsigned(upload.direct),unsigned(r[0]),unsigned(r[1]),static_cast<unsigned long long>(receipt.fence));
+        error.clear();return true;
+    }catch(const std::exception& ex){error=std::string("Menu12AB4 native image: ")+ex.what();return false;}
+}
+bool RendererD3D11::acknowledge_source_menu_palette(const NativeColdSceneContext& world,std::string& error){
+    const auto* menu=world.source_menu_palette_frame();
+    if(!state_||!device_healthy()||!state_->source_pending_frame||!menu||!menu->prepared||menu->failed||!menu->returned||menu->completed!=menu->caller.count){error="12C50 return needs its actual current menu children";return false;}
+    auto& pending=state_->source_pending_frame->state;
+    if(!pending.menu_required||pending.cpu_ordinal!=menu->ordinal||pending.scene_owner!=menu->scene){error="12C50 return belongs to another prefix";return false;}
+    if(pending.menu_returned){error.clear();return true;}
+    if(pending.fence!=state_->source_sdk.snapshot().fence_sequence){error="12C50 last fence differs from current prefix";return false;}
+    if(menu->completed){const auto& last=menu->receipts[menu->completed-1];if(!last.returned||last.device!=state_->source_sdk.snapshot().device_identity||last.fence!=pending.fence){error="12C50 lacks actual last LoadImage return";return false;}}
+    pending.menu_returned=true;error.clear();return true;
+}
+bool RendererD3D11::load_source_image_1183c(const NativePalettedImageProfile& profile,const std::filesystem::path& archive,
+    const NativeTitlePictureCall& call,std::uint64_t sequence,OwnedFrontEndHeap& heap,NativeTitleProcessState& title,
+    TpsxImage& image,OwnedNativeTpsxGpuImage& gpu,NativePalettedImageSnapshot& out,std::string& error){
+    if(!state_||!device_healthy()||!title.known||!title.logo_prepared||sequence<=title.sequence||
+       !state_->source_surface||!state_->source_sdk.snapshot().full_startup_completed||state_->loading_scene_lease.current()||
+       state_->source_pending_frame||state_->source_image_uploads==UINT64_MAX){error="Title1183C needs current private idle image/process owners";return false;}
+    auto& s=*state_;const auto& caller=s.loading_caller;const auto loading=source_loading_process();
+    if(!caller.completed||!caller.control_tail_connected||caller.prelude.input.current_mode!=2||!caller.title_policy_known||caller.title_policy_7944c||
+       caller.title_scene_owner!=title.logo_scene||caller.screen_effects_process!=title.process||!loading.gate_known||loading.gate_79190||
+       loading.pending_IRQ_opportunities||!loading.IRQ_history_completed||!tpsx_image_matches(gpu,image)){
+        error="Title1183C lost actual mode2 scene/atlas/loading provenance";return false;}
+    const std::filesystem::path filename=call.filename;
+    if(filename.empty()||filename.filename()!=filename||filename.extension()!=L".IMG"){error="Title1183C basename invalid";return false;}
+    try{
+        const auto& a=call.arguments;const auto width=std::int16_t(a[2]),height=std::int16_t(a[3]);
+        if(width<=0||height<=0||(a[1]!=16&&a[1]!=256)){error="Title1183C read extent invalid";return false;}
+        const auto count=2ull*a[1]+std::uint64_t(width)*height/(a[1]==256?1:2);
+        if(count>16*1024*1024){error="Title1183C read exceeds native asset bound";return false;}
+        std::ifstream file(archive/filename,std::ios::binary);if(!file){error="Title1183C IMG unavailable: "+call.filename;return false;}
+        std::vector<std::uint8_t> bytes(std::size_t(count),0);file.read(reinterpret_cast<char*>(bytes.data()),std::streamsize(count));
+        if(file.gcount()!=std::streamsize(count)){error="Title1183C exact read unavailable";return false;}
+        NativePalettedImagePlan plan;if(!plan_native_paletted_image(profile,call,sequence,bytes,heap,title,plan,error))return false;
+        if(s.source_sdk.snapshot().fence_sequence>UINT64_MAX-plan.uploads.size()){error="1183C fence exhausted";return false;}
+        TpsxImage atlas;OwnedNativeTpsxGpuImage resident;
+        if(!compose_native_paletted_image(image,plan,atlas,error)||!upload_tpsx_image(atlas,resident,error))return false;
+        std::vector<std::uint8_t> actualBytes,actualKnown;auto expectedKnown=atlas.page_known;if(expectedKnown.empty())expectedKnown.assign(atlas.page.size(),1);
+        if(!readback_tpsx_image(resident,actualBytes,actualKnown,error)||actualBytes!=atlas.page||actualKnown!=expectedKnown){if(error.empty())error="1183C actual atlas bytes/knownness differ";return false;}
+        std::vector<std::uint8_t> expected;if(!readback_source_surface(expected,error))return false;
+        auto known=s.source_pixel_known,stp=s.source_pixel_stp;
+        for(const auto& upload:plan.uploads){const auto& r=upload.rectangle;
+            std::vector<std::uint8_t> rgba(upload.words.size()*4);
+            for(unsigned j=0;j<upload.words.size();++j){const auto word=upload.words[j];for(unsigned c=0;c<3;++c)rgba[4*j+c]=std::uint8_t(((((word>>(5*c))&31)*527)+23)>>6);rgba[4*j+3]=255;}
+            D3D11_TEXTURE2D_DESC td{};td.Width=r[2];td.Height=r[3];td.MipLevels=td.ArraySize=1;td.Format=DXGI_FORMAT_R8G8B8A8_UNORM;td.SampleDesc.Count=1;td.Usage=D3D11_USAGE_DEFAULT;
+            D3D11_SUBRESOURCE_DATA initial{};initial.pSysMem=rgba.data();initial.SysMemPitch=r[2]*4;ComPtr<ID3D11Texture2D> transfer;ComPtr<ID3D11Query> fence;D3D11_QUERY_DESC q{};q.Query=D3D11_QUERY_EVENT;
+            auto hr=s.device->CreateTexture2D(&td,&initial,transfer.put());if(SUCCEEDED(hr))hr=s.device->CreateQuery(&q,fence.put());
+            if(FAILED(hr)){error=hresult_error("1183C native LoadImage preparation",hr,s.device.get());return false;}
+            if(!complete_source_draw_sync(error)||!s.source_completion.prepare(s.device.get(),s.context.get(),error))return false;
+            s.source_draw_failed=true;s.context->ClearState();s.context->CopySubresourceRegion(s.source_surface.get(),0,r[0],r[1],0,transfer.get(),0,nullptr);
+            if(!s.source_completion.complete(s.device.get(),s.context.get(),fence.get(),error))return false;
+            s.source_draw_failed=false;if(!complete_source_draw_sync(error))return false;
+            for(unsigned y=0;y<r[3];++y)for(unsigned x=0;x<r[2];++x){const auto src=y*r[2]+x,dst=(r[1]+y)*1024+r[0]+x;std::memcpy(expected.data()+4*dst,rgba.data()+4*src,4);known.set(dst);stp[dst]=(upload.words[src]&0x8000)!=0;}
+        }
+        std::vector<std::uint8_t> actual;if(!readback_native_rgba(s.device.get(),s.context.get(),s.source_surface.get(),1024,512,actual,error)||actual!=expected){s.source_draw_failed=true;if(error.empty())error="1183C physical VRAM or untouched pixels differ";return false;}
+        file.close();if(file.fail()){error="1183C file close failed after GPU return";return false;}
+        auto sdk=s.source_sdk.snapshot();sdk.fence_sequence+=plan.uploads.size();sdk.source_known_pixels=unsigned(known.count());
+        auto receipt=plan.receipt;receipt.device=sdk.device_identity;receipt.fence=sdk.fence_sequence;receipt.returned=receipt.gpu_published=receipt.atlas_published=true;
+        plan.title_after.sequence=sequence+1;heap=std::move(plan.heap_after);title=std::move(plan.title_after);image=std::move(atlas);gpu=std::move(resident);
+        s.source_sdk.state_=std::move(sdk);s.source_pixel_known=known;s.source_pixel_stp=stp;++s.source_image_uploads;out=receipt;
+        std::printf("SOURCE_IMAGE1183C filename=%s pc=%X mode=%u palette=%u scratch=%u allocate=%u pixel_bytes=%u uploads=%u rewind=%u heap_after=%u return=%u palette_global=%X sequence=%llu fence=%llu VRAM_readback=1 atlas_readback=1 untouched_pixels=1 VBlank_waits=0\n",
+            call.filename.c_str(),call.pc,receipt.processing,receipt.palette_entries,receipt.scratch,receipt.allocation_bytes,receipt.pixel_read_bytes,receipt.uploads,
+            receipt.rewind_argument,receipt.heap_after,receipt.return_value,receipt.palette_global,static_cast<unsigned long long>(receipt.sequence),static_cast<unsigned long long>(receipt.fence));
+        error.clear();return true;
+    }catch(const std::exception& ex){error=std::string("1183C native image: ")+ex.what();return false;}
+}
 bool RendererD3D11::consume_source_loading_producer(NativeLoadingProducer producer,const std::vector<NativeLoadingProcessWrite>& writes,std::string& error){
     if(!state_||!state_->source_sdk.snapshot().prefix_ready){error.clear();return true;}
     if(writes.empty()){error="Actual loading producer lacks its shared-word writes";return false;}
@@ -1188,7 +1642,27 @@ bool RendererD3D11::boot_source_graphics_layout(const std::filesystem::path& gam
     if(!state_||!device_healthy()||state_->frame_open||!state_->meshes.empty()){error="Cold source layout requires a healthy renderer before its first scene/frame";return false;}
     NativeGraphicsColdLayoutProfile profile;if(!prepare_native_graphics_cold_layout(gam,profile,error))return false;
     if(!initialize_native_graphics_live_layout(profile,state_->source_sdk.snapshot(),state_->source_layout,error))return false;
-    state_->source_colour_profile=profile.colour();return true;
+    state_->source_colour_profile=profile.colour();
+    //106A8->111CC(77808) just read these actual permanent data bytes. Keep
+    // their process owner when later scene colour calls change the draw bank.
+    const auto& bytes=state_->source_layout.snapshot().layout.bytes;
+    state_->source_clear_rgb_77808={bytes[0xa1],bytes[0xa2],bytes[0xa3]};
+    state_->source_clear_rgb_known=true;return true;
+}
+bool RendererD3D11::reset_source_background_colour_111cc(NativeGraphicsColourPlan& out,std::string& error){
+    if(!state_||!device_healthy()||!state_->source_layout.snapshot().initialized||!state_->source_clear_rgb_known||
+       state_->frame_open||state_->source_pending_frame||!require_source_loading_disabled_for_scene_entry(error)){
+        if(error.empty())error="111CC requires current quiescent shared graphics and owned77808 bytes";
+        return false;
+    }
+    NativeGraphicsColourInput input;const auto& bank=state_->source_layout.snapshot();
+    input.before=bank.layout;input.pointer=bank.colour_pointer;input.pointer_known=bank.colour_pointer_known;
+    input.argument=0x77808;input.argument_known=true;input.source=state_->source_clear_rgb_77808;input.source_known.set();
+    NativeGraphicsColourPlan plan;
+    if(!plan_native_graphics_colour(state_->source_colour_profile,input,plan,error))return false;
+    auto staged=state_->source_layout;
+    if(!commit_native_graphics_colour_journal(state_->source_colour_profile,plan.writes,staged,error))return false;
+    out=std::move(plan);state_->source_layout=std::move(staged);error.clear();return true;
 }
 const NativeGraphicsLiveLayoutSnapshot* RendererD3D11::source_graphics_layout()const noexcept{
     return state_&&state_->source_layout.snapshot().initialized?&state_->source_layout.snapshot():nullptr;
@@ -1474,6 +1948,13 @@ bool RendererD3D11::validate_source_packet_frame(const NativeGraphicsPacketFrame
     const auto& order=state_->source_ordering.snapshot();const auto& sdk=state_->source_sdk.snapshot();const auto* storage=world.source_packet_storage();
     if(frame.window_sequence_&&(!world.source_window_text_frame()||world.source_window_text_frame()->sequence!=frame.window_sequence_)){error="Prepared window packet phase is stale";return false;}
     if(!storage||frame.device_!=sdk.device_identity||frame.fence_!=sdk.fence_sequence||frame.ordering_revision_!=order.revision||frame.layout_revision_!=state_->source_layout.snapshot().revision||frame.storage_revision_!=storage->revision||frame.scene_.owner!=current.owner||frame.scene_.heap_generation!=current.heap_generation||frame.scene_.allocation_sequence!=current.allocation_sequence||frame.scene_.bases!=current.bases||order.scene_owner!=current.owner||frame.scene_.scene_gate!=current.scene_gate||frame.scene_.flags!=current.flags||frame.scene_.cutoff!=current.cutoff){error="Prepared packet frame is stale after scene/process/storage publication";return false;}
+    if(frame.ui_completed_){const auto* ui=world.source_game_over_frame();const auto* cpu=world.source_cpu_frame();const auto* font=world.source_font_frame();
+        if(!ui||ui->failed||!ui->effects_returned||!ui->cpu_published||ui->return_value||!cpu||!cpu->ui_prefix||!cpu->published||!font||
+           ui->ordinal!=frame.cpu_ordinal_||ui->sequence!=frame.cpu_publication_sequence_||cpu->ordinal!=ui->ordinal||cpu->publication_sequence!=ui->sequence||
+           font->cpu_ordinal!=ui->ordinal||font->sequence!=frame.font_sequence_||world.actor_pools()||frame.completed_pool_revision_||
+           !ui->image.gpu_published||ui->image.device!=sdk.device_identity||ui->image.fence!=state_->source_image.fence||ui->image.sequence!=state_->source_image.sequence||
+           ui->image.rectangle!=std::array<std::uint16_t,4>{512,256,512,256}){error="Completed UI packets lack actual same-frame control/font/image/lifetime";return false;}
+    }
     if(frame.completed_pool_revision_){const auto* cpu=world.source_cpu_frame();const auto* font=world.source_font_frame();const auto* phase=world.actor_frame_prefix();
         if(!cpu||!font||!cpu->published||cpu->ordinal!=frame.cpu_ordinal_||cpu->publication_sequence!=frame.cpu_publication_sequence_||cpu->geometry_pool_revision!=frame.geometry_pool_revision_||cpu->geometry_particle_revision!=frame.geometry_particle_revision_||font->sequence!=frame.font_sequence_||font->cpu_ordinal!=cpu->ordinal||!world.actor_pools()||world.actor_pools()->last_sequence!=frame.completed_pool_revision_||!phase||phase->active||phase->next_source_pc!=0x27748){error="Completed packet snapshot is stale after its actual CPU/font/actor phase";return false;}}
     if(frame.model_pool_revision_&&(!world.actor_pools()||world.actor_pools()->last_sequence!=frame.model_pool_revision_)){error="Prepared normal-model frame is stale after actor pool publication";return false;}
@@ -1488,15 +1969,18 @@ bool RendererD3D11::render_source_packet_candidate(const NativeGraphicsPacketFra
     return render_source_packet_candidate_impl(frame,&world,out,error);
 }
 bool RendererD3D11::render_source_packet_candidate_impl(const NativeGraphicsPacketFrame& frame,const NativeColdSceneContext* world,OwnedNativePacketDraw& out,std::string& error){
+    if(state_&&state_->source_pending_frame&&state_->source_pending_frame->state.menu_required&&!state_->source_pending_frame->state.menu_returned){error="Packet draw needs actual current12C50 menu return";return false;}
     const bool loading=bool(frame.loading_packets_);
+    if(world&&world->finished()&&world->finished()->mode==8&&!frame.ui_completed_){error="Mode8 packet draw requires completed279D0/2516C/font UI role";return false;}
     const auto validate=[&]{return loading?(!world&&frame.loading_font_&&validate_source_loading_packets(*frame.loading_packets_,error)):(world&&validate_source_packet_frame(frame,*world,error));};
     if(!validate())return false;
-    if(const auto* cpu=world?world->source_cpu_frame():nullptr;cpu&&cpu->hud_glyphs&&(!frame.completed_pool_revision_||!frame.font_sequence_)){error="HUD packet candidate needs completed same-frame55B84 font upload/provenance";return false;}
+    if(const auto* cpu=world?world->source_cpu_frame():nullptr;cpu&&cpu->hud_glyphs&&(!(frame.completed_pool_revision_||frame.ui_completed_)||!frame.font_sequence_)){error="HUD packet candidate needs completed same-frame55B84 font upload/provenance";return false;}
     if(frame.pending_window_packets_){error="Packet candidate needs remaining source window prompt/choice packets";return false;}
     if(state_->frame_open||state_->feature<D3D_FEATURE_LEVEL_11_0||frame.near_pending_||frame.pending_texture_resources_){error="Packet candidate requires idle FL11 device and completed near/resource producer paths";return false;}
     const auto* pending=source_game_frame_pending();
-    if(!loading&&!pending&&state_->source_game_frame.split_phase&&state_->source_game_frame.cpu_ordinal==frame.cpu_ordinal_&&frame.completed_pool_revision_){error="Source GPU already completed this presentation;read its framebuffer instead of rebuilding1150C";return false;}
-    if(pending&&(pending->cpu_ordinal!=frame.cpu_ordinal_||pending->scene_owner!=frame.scene_.owner||!frame.completed_pool_revision_||frame.font_sequence_<=pending->font_before)){error="Pending native frame requires its subsequent same-frame55B84 font publication";return false;}
+    if(frame.ui_completed_&&!pending){error="UI draw requires its actual1150C prefix before55B84";return false;}
+    if(!loading&&!pending&&state_->source_game_frame.split_phase&&state_->source_game_frame.cpu_ordinal==frame.cpu_ordinal_&&(frame.completed_pool_revision_||frame.ui_completed_)){error="Source GPU already completed this presentation;read its framebuffer instead of rebuilding1150C";return false;}
+    if(pending&&(pending->cpu_ordinal!=frame.cpu_ordinal_||pending->scene_owner!=frame.scene_.owner||!(frame.completed_pool_revision_||frame.ui_completed_)||frame.font_sequence_<=pending->font_before)){error="Pending native frame requires its subsequent same-frame55B84 font publication";return false;}
     NativePacketDrawPlan plan;if(!plan_native_packet_draws(frame.gam_,frame.begin_.after,frame.storage_.snapshot(),frame.layout_,frame.sdk_,frame.draw_,plan,error,pending!=nullptr||loading))return false;
     const auto image=frame.image_.state_;const auto reflectionBitmap=frame.reflection_bitmap_.state_;const auto reflectionPalette=frame.reflection_palette_.state_;
     const auto reflects=[](const NativePacketDrawOp& op){return op.textured&&(op.state[3]&0x19fu)==0x1fu&&op.clut==0x503c;};
@@ -1519,6 +2003,36 @@ bool RendererD3D11::render_source_packet_candidate_impl(const NativeGraphicsPack
         if(!cpu||!cpu->book_checked||cpu->book_skipped||cpu->book_quads!=frame.book_commands_.size()){error="Book texture route lacks actual155F8 packet provenance";return false;}
         for(const auto& op:plan.operations)if(bookPalette(op)&&(!op.textured||op.semi||op.raw||op.vertex_count!=6||((op.state[3]>>7)&3)!=1||
            (op.clut!=0x3ff0&&op.clut!=0x7ff0&&op.clut!=0x7fe0))){error="Book packet texture differs from recovered155F8";return false;}
+    }
+    const auto* ui=frame.ui_completed_&&world?world->source_game_over_frame():nullptr;
+    const auto picture=[&](const NativePacketDrawOp& op){return ui&&std::find(ui->picture_commands.begin(),ui->picture_commands.end(),op.source_address)!=ui->picture_commands.end();};
+    unsigned pictureCount=0;
+    for(const auto& op:plan.operations)if(picture(op)){
+        const unsigned x=(op.state[3]&15u)*64,y=((op.state[3]>>4)&1u)*256;
+        if(!op.textured||op.semi||op.raw||op.vertex_count!=6||op.clut||((op.state[3]>>7)&3)!=2||x<512||x+64>1024||y!=256){error="Game Over picture differs from exact16-bit11D4C strips";return false;}
+        ++pictureCount;
+    }
+    if(ui&&(pictureCount!=8||pictureCount!=ui->picture_strips)){error="Game Over picture source packet provenance incomplete";return false;}
+    // Every admitted UI primitive writes only the left framebuffers. The
+    // loaded IMG on the right remains a disjoint original VRAM source.
+    if(ui)for(const auto& op:plan.operations){
+        if(op.kind==NativePacketDrawOp::Fill){
+            const auto& r=op.rectangle;
+            if(op.source_address<NativeGraphicsLayoutState::base||op.source_address>=NativeGraphicsLayoutState::base+0x170||
+               r[0]+r[2]>512||r[1]+r[3]>512){error="UI draw-env clear escaped its actual left framebuffer";return false;}
+            continue;
+        }
+        if(op.kind==NativePacketDrawOp::Copy){
+            // Actual592A8 SDK service packet6FC70 carries the immutable
+            // two-pixel self-copy at0,0. It precedes every DMA list and
+            // cannot touch the disjoint11C44 image at512,256.
+            if(op.source_address!=0x6fc74||op.rectangle!=std::array<unsigned,6>{0,0,0,0,2,1}){
+                error="UI copy differs from actual SDK service6FC74; source="+std::to_string(op.source_address);return false;
+            }
+            continue;
+        }
+        if(op.kind!=NativePacketDrawOp::Primitive){error="UI frame contains uncomposed image writer";return false;}
+        if((op.state[1]&1023u)>=512||((op.state[1]>>10)&1023u)>=512){error="UI draw environment would escape actual left framebuffers";return false;}
     }
     unsigned feedbackCount=0;
     for(const auto& op:plan.operations)if(feedback(op)){
@@ -1554,7 +2068,7 @@ bool RendererD3D11::render_source_packet_candidate_impl(const NativeGraphicsPack
             }
         }
     }
-    bool needsScene=false,needsReflection=false;for(const auto& op:plan.operations)if(op.textured){if(fontCommand(op)&&!fontPalette(op)){error="Original glyph packet lacks its current actual font palette capability";return false;}if(feedback(op))continue;if(reflects(op))needsReflection=true;else needsScene=true;}
+    bool needsScene=false,needsReflection=false;for(const auto& op:plan.operations)if(op.textured){if(fontCommand(op)&&!fontPalette(op)){error="Original glyph packet lacks its current actual font palette capability";return false;}if(feedback(op)||picture(op))continue;if(reflects(op))needsReflection=true;else needsScene=true;}
     if(needsScene&&(!image||image->device.get()!=state_->device.get())){error="Packet textures require same scene/device TPSX capability";return false;}
     if(needsReflection&&(!frame.reflection_resources_ready()||!reflectionBitmap||!reflectionPalette)){error="Packet reflection requires actual current2309C source bitmap/palette capability";return false;}
     auto& s=*state_;
@@ -1607,7 +2121,7 @@ bool RendererD3D11::render_source_packet_candidate_impl(const NativeGraphicsPack
             }
             const auto& a=op.state;D3D11_RECT scissor{LONG(std::min(a[0]&1023u,1024u)),LONG(std::min((a[0]>>10)&1023u,512u)),LONG(std::min((a[1]&1023u)+1,1024u)),LONG(std::min(((a[1]>>10)&1023u)+1,512u))};
             if(scissor.right<=scissor.left||scissor.bottom<=scissor.top||!op.vertex_count){startVertex+=op.vertex_count;continue;}
-            if(op.semi){s.context->CopyResource(background.get(),result->colour.get());s.context->CopyResource(backgroundKnown.get(),result->known.get());}
+            if(op.semi||picture(op)){if(op.semi)s.context->CopyResource(background.get(),result->colour.get());s.context->CopyResource(backgroundKnown.get(),result->known.get());}
 #ifdef HP1_FRAMEBUFFER_FEEDBACK_FIXTURE
             if(feedback(op)){
                 std::vector<std::uint8_t> pixels;if(!readback_native_rgba(s.device.get(),s.context.get(),background.get(),1024,512,pixels,error))return false;
@@ -1615,10 +2129,10 @@ bool RendererD3D11::render_source_packet_candidate_impl(const NativeGraphicsPack
                 s.feedback_backgrounds.emplace_back(op.source_address,std::move(words));
             }
 #endif
-            const std::array<std::uint32_t,8> data{a[3]&0xffffu,a[4]&0xfffffu,(op.textured?1u:0)|(op.raw?2u:0)|(op.semi?4u:0)|(op.dither?8u:0)|(reflects(op)?16u:0)|((fontPalette(op)||bookPalette(op))?32u:0)|(bookPalette(op)?128u:0)|(feedback(op)?64u:0),op.clut,1024,512,image?image->snapshot.height:0,0};s.context->UpdateSubresource(parameters.get(),0,nullptr,data.data(),0,0);
+            const std::array<std::uint32_t,8> data{a[3]&0xffffu,a[4]&0xfffffu,(op.textured?1u:0)|(op.raw?2u:0)|(op.semi?4u:0)|(op.dither?8u:0)|(reflects(op)?16u:0)|((fontPalette(op)||bookPalette(op))?32u:0)|(bookPalette(op)?128u:0)|(feedback(op)?64u:0)|(picture(op)?256u:0),op.clut,1024,512,image?image->snapshot.height:0,0};s.context->UpdateSubresource(parameters.get(),0,nullptr,data.data(),0,0);
             ID3D11RenderTargetView* targets[2]{colourView.get(),knownView.get()};auto* uav=faults.get();s.context->OMSetRenderTargetsAndUnorderedAccessViews(2,targets,nullptr,2,1,&uav,nullptr);s.context->OMSetDepthStencilState(depthState.get(),0);s.context->OMSetBlendState(nullptr,nullptr,0xffffffffu);
             const D3D11_VIEWPORT viewport{0,0,1024,512,0,1};s.context->RSSetViewports(1,&viewport);s.context->RSSetScissorRects(1,&scissor);s.context->RSSetState(rasterState.get());s.context->IASetInputLayout(layout.get());s.context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);const UINT stride=sizeof(NativePacketVertex),offset=0;auto* vb=vertexBuffer.get();s.context->IASetVertexBuffers(0,1,&vb,&stride,&offset);s.context->VSSetShader(vs.get(),nullptr,0);s.context->PSSetShader(ps.get(),nullptr,0);auto* cb=parameters.get();s.context->PSSetConstantBuffers(0,1,&cb);
-            ID3D11ShaderResourceView* views[7]{op.textured&&!reflects(op)&&!feedback(op)?image->words_view.get():nullptr,op.textured&&!reflects(op)&&!feedback(op)?image->known_view.get():nullptr,op.semi?backgroundView.get():nullptr,op.semi?backgroundKnownView.get():nullptr,reflects(op)?reflectionBitmap->view.get():nullptr,reflects(op)?reflectionPalette->view.get():nullptr,feedback(op)?s.source_scanout.source.get():nullptr};s.context->PSSetShaderResources(0,7,views);s.context->Draw(op.vertex_count,startVertex);startVertex+=op.vertex_count;
+            ID3D11ShaderResourceView* views[7]{op.textured&&!reflects(op)&&!feedback(op)&&!picture(op)?image->words_view.get():nullptr,op.textured&&!reflects(op)&&!feedback(op)&&!picture(op)?image->known_view.get():nullptr,op.semi?backgroundView.get():nullptr,(op.semi||picture(op))?backgroundKnownView.get():nullptr,reflects(op)?reflectionBitmap->view.get():nullptr,reflects(op)?reflectionPalette->view.get():nullptr,(feedback(op)||picture(op))?s.source_scanout.source.get():nullptr};s.context->PSSetShaderResources(0,7,views);s.context->Draw(op.vertex_count,startVertex);startVertex+=op.vertex_count;
         }
         s.context->ClearState();s.context->CopyResource(faultReadback.get(),faultBuffer.get());if(!s.source_completion.complete(s.device.get(),s.context.get(),fence.get(),error))return false;
         D3D11_MAPPED_SUBRESOURCE mapped{};hr=s.context->Map(faultReadback.get(),0,D3D11_MAP_READ,0,&mapped);if(FAILED(hr)){error=hresult_error("Read native packet sampler faults",hr,s.device.get());return false;}const auto fault=*static_cast<const std::uint32_t*>(mapped.pData);const bool bookDeferred=static_cast<const std::uint32_t*>(mapped.pData)[1]!=0;s.context->Unmap(faultReadback.get(),0);if(fault){
@@ -1664,6 +2178,7 @@ bool RendererD3D11::readback_source_packet_candidate(const OwnedNativePacketDraw
     rgba=std::move(pixels);known=std::move(mask);if(framebuffer_bit15)*framebuffer_bit15=std::move(bits);error.clear();return true;
 }
 
+std::uint64_t RendererD3D11::source_image_uploads()const noexcept{return state_?state_->source_image_uploads:0;}
 const NativeGraphicsGameFrameSnapshot* RendererD3D11::source_game_frame()const noexcept{
     return state_&&state_->source_game_frame.frames?&state_->source_game_frame:nullptr;
 }
@@ -1929,7 +2444,8 @@ bool RendererD3D11::prepare_source_loading_prefix_impl(NativeGraphicsGameFramePl
 bool RendererD3D11::begin_source_game_frame(const std::filesystem::path& gam,const NativeColdSceneContext& world,std::string& error){
     if(!state_||!device_healthy()||state_->frame_open||state_->source_game_frame_failed){error="Native frame prefix requires healthy idle output";return false;}
     auto& s=*state_;const auto* cpu=world.source_cpu_frame();const auto* phase=world.actor_frame_prefix();const auto* font=world.source_font();NativeGraphicsFrameScene scene;
-    if(!cpu||!cpu->published||!phase||phase->active||phase->next_source_pc!=0x27748||!font||!world.snapshot_source_frame_scene(scene,error)){
+    const auto* ui=world.source_game_over_frame();const bool uiReady=cpu&&cpu->ui_prefix&&ui&&ui->cpu_published&&ui->effects_returned&&!ui->failed&&!ui->return_value&&ui->ordinal==cpu->ordinal;
+    if(!cpu||!cpu->published||(!uiReady&&(!phase||phase->active||phase->next_source_pc!=0x27748))||!font||!world.snapshot_source_frame_scene(scene,error)){
         if(error.empty())error="Native frame prefix requires actual completed CPU/actor phase before font flush";
         return false;
     }
@@ -1939,19 +2455,22 @@ bool RendererD3D11::begin_source_game_frame(const std::filesystem::path& gam,con
     }
     if(const auto* flushed=world.source_font_frame();flushed&&flushed->cpu_ordinal==cpu->ordinal){error="Native prefix must precede this presentation's55B84 font phase";return false;}
     const auto* window=world.source_window_text_frame();
-    if(cpu->near_pending||cpu->pending_texture_resources||!window||window->sequence<cpu->publication_sequence||window->pending_ui){error="Native prefix requires qualified near/resource/window producers before display";return false;}
+    if(cpu->near_pending||cpu->pending_texture_resources||(!uiReady&&(!window||window->sequence<cpu->publication_sequence||window->pending_ui))){error="Native prefix requires qualified near/resource/window producers before display";return false;}
     if(s.source_game_frame.frames&&s.source_game_frame.cpu_ordinal==cpu->ordinal){error="Native frame already completed this CPU presentation";return false;}
     if(!complete_source_draw_sync(error))return false;
     if(s.source_ordering.snapshot().revision!=cpu->ordering_revision||s.source_ordering.snapshot().frame.index!=cpu->index||s.source_ordering.snapshot().scene_owner!=scene.owner){error="Native prefix CPU ordering phase differs";return false;}
-    const auto* mode=world.finished();NativeGraphicsGameFramePlan plan;
+    const auto* mode=world.finished();
+    const auto currentMode=cpu->story_menu_prefix?13u:cpu->load_menu_prefix?6u:(mode?mode->mode:0u);
+    NativeGraphicsGameFramePlan plan;
     if(!s.source_game_profile.ready&&!prepare_native_graphics_game_frame(gam,s.source_game_profile,error))return false;
-    if(!plan_native_graphics_game_frame(s.source_game_profile,s.source_layout.snapshot(),s.source_ordering.snapshot(),s.source_sdk.snapshot(),s.source_display,s.source_draw_state,mode?mode->mode:0,mode&&mode->returned,plan,error))return false;
+    if(!plan_native_graphics_game_frame(s.source_game_profile,s.source_layout.snapshot(),s.source_ordering.snapshot(),s.source_sdk.snapshot(),s.source_display,s.source_draw_state,currentMode,mode&&mode->returned,plan,error,world.source_menu_palette_frame()))return false;
     if(s.source_prefix_count==UINT64_MAX||s.source_game_frame.frames==UINT64_MAX||s.source_host_vblank_waits==UINT64_MAX||s.source_layout.snapshot().applied_source_stores>UINT_MAX-plan.stores){error="Native prefix metadata exhausted";return false;}
     try{
         State::PendingGameFrame pending;pending.scene=scene;pending.state.id=s.source_prefix_count+1;pending.state.cpu_ordinal=cpu->ordinal;pending.state.font_before=font->last_sequence;pending.state.scene_owner=scene.owner;pending.state.index=cpu->index;
         auto bank=s.source_layout.snapshot();auto order=s.source_ordering.snapshot();auto sdk=s.source_sdk.snapshot();auto display=s.source_display;auto known=s.source_pixel_known;auto stp=s.source_pixel_stp;auto draw=s.source_draw_state;
         bank.layout=plan.after;bank.display_index=plan.source.display_index;++bank.revision;bank.applied_source_stores+=plan.stores;
         order.frame=plan.source.ordering;++order.revision;sdk.bytes=plan.sdk_after;sdk.clear_scratch=plan.scratch;sdk.clear_scratch_known=plan.scratch_known;
+        pending.state.menu_required=currentMode==2||currentMode==6||currentMode==13;pending.state.menu_returned=!pending.state.menu_required;
         const auto priorFence=sdk.fence_sequence;sdk.fence_sequence+=2;pending.state.fence=sdk.fence_sequence;pending.layout_revision=bank.revision;
         display.parameters=plan.display_parameters;display.controls=plan.controls;display.fence=priorFence+1;display.output_known_pixels=512*256;
         pending.receipt.frames=s.source_game_frame.frames+1;pending.receipt.cpu_ordinal=cpu->ordinal;pending.receipt.device=sdk.device_identity;pending.receipt.display_index=plan.source.display_index;pending.receipt.ordering_index=cpu->index;
@@ -2854,6 +3373,24 @@ bool RendererD3D11::draw_mesh_lit(MeshId id, const float mvp[16], const MapLight
     return true;
 }
 
+bool RendererD3D11::store_source_load_slot_offset(const std::array<std::uint32_t,2>& offsets,std::string& error){
+    if(!source_graphics_layout()){error="33D00 needs live display offset words";return false;}
+    auto& owner=state_->source_layout.state_;
+    if(owner.revision==UINT64_MAX){error="33D00 display offset epoch exhausted";return false;}
+    // 33D00 and 33D08 update GP words. The four DISPENV writes belong to 1120C.
+    owner.display_offset=offsets;++owner.revision;error.clear();return true;
+}
+bool RendererD3D11::apply_source_display_offset(std::string& error,const std::array<std::uint32_t,2>* loaded){
+    if(!source_graphics_layout()){error="1120C needs live graphics layout";return false;}
+    auto& owner=state_->source_layout.state_;
+    if(owner.revision==UINT64_MAX||owner.applied_source_stores>UINT_MAX-4){error="1120C layout sequence exhausted";return false;}
+    const auto offsets=loaded?*loaded:owner.display_offset;
+    NativeGraphicsDisplayOffsetPlan plan;
+    if(!plan_native_graphics_display_offset(state_->source_colour_profile,owner.layout,std::uint16_t(offsets[0]),
+        std::uint16_t(offsets[1]),true,plan,error))return false;
+    owner.layout=std::move(plan.after);owner.display_offset=offsets;owner.applied_source_stores+=4;++owner.revision;
+    error.clear();return true;
+}
 void RendererD3D11::set_display_offset(float x, float y) noexcept {
     state_->display_x = std::isfinite(x) ? x : 0.0f; state_->display_y = std::isfinite(y) ? y : 0.0f;
 }

@@ -1,3 +1,4 @@
+#include "native-mode-camera-return.h"
 #include "native-modal-primary-input.h"
 #pragma once
 #include "native-pc-session.h"
@@ -55,6 +56,11 @@ public:
                     const auto* process=session->process_snapshot();
                     require(process&&!process->step_open&&!process->loop_open&&process->batch_index_7ba6c==input->batch_index,"paused input consumes retained batch without actor/process admission");
                     std::cout<<"SOURCE_MODAL_PRIMARY_INPUT_OWNER checks=2 failures=0 calls="<<input->total_calls<<" retained_batch="<<input->batch_index<<" actor_metadata_unchanged=1 source_fields_forced=0\n";
+                    const auto* camera=session->world()->source_mode_camera_return();
+                    require(camera&&camera->returned&&!camera->actor_path&&camera->source_call==0x2772c&&camera->source_return==0x27734&&camera->modal_calls>0,"actual paused27724 returns through camera2772C");
+                    require(camera->actor_quantum==session->actor_clock()->last_quantum&&camera->after.quantum==camera->before.quantum,"camera source return never advances the paused actor quantum");
+                    std::cout<<"SOURCE_MODE_CAMERA_OWNER checks=2 failures=0 calls="<<camera->total_calls<<" actor_calls="<<camera->actor_calls<<" modal_calls="<<camera->modal_calls<<" actor_epochs_forced=0\n";
+
                 }
                 held_irq_=runtime.irq_counter;
                 if(std::getenv("HP1_SOURCE_PAUSE_RELEASE_INPUT_CHECK")){

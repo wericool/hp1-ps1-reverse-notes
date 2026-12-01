@@ -1,0 +1,270 @@
+{
+  "task": "HP1-06",
+  "date": "2026-12-01",
+  "basis": "Original WAD actor/waypoint export and byte-for-byte extracted ASL. Input branch starts after the accepted attic cloak pickup.",
+  "starting_save": {
+    "receipt": "source-peeves-cloak-result.json",
+    "observed": {
+      "cloak_granted": true,
+      "independent_load": true,
+      "bit9": true,
+      "bit160": false
+    },
+    "door3_played_in_that_receipt": false
+  },
+  "edges": [
+    {
+      "from": "T1L4M001",
+      "to": "T1L4M002",
+      "destination_entrance": 3,
+      "post_cloak_edge_played": false,
+      "source": {
+        "record": 6,
+        "script": 4,
+        "entry_word": 2,
+        "name": "Door",
+        "position": [
+          10240,
+          12288,
+          18432
+        ]
+      },
+      "live_child_before_cloak": {
+        "record": 162,
+        "script": 44,
+        "position": [
+          10240,
+          13321,
+          18432
+        ]
+      },
+      "condition": {
+        "set": [
+          9
+        ],
+        "clear": [
+          160
+        ],
+        "input": "use the available corridor door"
+      },
+      "proof": "Original Door mode 7 becomes mode 2 (44:1385-1393); flag 9 enables the door (287-302), flag 160 can lock it (318-326); 507-511 store entrance 3 and request 142.",
+      "arrival_owner": {
+        "record": 36,
+        "script": 4,
+        "entry_word": 2,
+        "name": "Door",
+        "position": [
+          67584,
+          1024,
+          18432
+        ]
+      },
+      "arrival_proof": "Child 216/script50 checks own entrance 3 at 1450-1457. Its reverse target is M141 entrance 3."
+    },
+    {
+      "from": "T1L4M002",
+      "to": "T1L1M007",
+      "destination_entrance": 8,
+      "post_cloak_edge_played": false,
+      "source": {
+        "record": 190,
+        "script": 43,
+        "entry_word": 5,
+        "name": "MirrorCutscene",
+        "position": [
+          9830,
+          4096,
+          96256
+        ]
+      },
+      "supporting_actor": {
+        "record": 191,
+        "script": 11,
+        "entry_word": 138,
+        "name": "CutScene",
+        "position": [
+          11501,
+          4096,
+          96260
+        ]
+      },
+      "condition": "At 43:14-18 the actor waits until the player and the mirror have the same cell zone (actor field 110). It starts cutscene 31 and waits for its dialogue/cutscene sequence at 37-64.",
+      "transition": "43:65-69 stores scalar 0 = entrance 8, requests scene 117. The mirror script has no independent cloak or bit160 check.",
+      "zone_owner_observed_on_other_branch": {
+        "record": 190,
+        "cursor": 14,
+        "snapshot": "source-corridor142-load-20261126/saved-scene-view/actors.jsonl"
+      }
+    },
+    {
+      "from": "T1L1M007",
+      "arrival_entrance": 8,
+      "to": "T1L4M002",
+      "destination_entrance": 8,
+      "post_cloak_edge_played": false,
+      "source": {
+        "record": 6,
+        "script": 1,
+        "entry_word": 61,
+        "name": "StoryBook",
+        "position": [
+          27718,
+          5120,
+          22844
+        ]
+      },
+      "condition": "1:64-69 compares entrance scalar 0 to local 3 = 8. Other StoryBook records have different selectors.",
+      "progress": "1:77-81 writes bit 160 on entry to this branch, before the pages finish.",
+      "pages": {
+        "waypoints": [
+          10,
+          11
+        ],
+        "page_records": [
+          4,
+          5
+        ],
+        "english_text_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "subject": "Mirror of Erised and Dumbledore"
+      },
+      "transition": "1:224-228 writes entrance 8 and requests scene 142.",
+      "arrival_owner": {
+        "record": 189,
+        "script": 4,
+        "entry_word": 2,
+        "name": "Door",
+        "position": [
+          22528,
+          1024,
+          114688
+        ]
+      },
+      "arrival_proof": "In the other M142 snapshot child 234/script50 has its own ID 8, outward target 0; 1450-1457 selects it for arrival. The next visit carries bit160=true."
+    }
+  ],
+  "M142_scene_work": {
+    "cloak_token_records": [
+      5,
+      16,
+      55,
+      85,
+      109
+    ],
+    "patrolling_Filch": [
+      6,
+      14,
+      53,
+      86
+    ],
+    "Mrs_Norris": [
+      13,
+      54,
+      87
+    ],
+    "Filch_cutscene_trigger_records": [
+      95,
+      98,
+      102
+    ],
+    "triggers": "27:28-29 tests each current waypoint rectangle. 37-58 searches nearby actors, sends a type-8 event and records the auto progress flag. The precise series of patrols or tokens needed for a safe walk to the mirror has no post-cloak play trace."
+  },
+  "after_return": {
+    "Ron": {
+      "record": 22,
+      "script": 10,
+      "entry_word": 1401,
+      "name": "Ron",
+      "position": [
+        16433,
+        2048,
+        114704
+      ]
+    },
+    "condition": "10:1477-1482 waits for his local 1 bit 160; dialogue parameters encode English text IDs 14-16 about the troll, Hermione and the Girls’ Toilets.",
+    "adjacent_candidate": {
+      "from": "T1L4M002",
+      "to": "T1L4M004",
+      "destination_entrance": 5,
+      "source": {
+        "record": 139,
+        "script": 12,
+        "entry_word": 905,
+        "name": "Doorway",
+        "position": [
+          77824,
+          1024,
+          59392
+        ]
+      },
+      "own_entrance": 13,
+      "blocked_if_set": [
+        42
+      ],
+      "proof": "Record parameters [144,13,5,45,1,0,42]. 12:966-976 checks disqualifying bit 42; 210-214 stores entrance 5 and requests 144. English label 44 identifies the Girls’ Toilets.",
+      "destination_actor": {
+        "record": 2,
+        "script": 1,
+        "entry_word": 1198,
+        "name": "TrollChaseHub",
+        "position": [
+          19519,
+          1024,
+          36028
+        ]
+      },
+      "status": "Static candidate after the troll alert. The door itself has no bit160 requirement; the exact compulsory route from mirror return to the chase is unplayed."
+    }
+  },
+  "separate_played_branches": [
+    {
+      "from": "T1L4M001",
+      "to": "T1L4M002",
+      "own_door": 2,
+      "destination_entrance": 1,
+      "result": "source-corridor142-result.json",
+      "request_update": 226,
+      "activation_update": 228,
+      "control_update": 268,
+      "context": "Before Avifors, castle lesson branch."
+    },
+    {
+      "from": "T1L4M002",
+      "to": "T1L8M001",
+      "destination_entrance": 4,
+      "result": "source-transfig-avifors-result.json",
+      "context": "McGonagall lesson branch."
+    },
+    {
+      "scene": "T1L1M007",
+      "entrance": 0,
+      "source": {
+        "record": 1,
+        "script": 1,
+        "entry_word": 61,
+        "name": "StoryBook",
+        "position": [
+          26694,
+          6144,
+          22852
+        ]
+      },
+      "result": "hp1-01-result.json / current_NewGame",
+      "context": "Opening book, distinct from entrance 8 / record 6."
+    }
+  ],
+  "original_wad_sha256": {
+    "T1L4M001": "A13577DCA3ADFC7A64F90A9E56DEB968BFB5DEEA025ECD84D96FCDCAFA1BAC30",
+    "T1L4M002": "EFD91B716BB07E4E56280F3D7F2405EBFD8569BDB52A84B4F1E1F96F338F5ECF",
+    "T1L1M007": "188A2519AB51AF4AAC9A1AFB54F04831267D1B1C33F499E756B7EA64173EAFA5",
+    "T1L4M004": "21B98CEF29DF272E2D87601F3F2F460FCB66FFD94D631875DE10B1E491CF2B12"
+  }
+}

@@ -84,7 +84,7 @@ struct QuantumActorSound99 {
     bool cold_start_listener=false;SourceAudioListener cold_listener{};
     static const SourceAudioListener* effective_listener(QuantumActorSound99& self,const hp1_native::gameplay::ActorState& actor){
         const auto* l=self.listener;
-        if(l&&l->known&&l->owner==self.process_id&&l->generation==self.primary_lifetime&&l->quantum+1==self.actor_pass_ordinal)return l;
+        if(l&&source_audio_listener_owned_at(*l,self.process_id,self.primary_lifetime,self.actor_pass_ordinal-1))return l;
         if(!self.cold_start_listener||!self.process_id||!self.primary_lifetime)return l; // ordinal 0: quantum wraps to the "previous" pass
         self.cold_listener=SourceAudioListener{};self.cold_listener.known=true;self.cold_listener.owner=self.process_id;
         self.cold_listener.generation=self.primary_lifetime;self.cold_listener.quantum=self.actor_pass_ordinal-1;
@@ -120,9 +120,9 @@ struct QuantumActorSound99 {
            !self.stage->extra_stops.empty()||!self.stage->extra_updates.empty()||!self.stage->post_update_stops.empty()))
             return refuse("stream start predecessor has an uncomposed manager or deferred operation");
         const auto* listener=effective_listener(self,actor);
-        // The cache produced by the previous completed pass: same process/lifetime, ordinal+1 == current pass.
-        if(!listener||!listener->known||listener->owner!=self.process_id||listener->generation!=self.primary_lifetime||
-           listener->quantum+1!=self.actor_pass_ordinal)return refuse("retained listener (0x240D4 cache) unavailable or foreign for this pass");
+        // The source globals retain the last real camera write across null
+        // cameras/actor iterations. Legacy pass observations keep exact epochs.
+        if(!listener||!source_audio_listener_owned_at(*listener,self.process_id,self.primary_lifetime,self.actor_pass_ordinal-1))return refuse("retained listener (0x240D4 cache) unavailable or foreign for this pass");
         NativeActorSoundRequest request;std::string error;
         if(!prepare_native_actor_sound_request(*self.spatial,*self.world,self.slot,actor,*listener,listener->owner,listener->generation,
                listener->quantum,rawId,request,error,self.requested_manager))return refuse("request preparation 0x3879C: "+error);
@@ -228,7 +228,7 @@ struct QuantumActorSoundDE : QuantumActorSound99 {
         if(self.stage->pending&&(self.stage->plan.manager_index()!=0||self.stage->deferred_stop||self.stage->deferred_update))
             return refuse("source bank predecessor has an uncomposed manager or intervening deferred operation");
         const auto* listener=effective_listener(self,actor);
-        if(!listener||!listener->known||listener->owner!=self.process_id||listener->generation!=self.primary_lifetime||listener->quantum+1!=self.actor_pass_ordinal)
+        if(!listener||!source_audio_listener_owned_at(*listener,self.process_id,self.primary_lifetime,self.actor_pass_ordinal-1))
             return refuse("source bank actor retained listener unavailable");
         NativeActorSoundRequest request;std::string error;
         if(!prepare_native_actor_sound_request(*self.spatial,*self.world,self.slot,actor,*listener,listener->owner,listener->generation,listener->quantum,
@@ -264,8 +264,7 @@ struct QuantumActorSoundDE : QuantumActorSound99 {
         if(self.mode==6){++self.source_skips;out=-1;return true;}
         if(!self.spatial||!self.world||!self.audio||!self.region||!self.stage)return refuse("services unavailable");
         const auto* listener=effective_listener(self,actor);
-        if(!listener||!listener->known||listener->owner!=self.process_id||listener->generation!=self.primary_lifetime||
-           listener->quantum+1!=self.actor_pass_ordinal)return refuse("retained listener unavailable or foreign for current pass");
+        if(!listener||!source_audio_listener_owned_at(*listener,self.process_id,self.primary_lifetime,self.actor_pass_ordinal-1))return refuse("retained listener unavailable or foreign for current pass");
         const unsigned bank=(std::uint32_t(rawId)>>16)?3:1;
         {   // r607 item 100: BC deliberately unknown = a manager-0 group created by the 0xD0 policy (AF 0). The source takes the
             // 0x3889C existing-group branch (BC != 0); NATIVE POLICY exactly as the 0xD0 restart: the request is recorded again on

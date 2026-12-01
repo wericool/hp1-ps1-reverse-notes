@@ -1330,23 +1330,35 @@ bool release_audio_group(const AudioResourceManagerProfile& profile,std::uint64_
        !source_audio_manager_coordinate(m.published_coordinate)||m.published_value!=m.manager.coordinate||
        !ts.known||!ts.returned||m.tail_generation!=ts.generation||m.engine.coordinate!=ts.engine.coordinate||
        m.manager.bytes.size()!=100||m.logical_records.bytes.size()!=capacity*76||!root||
-       !sequence||sequence<=m.last_sequence||sequence<=ts.last_sequence){error="Group release requires current owned manager/root/sequence";return false;}
+       !sequence||sequence<=m.last_sequence||sequence<=ts.last_sequence||sequence>UINT64_MAX-capacity-1){error="Group release requires current owned manager/root/sequence";return false;}
     try{
-        auto next=m;next.engine=ts.engine;Memory mem{next};const auto base=next.manager.coordinate;
+        auto owner=manager;auto& next=AudioResourceManagerAccess::state(owner);next.engine=ts.engine;Memory mem{next};const auto base=next.manager.coordinate;
         const auto node=[&](std::uint32_t p){return p>=next.logical_records.coordinate&&(p-next.logical_records.coordinate)%76==0&&std::uint64_t(p-next.logical_records.coordinate)+76<=next.logical_records.bytes.size();};
         if(!node(root)||mem.read(root+8)!=base||mem.read(root+12)!=root){error="Group release root authority differs";return false;}
-        std::uint32_t current=root;unsigned count=0,steps=0;
+        if(next.scratch.coordinate!=0x79484||next.scratch.bytes.size()!=16||next.scratch.known.size()!=16){error="Group release needs current shared command scratch";return false;}
+        mem.write(next.scratch.coordinate,3,0x4B114,2);
+        std::uint64_t step=sequence;std::uint32_t current=root;unsigned count=0,steps=0;
         while(current){
             if(++steps>capacity||!node(current)){error="Group release traversal invalid/cyclic";return false;}
             const auto following=mem.read(current+4);
             if(mem.read(current+12)==root){
-                if(mem.read(current+0x3a,1)){error="Group release of a member with an active voice (0x478E4 stop) not composed";return false;}
+                if(mem.read(current+0x3a,1)){
+                    //4B13C/478E4 queue command3 BEFORE unlinking/recycling the
+                    //logical member. Do not stop/destroy its native voice here:
+                    //the ordinary source manager later consumes this command.
+                    mem.write(next.scratch.coordinate+12,current,0x4B13C);
+                    NativeAudioCommandCapture command;
+                    std::copy(next.scratch.bytes.begin(),next.scratch.bytes.end(),command.bytes.begin());
+                    std::copy(next.scratch.known.begin(),next.scratch.known.end(),command.known.begin());
+                    AudioManagerQueueReceipt queued;
+                    if(!enqueue_audio_manager_command(profile,step++,command,0,owner,queued,error))return false;
+                }
                 mem.write(current+12,0,0x4B158);mem.unlink(current);mem.prepend(current,base+0x10);
                 ++count;if(count==mem.read(current+0x3d,1))break;
             }
             current=following;
         }
-        next.last_sequence=sequence;AudioResourceManagerAccess::state(manager)=std::move(next);released=count;error.clear();return true;
+        next.last_sequence=step;manager=std::move(owner);released=count;error.clear();return true;
     }catch(const std::bad_alloc&){error="Group release allocation refused";return false;}
     catch(const std::logic_error& e){error=e.what();return false;}
 }

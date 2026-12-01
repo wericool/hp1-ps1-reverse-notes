@@ -14,13 +14,16 @@ struct NativeWindowTextPlan {
     FinuLoadPrefixSnapshot font;std::vector<FinuWrite> writes;
     std::uint32_t cursor=0,head=0;unsigned windows=0,lines=0,glyphs=0,emitted=0,hits=0,misses=0,full=0,pending_ui=0,prompt_glyphs=0;
 };
-inline bool append_native_window_flat_text(const NativeFinuGlyphProfile& profile,NativeFinuGlyphInput input,const std::vector<std::uint16_t>& text,unsigned x,unsigned y,unsigned shade,bool right,NativeWindowTextPlan& next,std::string& error){
+inline bool append_native_window_colour_text(const NativeFinuGlyphProfile& profile,NativeFinuGlyphInput input,const std::vector<std::uint16_t>& text,unsigned x,unsigned y,unsigned colour,bool right,NativeWindowTextPlan& next,std::string& error){
     unsigned width=0,budget=0;bool ended=false;
     for(const auto glyph:text){if(!glyph){ended=true;break;}if(++budget>4096){error="Window raw text budget exceeded";return false;}if(right)width+=native_finu_detail::read(next.font.payload,16ull+8ull*glyph,1);}
     if(!ended){error="Window raw text lacks owned terminator";return false;}
-    input.x=x-width;input.y=y;input.colour=(shade&255u)*0x010101u;
+    input.x=x-width;input.y=y;input.colour=colour&0xffffffu;
     for(const auto glyph:text){if(!glyph)break;input.font=&next.font;input.cursor=next.cursor;input.head=next.head;input.glyph=glyph;NativeFinuGlyphPlan plan;if(!plan_native_finu_glyph(profile,input,plan,error))return false;if(plan.emitted)next.glyph_commands.push_back(input.cursor+4);input.x+=plan.advance;next.font=std::move(plan.font);next.cursor=plan.cursor;next.head=plan.head;++next.glyphs;next.emitted+=plan.emitted;next.hits+=plan.cache_hit;next.misses+=plan.cache_miss;next.full+=plan.cache_full;next.writes.insert(next.writes.end(),plan.writes.begin(),plan.writes.end());}
     return true;
+}
+inline bool append_native_window_flat_text(const NativeFinuGlyphProfile& profile,NativeFinuGlyphInput input,const std::vector<std::uint16_t>& text,unsigned x,unsigned y,unsigned shade,bool right,NativeWindowTextPlan& next,std::string& error){
+    return append_native_window_colour_text(profile,input,text,x,y,(shade&255u)*0x010101u,right,next,error);
 }
 inline bool plan_native_window_text_packets(const NativeFinuGlyphProfile& profile,NativeFinuGlyphInput input,
     const std::array<NativeTextDrawObservation,2>& windows,const hp1_native::text::GameStrings* common,NativeWindowTextPlan& out,std::string& error){

@@ -30,3 +30,6 @@ __pycache__/
 *.wav
 *.vag
 .env
+
+# Locally generated disc inventory
+/analysis/asset_inventory.json

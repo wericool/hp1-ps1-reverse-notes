@@ -1,0 +1,13 @@
+{
+  "stage": "HP1-03B",
+  "active_in_native_pc_main": false,
+  "patch_order": [
+    "hp1-03b-cold-demo-data.patch",
+    "hp1-03b-mode1-entry.patch",
+    "hp1-03b-cold-main-session.patch"
+  ],
+  "base": "native-stream-start-r713/full-src and adjacent stage checkers from 2026-12-01",
+  "verified": "linked resource tests and original call-order checks; see logs",
+  "next": "Validate the cold opt-in path using ordinary windowed startup through mode1, fresh mode11 and forced English; the session integration patch has not passed this live check. Current published launch uses existing front end.",
+  "integration_note": "Current native-pc-session.cpp may require manually merging the adjacent story-menu includes."
+}

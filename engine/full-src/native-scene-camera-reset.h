@@ -1,6 +1,7 @@
 #pragma once
 #include "native-process-projection.h"
 #include "native-scene-entry-order.h"
+#include "source_audio_spatial.h"
 
 namespace hp1native {
 struct NativeSceneCameraResetStore {
@@ -20,6 +21,22 @@ struct NativeSceneCameraResetReceipt {
     std::uint32_t source_return=0;
     NativeSceneCameraResetPlan result;
 };
+inline bool reset_native_scene_listener_cache(const NativeSceneCameraResetReceipt& reset,
+    std::uint64_t process,std::uint64_t lifetime,const SourceAudioListener& before,
+    SourceAudioListener& out,std::string& error){
+    if(!reset.returned||!process||!lifetime||reset.process!=process||
+       ((before.known||before.process_cache)&&(before.owner!=process||before.generation!=lifetime))){
+        error="Camera cache reset requires actual2408C and retained process owner";return false;
+    }
+    auto next=before;
+    // Only240A8 and240B8 address the listener. Pitch,X,Z and last full-write
+    // identity survive; an unknown cache does not become fully known.
+    next.angles[1]=std::int16_t(reset.result.yaw);
+    next.position[1]=std::int32_t(reset.result.eye_y);
+    next.process_cache=true;next.yaw_known=true;
+    next.owner=process;next.generation=lifetime;
+    out=next;error.clear();return true;
+}
 // Entire2408C, including the real13AB8(160) projection calculation.
 // Source map argument is overwritten before the child call and never read.
 // Only these six RAM stores and GTE H change; other listener/view fields stay

@@ -108,6 +108,7 @@ struct ProcessingObservation {
     std::atomic<std::uint64_t> channel_gains{0x3F8000003F800000ULL};
     std::atomic<std::uint64_t> processed_channel_gains{0x3F8000003F800000ULL};
     bool envelope_enabled=false;
+    std::atomic<bool> held_keyon_admitted{false};
     std::atomic<bool>* source_started=nullptr;
     std::atomic<bool>* source_ended=nullptr;
     std::atomic<bool> envelope_started{false},release_requested{false},source_paused{false},source_pitch_zero{false},source_pitch_zero_processed{false};
@@ -265,7 +266,8 @@ public:
             state_->add(state_->nonzero_output_samples,nonzero);state_->add(state_->significant_output_samples,significant);
             return;
         }
-        if(state_->source_started&&state_->source_started->load(std::memory_order_acquire)&&!saw_start_){
+        if(!saw_start_ && ((state_->source_started && state_->source_started->load(std::memory_order_acquire)) ||
+                            state_->held_keyon_admitted.load(std::memory_order_acquire))){
             saw_start_=true;envelope_.key_on();state_->envelope_started.store(true,std::memory_order_release);
         }
         if(saw_start_&&state_->release_requested.load(std::memory_order_acquire)&&!saw_release_){saw_release_=true;envelope_.key_off();}
@@ -297,6 +299,7 @@ public:
 struct Voice {
     Callback callback;
     NativePcmAudio pcm;
+    XAUDIO2_BUFFER deferred_buffer{};
     std::unique_ptr<AdpcmRefill> adpcm;
     IXAudio2SourceVoice* source=nullptr;
     ProcessingObserver* observer=nullptr;
@@ -399,8 +402,13 @@ bool NativeAudioOutput::submit_loop_region_pcm(NativePcmAudio pcm,float volume,s
     std::uint32_t length,NativeAudioVoiceId& out,std::string& error) {
     return submit_owned_pcm(std::move(pcm),volume,out,error,true,begin,length,true);
 }
+bool NativeAudioOutput::submit_zero_pitch_bank_pcm(NativePcmAudio pcm,float volume,std::uint32_t begin,
+    std::uint32_t length,NativeAudioVoiceId& out,std::string& error) {
+    if(pcm.channels!=1||(!length&&begin)){error="Initial zero-pitch bank needs mono PCM and a valid loop";return false;}
+    return submit_owned_pcm(std::move(pcm),volume,out,error,length!=0,begin,length,length!=0,true);
+}
 bool NativeAudioOutput::submit_owned_pcm(NativePcmAudio pcm,float volume,NativeAudioVoiceId& out,std::string& error,
-    bool looping,std::uint32_t loop_begin,std::uint32_t loop_length,bool explicit_region) {
+    bool looping,std::uint32_t loop_begin,std::uint32_t loop_length,bool explicit_region,bool held_keyon) {
     if(impl_->group_activation_failed||!impl_->engine||voice_budget_full()||impl_->next_id==std::numeric_limits<std::uint64_t>::max()
        ||(pcm.channels!=1&&pcm.channels!=2)||pcm.sample_rate<XAUDIO2_MIN_SAMPLE_RATE||pcm.sample_rate>192000
        ||pcm.samples.empty()||pcm.samples.size()%pcm.channels!=0
@@ -436,7 +444,11 @@ bool NativeAudioOutput::submit_owned_pcm(NativePcmAudio pcm,float volume,NativeA
         if(explicit_region){buffer.LoopBegin=loop_begin;buffer.LoopLength=loop_length;}
         buffer.AudioBytes=static_cast<UINT32>(voice->pcm.samples.size()*sizeof(std::int16_t));
         buffer.pAudioData=reinterpret_cast<const BYTE*>(voice->pcm.samples.data());buffer.pContext=voice.get();
-        if(SUCCEEDED(result))result=voice->source->SubmitSourceBuffer(&buffer);
+        // Starting an already queued voice and stopping it in the same XAudio
+        // operation set can still consume PCM. Keep this descriptor on the
+        // owning voice so its first positive pitch starts from the original frame.
+        if(held_keyon){voice->deferred_buffer=buffer;voice->source_pitch_zero=true;}
+        else if(SUCCEEDED(result))result=voice->source->SubmitSourceBuffer(&buffer);
         if(FAILED(result)){error=failure("Native audio submission",result);return false;}
         // Own callback/PCM before exposing the token; Submit never calls Start.
         const auto id=impl_->next_id;
@@ -527,6 +539,7 @@ bool NativeAudioOutput::attach_processing_effect(NativeAudioVoiceId id,bool enve
     try {
         auto state=std::make_shared<ProcessingObservation>();state->envelope_enabled=envelope;
         state->source_paused.store(found->second->paused);
+        state->source_pitch_zero.store(found->second->source_pitch_zero);
         state->source_started=&found->second->callback.started;state->source_ended=&found->second->callback.ended;
         auto* effect=new ProcessingObserver(state,a1,a2);
         const auto initialized=effect->Initialize(nullptr,0);
@@ -701,6 +714,7 @@ bool NativeAudioOutput::start(NativeAudioVoiceId id,std::string& error) {
     }
     auto& voice=*found->second;
     if(voice.playback_admitted){error="Native voice playback already admitted";return false;}
+    if(voice.deferred_buffer.pAudioData)return start_group({id},error);
     if(!voice.paused) {
         const auto result=voice.source->Start(0);
         if(FAILED(result)){error=failure("Native audio start",result);return false;}
@@ -722,6 +736,9 @@ bool NativeAudioOutput::start_group(const std::vector<NativeAudioVoiceId>& ids,s
         if(v.playback_admitted||v.paused||v.callback.terminal.load(std::memory_order_acquire)!=Callback::Terminal::Live){
             error="Native group requires live unpaused unadmitted voices";return false;
         }
+        if(v.deferred_buffer.pAudioData&&(!v.processing||!v.processing->envelope_enabled)){
+            error="Initial zero-pitch bank KEYON requires its native envelope";return false;
+        }
         for(std::size_t j=0;j<n;++j)if(selected[j]==&v){error="Native group contains duplicate voice";return false;}
         selected[n]=&v;
     }
@@ -741,7 +758,10 @@ bool NativeAudioOutput::start_group(const std::vector<NativeAudioVoiceId>& ids,s
         for(const auto id:ids)impl_->voices.erase(id.value);
         error=failure("Native grouped activation",result);return false;
     }
-    for(std::size_t n=0;n<ids.size();++n)selected[n]->playback_admitted=true;
+    for(std::size_t n=0;n<ids.size();++n){
+        auto& voice=*selected[n];voice.playback_admitted=true;
+        if(voice.deferred_buffer.pAudioData)voice.processing->held_keyon_admitted.store(true,std::memory_order_release);
+    }
     error.clear();return true;
 }
 bool NativeAudioOutput::play(NativePcmAudio pcm,float volume,NativeAudioVoiceId& out,std::string& error) {
@@ -831,7 +851,8 @@ bool NativeAudioOutput::set_source_pitch_zero(NativeAudioVoiceId id,bool zero,st
     if(id.owner!=impl_->owner||impl_->group_activation_failed){error="Source pitch0 requires healthy owned native voice";return false;}
     const auto found=impl_->voices.find(id.value);
     if(found==impl_->voices.end()||!found->second->playback_admitted||!found->second->processing||!found->second->processing->envelope_enabled||
-       !found->second->callback.started.load(std::memory_order_acquire)){error="Source pitch0 requires admitted started envelope voice";return false;}
+       (!found->second->callback.started.load(std::memory_order_acquire)&&
+        !found->second->processing->held_keyon_admitted.load(std::memory_order_acquire))){error="Source pitch0 requires admitted started envelope voice";return false;}
     const auto terminal=found->second->callback.terminal.load(std::memory_order_acquire);
     if(terminal==Callback::Terminal::Finished){
         NativeAudioSnapshot native;NativeAudioProcessingSnapshot effect;
@@ -846,8 +867,11 @@ bool NativeAudioOutput::set_source_pitch_zero(NativeAudioVoiceId id,bool zero,st
     }else if(terminal!=Callback::Terminal::Live){error="Source pitch0 refuses failed or cancelled voice";return false;}
     auto& voice=*found->second;if(voice.source_pitch_zero==zero){error.clear();return true;}
     if(voice.paused){error="Source pitch0 mode change waits for platform resume";return false;}
-    const auto result=zero?voice.source->Stop(XAUDIO2_PLAY_TAILS):voice.source->Start(0);
+    const bool first_buffer=!zero&&voice.deferred_buffer.pAudioData;
+    const auto result=first_buffer?voice.source->SubmitSourceBuffer(&voice.deferred_buffer):
+        zero?voice.source->Stop(XAUDIO2_PLAY_TAILS):voice.source->Start(0);
     if(FAILED(result)){error=failure("Native source pitch0 hold/resume",result);return false;}
+    if(first_buffer)voice.deferred_buffer={};
     voice.source_pitch_zero=zero;voice.processing->source_pitch_zero.store(zero,std::memory_order_release);error.clear();return true;
 }
 bool NativeAudioOutput::set_volume(NativeAudioVoiceId id,float volume,std::string& error) {

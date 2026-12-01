@@ -1,0 +1,1698 @@
+name	path	subsystems	historic_verification
+14c-check.cpp	src/14c-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+82-check.cpp	src/82-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+active-trigger-scan-check.cpp	src/active-trigger-scan-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-a4-read-check.cpp	src/actor-a4-read-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-a4-source-oracle.h	src/actor-a4-source-oracle.h	book-story,actor-asl,loading-save,frame-process,tools-research	suite-verified
+actor-and-check.cpp	src/actor-and-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-birth-parameter-check.cpp	src/actor-birth-parameter-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-bootstrap-return-check.cpp	research/catalog/reference-checks.zip!actor-bootstrap-return-check.cpp	book-story,actor-asl	
+actor-clock-read-check.cpp	src/actor-clock-read-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-clock-read-source-oracle.h	src/actor-clock-read-source-oracle.h	book-story,actor-asl,loading-save,frame-process,tools-research	suite-verified
+actor-equality-check.cpp	src/actor-equality-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-field-word-check.cpp	src/actor-field-word-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-first-quantum-check.cpp	research/catalog/reference-checks.zip!actor-first-quantum-check.cpp	book-story,actor-asl,frame-process	
+actor-flag-read-check.cpp	src/actor-flag-read-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-flag-read-source-oracle.h	src/actor-flag-read-source-oracle.h	book-story,actor-asl,loading-save,frame-process,tools-research	suite-verified
+actor-flag13a-check.cpp	src/actor-flag13a-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-flag13a-source-oracle.h	src/actor-flag13a-source-oracle.h	book-story,actor-asl,loading-save,frame-process,tools-research	suite-verified
+actor-frame-callback-leaves.h	src/actor-frame-callback-leaves.h	book-story,actor-asl,frame-process	suite-verified
+actor-iterator-check.cpp	src/actor-iterator-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-order-check.cpp	research/catalog/reference-checks.zip!actor-order-check.cpp	actor-asl	
+actor-reference-check.cpp	src/actor-reference-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-self-check.cpp	src/actor-self-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-self-source-oracle.h	src/actor-self-source-oracle.h	book-story,actor-asl,loading-save,frame-process,tools-research	suite-verified
+actor-sound-live-manager-check.cpp	src/actor-sound-live-manager-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-sound-manager-check.cpp	src/actor-sound-manager-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+actor-vm-snapshot-check.cpp	research/catalog/reference-checks.zip!actor-vm-snapshot-check.cpp	book-story,actor-asl	
+actor-vm-writeback-check.cpp	research/catalog/reference-checks.zip!actor-vm-writeback-check.cpp	book-story,actor-asl	
+actor4_door_startup.cpp	src/actor4_door_startup.cpp	book-story,actor-asl,frame-process	
+actor4_door_startup.h	src/actor4_door_startup.h	book-story,actor-asl,frame-process	
+actor_animation_context.cpp	src/actor_animation_context.cpp	book-story,actor-asl,animation-pose,frame-process	
+actor_animation_context.h	src/actor_animation_context.h	book-story,actor-asl,animation-pose,loading-save,frame-process	suite-verified
+actor_asset.cpp	src/actor_asset.cpp	book-story,actor-asl,frame-process	
+actor_asset.h	src/actor_asset.h	book-story,actor-asl,frame-process	
+actor_audio_tail.cpp	src/actor_audio_tail.cpp	audio,book-story,actor-asl,frame-process	
+actor_audio_tail.h	src/actor_audio_tail.h	audio,book-story,actor-asl,frame-process	
+actor_collision_context.cpp	src/actor_collision_context.cpp	book-story,physics-collision,actor-asl,frame-process	
+actor_collision_context.h	src/actor_collision_context.h	book-story,physics-collision,actor-asl,frame-process	
+actor_events.cpp	src/actor_events.cpp	book-story,actor-asl,frame-process	
+actor_events.h	src/actor_events.h	book-story,actor-asl,frame-process	
+actor_frame_prefix.h	src/actor_frame_prefix.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+actor_instances.cpp	src/actor_instances.cpp	book-story,actor-asl,frame-process	
+actor_instances.h	src/actor_instances.h	book-story,actor-asl,loading-save	
+actor_message_handlers.cpp	src/actor_message_handlers.cpp	book-story,actor-asl,frame-process	
+actor_message_handlers.h	src/actor_message_handlers.h	book-story,actor-asl,frame-process	
+actor_pool_bootstrap.cpp	src/actor_pool_bootstrap.cpp	book-story,text-dialogue,actor-asl,loading-save	suite-verified
+actor_pool_bootstrap.h	src/actor_pool_bootstrap.h	book-story,actor-asl,loading-save,frame-process	
+actor_primary_contact_fields.cpp	src/actor_primary_contact_fields.cpp	book-story,physics-collision,actor-asl,frame-process	
+actor_primary_contact_fields.h	src/actor_primary_contact_fields.h	book-story,physics-collision,actor-asl,frame-process	
+actor_registry.cpp	src/actor_registry.cpp	book-story,actor-asl,frame-process	
+actor_registry.h	src/actor_registry.h	book-story,actor-asl,frame-process	
+actor_selector_distance.cpp	src/actor_selector_distance.cpp	book-story,actor-asl,frame-process,math-util	
+actor_selector_distance.h	src/actor_selector_distance.h	book-story,actor-asl,frame-process,math-util	
+actor_update_gate.cpp	src/actor_update_gate.cpp	book-story,actor-asl,frame-process	
+actor_update_gate.h	src/actor_update_gate.h	book-story,actor-asl,frame-process	suite-verified
+actor_update_order.h	src/actor_update_order.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+actor_vm_snapshot.cpp	src/actor_vm_snapshot.cpp	book-story,actor-asl,frame-process	
+actor_vm_snapshot.h	src/actor_vm_snapshot.h	book-story,actor-asl,loading-save,frame-process	
+actor_vm_writeback.h	src/actor_vm_writeback.h	book-story,actor-asl,animation-pose	
+actual_cutscene_program_site.cpp	src/actual_cutscene_program_site.cpp	book-story,camera-cutscene,loading-save,frame-process	
+actual_cutscene_program_site.h	src/actual_cutscene_program_site.h	book-story,camera-cutscene,loading-save,frame-process	
+all-wads-check.cpp	research/catalog/reference-checks.zip!all-wads-check.cpp	book-story,actor-asl,loading-save	
+all-wads-join-check.cpp	research/catalog/reference-checks.zip!all-wads-join-check.cpp	actor-asl,loading-save	
+angle-interpolate1bf-check.cpp	src/angle-interpolate1bf-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+angle138-check.cpp	src/angle138-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+animation-mask-source-check.cpp	src/animation-mask-source-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+animation-mask-source-oracle.h	src/animation-mask-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+animation-mask-vm-check.cpp	src/animation-mask-vm-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+animation-rate-source-oracle.h	src/animation-rate-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+animation-source-admission-check.cpp	research/catalog/reference-checks.zip!animation-source-admission-check.cpp	book-story,animation-pose,frame-process	
+animation-tick-check.cpp	src/animation-tick-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+animation-tick-source-oracle.h	src/animation-tick-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+animation-transition-check.cpp	src/animation-transition-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+animation-transition-source-oracle.h	src/animation-transition-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+arena-release-check.cpp	src/arena-release-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+asset_fingerprint.cpp	src/asset_fingerprint.cpp	book-story,frame-process	
+asset_fingerprint.h	src/asset_fingerprint.h	book-story,frame-process	
+audio-query121-check.cpp	src/audio-query121-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+audio_address_arena.cpp	src/audio_address_arena.cpp	audio,book-story,frame-process	
+audio_address_arena.h	src/audio_address_arena.h	audio,book-story,frame-process	
+audio_attribute_lowering.cpp	src/audio_attribute_lowering.cpp	audio,book-story,frame-process	
+audio_attribute_lowering.h	src/audio_attribute_lowering.h	audio,book-story,frame-process	
+audio_bank_active_gain.h	src/audio_bank_active_gain.h	audio,book-story,loading-save,frame-process	suite-verified
+audio_bank_active_rate.h	src/audio_bank_active_rate.h	audio,book-story,frame-process	suite-verified
+audio_bank_channel_launch.h	src/audio_bank_channel_launch.h	audio,book-story,loading-save,frame-process	suite-verified
+audio_bank_data.cpp	src/audio_bank_data.cpp	audio,book-story,frame-process	
+audio_bank_data.h	src/audio_bank_data.h	audio,book-story,frame-process	
+audio_bank_group.h	src/audio_bank_group.h	audio,book-story,loading-save,frame-process	suite-verified
+audio_bank_headers.cpp	src/audio_bank_headers.cpp	audio,book-story,frame-process	
+audio_bank_headers.h	src/audio_bank_headers.h	audio,book-story,frame-process	
+audio_bank_load_prefix.cpp	src/audio_bank_load_prefix.cpp	audio,book-story,loading-save,frame-process	
+audio_bank_load_prefix.h	src/audio_bank_load_prefix.h	audio,book-story,loading-save,frame-process	suite-verified
+audio_bank_physical.h	src/audio_bank_physical.h	audio,book-story,frame-process	suite-verified
+audio_bank_request.h	src/audio_bank_request.h	audio,book-story,loading-save,frame-process	suite-verified
+audio_bank_table_detail.h	src/audio_bank_table_detail.h	audio,book-story,frame-process	
+audio_disc_read.h	src/audio_disc_read.h	audio,book-story,loading-save,frame-process	
+audio_engine_bootstrap.cpp	src/audio_engine_bootstrap.cpp	audio,book-story,frame-process	
+audio_engine_bootstrap.h	src/audio_engine_bootstrap.h	audio,book-story,frame-process	
+audio_engine_shutdown.h	src/audio_engine_shutdown.h	audio,book-story,loading-save,frame-process	
+audio_frame_prefix.h	src/audio_frame_prefix.h	audio,book-story,frame-process	suite-verified
+audio_frame_schedule.h	src/audio_frame_schedule.h	audio,book-story,loading-save,frame-process	
+audio_generated_stream.cpp	src/audio_generated_stream.cpp	audio,book-story,loading-save,frame-process	
+audio_generated_stream.h	src/audio_generated_stream.h	audio,book-story,loading-save,frame-process	
+audio_irq_clock.h	src/audio_irq_clock.h	audio,book-story,loading-save,frame-process	
+audio_key_command.cpp	src/audio_key_command.cpp	audio,book-story,input-controls,frame-process	
+audio_key_command.h	src/audio_key_command.h	audio,book-story,input-controls,frame-process	
+audio_kind1_cold_dispatch.h	src/audio_kind1_cold_dispatch.h	audio,book-story,frame-process	suite-verified
+audio_kind1_irq.cpp	src/audio_kind1_irq.cpp	audio,book-story,frame-process	
+audio_kind1_irq.h	src/audio_kind1_irq.h	audio,book-story,frame-process	suite-verified
+audio_kind1_prefix.cpp	src/audio_kind1_prefix.cpp	audio,book-story,frame-process	
+audio_kind1_prefix.h	src/audio_kind1_prefix.h	audio,book-story,frame-process	
+audio_kind1_voice.cpp	src/audio_kind1_voice.cpp	audio,book-story,frame-process	
+audio_kind1_voice.h	src/audio_kind1_voice.h	audio,book-story,frame-process	
+audio_manager_child_return.h	src/audio_manager_child_return.h	audio,book-story,frame-process	suite-verified
+audio_manager_dispatch.h	src/audio_manager_dispatch.h	audio,book-story,loading-save	suite-verified
+audio_manager_queue.h	src/audio_manager_queue.h	audio,book-story,loading-save	suite-verified
+audio_menu_bank.h	src/audio_menu_bank.h	audio,book-story,loading-save,frame-process,ui-menu-settings	
+audio_pan_gain.cpp	src/audio_pan_gain.cpp	audio,book-story,frame-process	
+audio_pan_gain.h	src/audio_pan_gain.h	audio,book-story,frame-process	
+audio_pitch_conversion.cpp	src/audio_pitch_conversion.cpp	audio,book-story,frame-process	
+audio_pitch_conversion.h	src/audio_pitch_conversion.h	audio,book-story,frame-process	
+audio_resource_manager.cpp	src/audio_resource_manager.cpp	audio,book-story,loading-save	
+audio_resource_manager.h	src/audio_resource_manager.h	audio,book-story,loading-save,frame-process	suite-verified
+audio_reverb_mask.cpp	src/audio_reverb_mask.cpp	audio,book-story,frame-process	
+audio_reverb_mask.h	src/audio_reverb_mask.h	audio,book-story,frame-process	
+audio_reverb_mode.h	src/audio_reverb_mode.h	audio,book-story,loading-save,frame-process	
+audio_sample_transfer.cpp	src/audio_sample_transfer.cpp	audio,book-story,frame-process	
+audio_sample_transfer.h	src/audio_sample_transfer.h	audio,book-story,loading-save,frame-process	
+audio_sdk_seed.h	src/audio_sdk_seed.h	audio,book-story,frame-process	
+audio_service_records.cpp	src/audio_service_records.cpp	audio,book-story,frame-process	
+audio_service_records.h	src/audio_service_records.h	audio,book-story,frame-process	
+audio_service_tail.cpp	src/audio_service_tail.cpp	audio,book-story,frame-process	
+audio_service_tail.h	src/audio_service_tail.h	audio,book-story,frame-process	
+audio_stream_dispatch.h	src/audio_stream_dispatch.h	audio,book-story,loading-save,frame-process	
+audio_stream_enqueue.cpp	src/audio_stream_enqueue.cpp	audio,book-story,loading-save,frame-process	
+audio_stream_enqueue.h	src/audio_stream_enqueue.h	audio,book-story,loading-save,frame-process	
+audio_stream_progress.h	src/audio_stream_progress.h	audio,book-story,loading-save,frame-process	
+audio_stream_refill.h	src/audio_stream_refill.h	audio,book-story,loading-save,frame-process	
+audio_stream_start.h	src/audio_stream_start.h	audio,book-story,loading-save,frame-process	
+audio_streaming_services.cpp	src/audio_streaming_services.cpp	audio,book-story,loading-save,frame-process	
+audio_streaming_services.h	src/audio_streaming_services.h	audio,book-story,loading-save,frame-process	
+audio_transfer_completion.cpp	src/audio_transfer_completion.cpp	audio,book-story,frame-process	
+audio_transfer_completion.h	src/audio_transfer_completion.h	audio,book-story,frame-process	
+audio_transfer_continuation.cpp	src/audio_transfer_continuation.cpp	audio,book-story,frame-process	
+audio_transfer_continuation.h	src/audio_transfer_continuation.h	audio,book-story,frame-process	
+audio_voice_readback.cpp	src/audio_voice_readback.cpp	audio,book-story,frame-process	
+audio_voice_readback.h	src/audio_voice_readback.h	audio,book-story,frame-process	
+b4-c7-check.cpp	src/b4-c7-check.cpp	book-story,camera-cutscene,actor-asl,loading-save,input-controls,frame-process	
+bank-assets-check.cpp	research/catalog/reference-checks.zip!bank-assets-check.cpp	audio,book-story	
+base-animation-check.cpp	src/base-animation-check.cpp	book-story,actor-asl,animation-pose,loading-save,frame-process	
+base-animation-current-check.cpp	research/catalog/reference-checks.zip!base-animation-current-check.cpp	book-story,animation-pose,frame-process	
+base-animation-source-oracle.h	src/base-animation-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+base-clock-read-check.cpp	src/base-clock-read-check.cpp	book-story,actor-asl,animation-pose,loading-save,frame-process	
+base-clock-source-oracle.h	src/base-clock-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+bb-check.cpp	src/bb-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+before-book-current-update.h	src/before-book-current-update.h	book-story,loading-save,frame-process	
+bit-setter-check.cpp	research/catalog/reference-checks.zip!bit-setter-check.cpp	book-story,loading-save	
+book-actor-reference-check.cpp	src/book-actor-reference-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+book-animation-check.cpp	src/book-animation-check.cpp	book-story,actor-asl,animation-pose,particles,loading-save,frame-process	
+book-animation-source-oracle.h	src/book-animation-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+book-current-update-check.cpp	src/book-current-update-check.cpp	book-story,actor-asl,particles,loading-save,frame-process	
+book-position-check.cpp	src/book-position-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+bound-pose-check.cpp	research/catalog/reference-checks.zip!bound-pose-check.cpp	book-story,animation-pose,input-controls	
+bound-pose-source-oracle.h	tests/native/bound-pose-source-oracle.h	book-story,animation-pose,input-controls,tools-research	suite-verified
+broadcast-event-check.cpp	src/broadcast-event-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+builder-owner-check.cpp	research/catalog/reference-checks.zip!builder-owner-check.cpp	book-story,ui-menu-settings	
+c5-point-check.cpp	src/c5-point-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+c5-supplemental-check.cpp	src/c5-supplemental-check.cpp	book-story,actor-asl,particles,loading-save,frame-process	
+c5-supplemental-source-oracle.h	src/c5-supplemental-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+c6-check.cpp	src/c6-check.cpp	book-story,camera-cutscene,actor-asl,loading-save,input-controls,frame-process	
+callback-control-original-secondary.h	src/callback-control-original-secondary.h	book-story,loading-save,input-controls,frame-process	suite-verified
+callback-exception-check.cpp	src/callback-exception-check.cpp	book-story,actor-asl,particles,loading-save,frame-process	
+callback-leaves-check.cpp	research/catalog/reference-checks.zip!callback-leaves-check.cpp	book-story,actor-asl,frame-process	
+camera-before170-check.cpp	src/camera-before170-check.cpp	book-story,camera-cutscene,actor-asl,loading-save,input-controls,frame-process	
+camera-before170-source-oracle.h	src/camera-before170-source-oracle.h	book-story,camera-cutscene,loading-save,frame-process,tools-research	suite-verified
+camera-direction-check.cpp	src/camera-direction-check.cpp	book-story,camera-cutscene,actor-asl,loading-save,input-controls,frame-process	
+camera-field-check.cpp	src/camera-field-check.cpp	book-story,camera-cutscene,actor-asl,loading-save,input-controls,frame-process	
+camera-list171-check.cpp	src/camera-list171-check.cpp	book-story,camera-cutscene,actor-asl,loading-save,input-controls,frame-process	
+camera-no-floor-check.cpp	src/camera-no-floor-check.cpp	book-story,camera-cutscene,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+camera-pose-copy-check.cpp	src/camera-pose-copy-check.cpp	book-story,camera-cutscene,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+camera-position-read-check.cpp	src/camera-position-read-check.cpp	book-story,camera-cutscene,actor-asl,loading-save,input-controls,frame-process	
+camera-rollback-check.cpp	src/camera-rollback-check.cpp	book-story,camera-cutscene,actor-asl,loading-save,input-controls,frame-process	
+camera-special-check.cpp	src/camera-special-check.cpp	book-story,camera-cutscene,actor-asl,loading-save,input-controls,frame-process	
+camera-store-check.cpp	src/camera-store-check.cpp	book-story,camera-cutscene,actor-asl,loading-save,input-controls,frame-process	
+camera155-check.cpp	src/camera155-check.cpp	book-story,camera-cutscene,actor-asl,loading-save,input-controls,frame-process	
+camera155-source-oracle.h	src/camera155-source-oracle.h	book-story,camera-cutscene,loading-save,frame-process,tools-research	suite-verified
+camera_focus.cpp	src/camera_focus.cpp	book-story,camera-cutscene,frame-process	
+camera_focus.h	src/camera_focus.h	book-story,camera-cutscene,frame-process	
+camera_message_response.cpp	src/camera_message_response.cpp	book-story,camera-cutscene,frame-process	
+camera_message_response.h	src/camera_message_response.h	book-story,camera-cutscene,frame-process	
+camera_pose.cpp	src/camera_pose.cpp	book-story,camera-cutscene,animation-pose,frame-process	
+camera_pose.h	src/camera_pose.h	book-story,camera-cutscene,animation-pose,frame-process	
+camera_program_site.cpp	src/camera_program_site.cpp	book-story,camera-cutscene,frame-process	
+camera_program_site.h	src/camera_program_site.h	book-story,camera-cutscene,frame-process	
+camera_release_clearance.cpp	src/camera_release_clearance.cpp	book-story,camera-cutscene,frame-process	
+camera_release_clearance.h	src/camera_release_clearance.h	book-story,camera-cutscene,frame-process	
+camera_response_site.cpp	src/camera_response_site.cpp	book-story,camera-cutscene,frame-process	
+camera_service.cpp	src/camera_service.cpp	book-story,camera-cutscene,frame-process	
+camera_service.h	src/camera_service.h	book-story,camera-cutscene,frame-process	
+camera_startup.cpp	src/camera_startup.cpp	book-story,camera-cutscene,frame-process	
+castle_episode.cpp	src/castle_episode.cpp	book-story,frame-process	
+castle_episode.h	src/castle_episode.h	book-story,frame-process	
+castle_player.cpp	src/castle_player.cpp	book-story,frame-process	
+castle_player.h	src/castle_player.h	book-story,frame-process	
+ceiling49-check.cpp	src/ceiling49-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+ceiling50-check.cpp	src/ceiling50-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+check-effect-quads.cpp	research/catalog/reference-checks.zip!check-effect-quads.cpp	book-story,particles	
+check.cpp	research/catalog/reference-checks.zip!check.cpp	book-story,particles	
+clock-control-check.cpp	research/catalog/reference-checks.zip!clock-control-check.cpp	book-story,actor-asl,input-controls,frame-process	
+color-particle-check.cpp	src/color-particle-check.cpp	book-story,actor-asl,particles,loading-save,input-controls,frame-process	
+color-scale-check.cpp	src/color-scale-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+contact-halves-check.cpp	src/contact-halves-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+control-service-check.cpp	research/catalog/reference-checks.zip!control-service-check.cpp	book-story,loading-save,input-controls	
+controlled-tick-replay-check.cpp	src/controlled-tick-replay-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+count-particle-check.cpp	src/count-particle-check.cpp	book-story,actor-asl,particles,loading-save,input-controls,frame-process	
+crt-save-data-check.cpp	research/catalog/reference-checks.zip!crt-save-data-check.cpp	actor-asl,loading-save	
+crt_save_data.cpp	src/crt_save_data.cpp	book-story,loading-save,frame-process	
+crt_save_data.h	src/crt_save_data.h	book-story,loading-save,frame-process	suite-verified
+current-animation-check.cpp	src/current-animation-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+current-animation-source-oracle.h	src/current-animation-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+current-world-probe.cpp	src/current-world-probe.cpp	book-story,actor-asl,render-gpu,frame-process,tools-research	
+cutscene_camera.cpp	src/cutscene_camera.cpp	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_camera.h	src/cutscene_camera.h	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_camera_tail.cpp	src/cutscene_camera_tail.cpp	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_camera_tail.h	src/cutscene_camera_tail.h	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_parent_completion.cpp	src/cutscene_parent_completion.cpp	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_parent_completion.h	src/cutscene_parent_completion.h	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_parent_continuation.cpp	src/cutscene_parent_continuation.cpp	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_parent_continuation.h	src/cutscene_parent_continuation.h	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_parent_wait_stop.cpp	src/cutscene_parent_wait_stop.cpp	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_parent_wait_stop.h	src/cutscene_parent_wait_stop.h	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_program_site.cpp	src/cutscene_program_site.cpp	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_program_site.h	src/cutscene_program_site.h	book-story,camera-cutscene,loading-save,frame-process	
+cutscene_trigger.cpp	src/cutscene_trigger.cpp	book-story,camera-cutscene,actor-asl,loading-save,frame-process	
+cutscene_trigger.h	src/cutscene_trigger.h	book-story,camera-cutscene,actor-asl,loading-save,frame-process	
+d1-check.cpp	src/d1-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+d1-source-oracle.h	src/d1-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+d3-check.cpp	src/d3-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+d7-check.cpp	src/d7-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+de-check.cpp	src/de-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+de-source-oracle.h	src/de-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+decrement-check.cpp	src/decrement-check.cpp	book-story,actor-asl,loading-save	
+dialogue-owner-check.cpp	src/dialogue-owner-check.cpp	book-story,text-dialogue,actor-asl,loading-save,input-controls,frame-process	
+direct-scene-bootstrap-check.cpp	research/catalog/reference-checks.zip!direct-scene-bootstrap-check.cpp	book-story,loading-save	
+direction-field-check.cpp	src/direction-field-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+distance12c-check.cpp	src/distance12c-check.cpp	book-story,math-util	
+divide4c-check.cpp	src/divide4c-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process,math-util	
+door_contact108_adapter.cpp	src/door_contact108_adapter.cpp	book-story,physics-collision,frame-process	
+door_contact108_adapter.h	src/door_contact108_adapter.h	book-story,physics-collision,frame-process	
+door_controller_loop.cpp	src/door_controller_loop.cpp	book-story,input-controls,frame-process	
+door_controller_loop.h	src/door_controller_loop.h	book-story,input-controls,frame-process	
+door_controller_postcontact.cpp	src/door_controller_postcontact.cpp	book-story,physics-collision,input-controls,frame-process	
+door_controller_postcontact.h	src/door_controller_postcontact.h	book-story,physics-collision,input-controls,frame-process	
+door_controller_startup.cpp	src/door_controller_startup.cpp	book-story,input-controls,frame-process	
+door_controller_startup.h	src/door_controller_startup.h	book-story,input-controls,frame-process	
+door_post_type32_loop.cpp	src/door_post_type32_loop.cpp	book-story,frame-process	
+door_post_type32_loop.h	src/door_post_type32_loop.h	book-story,frame-process	
+door_program_site.cpp	src/door_program_site.cpp	book-story,frame-process	
+door_program_site.h	src/door_program_site.h	book-story,frame-process	
+door_type32_callback.cpp	src/door_type32_callback.cpp	book-story,frame-process	
+door_type32_callback.h	src/door_type32_callback.h	book-story,frame-process	
+dormant-trigger-check.cpp	src/dormant-trigger-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+dpsx_actor_relocation.cpp	src/dpsx_actor_relocation.cpp	book-story,actor-asl,loading-save,frame-process	
+dpsx_actor_relocation.h	src/dpsx_actor_relocation.h	book-story,actor-asl,loading-save,frame-process	
+dpsx_load_prefix.cpp	src/dpsx_load_prefix.cpp	book-story,text-dialogue,loading-save	
+dpsx_load_prefix.h	src/dpsx_load_prefix.h	book-story,loading-save,frame-process	suite-verified
+dynamic-floor-check.cpp	src/dynamic-floor-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+dynamic-floor-source-oracle.h	src/dynamic-floor-source-oracle.h	book-story,physics-collision,loading-save,frame-process,tools-research	suite-verified
+ec-vm-check.cpp	src/ec-vm-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+empty-special-check.cpp	src/empty-special-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+entry-reset-source-oracle.h	src/entry-reset-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+episode_camera_release.cpp	src/episode_camera_release.cpp	book-story,camera-cutscene,frame-process	
+episode_intro.cpp	src/episode_intro.cpp	book-story,frame-process	
+export-source-script-index.cpp	src/export-source-script-index.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+facing-move-check.cpp	src/facing-move-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+facing-move-source-oracle.h	src/facing-move-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-failing
+field40-check.cpp	src/field40-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+field40-source-oracle.h	src/field40-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+filtered-broadcast-check.cpp	src/filtered-broadcast-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+finu_load_prefix.cpp	src/finu_load_prefix.cpp	book-story,loading-save	
+finu_load_prefix.h	src/finu_load_prefix.h	book-story,text-dialogue,loading-save	suite-verified
+first-scene-composition-check.cpp	research/catalog/reference-checks.zip!first-scene-composition-check.cpp	book-story,loading-save	
+first-scene-regression-check.cpp	research/catalog/reference-checks.zip!first-scene-regression-check.cpp	book-story,loading-save	
+flag88-check.cpp	src/flag88-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+flags-a4-check.cpp	src/flags-a4-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+flags1c2-check.cpp	src/flags1c2-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+floor-merge-check.cpp	src/floor-merge-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+floor-model-view-check.cpp	src/floor-model-view-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+floor47-check.cpp	src/floor47-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+fov-source-check.cpp	research/catalog/reference-checks.zip!fov-source-check.cpp	book-story	
+fov-vm-check.cpp	research/catalog/reference-checks.zip!fov-vm-check.cpp	book-story,actor-asl	
+frame-actor-audio-check.cpp	src/frame-actor-audio-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+frame-prefix-check.cpp	research/catalog/reference-checks.zip!frame-prefix-check.cpp	actor-asl,frame-process	
+frame-source-cache-check.cpp	src/frame-source-cache-check.cpp	book-story,actor-asl,particles,loading-save,frame-process	
+front_end_heap.cpp	src/front_end_heap.cpp	book-story,loading-save,ui-menu-settings	
+front_end_heap.h	src/front_end_heap.h	book-story,loading-save,frame-process	suite-verified
+front_end_heap_identity.h	src/front_end_heap_identity.h	book-story,loading-save,frame-process	
+front_end_mode1.cpp	src/front_end_mode1.cpp	book-story,frame-process	
+front_end_mode1.h	src/front_end_mode1.h	book-story,frame-process	
+game_strings.cpp	src/game_strings.cpp	book-story,frame-process	
+game_strings.h	src/game_strings.h	book-story,frame-process	
+global-increment-check.cpp	src/global-increment-check.cpp	book-story	
+global-reference-check.cpp	research/catalog/reference-checks.zip!global-reference-check.cpp	book-story,loading-save	
+global_word_reference.h	src/global_word_reference.h	book-story,loading-save,frame-process	suite-verified
+gpu-check.cpp	research/catalog/reference-checks.zip!gpu-check.cpp	book-story,loading-save,render-gpu	
+harry_animation_command.cpp	src/harry_animation_command.cpp	book-story,animation-pose,tools-research	
+harry_animation_command.h	src/harry_animation_command.h	book-story,animation-pose,frame-process	
+harry_idle_context.cpp	src/harry_idle_context.cpp	book-story,frame-process	
+harry_idle_context.h	src/harry_idle_context.h	book-story,frame-process	
+harry_idle_table.cpp	src/harry_idle_table.cpp	book-story,frame-process	
+harry_idle_table.h	src/harry_idle_table.h	book-story,frame-process	
+harry_idle_tail.cpp	src/harry_idle_tail.cpp	book-story,frame-process	
+harry_idle_tail.h	src/harry_idle_tail.h	book-story,frame-process	
+harry_message_site.cpp	src/harry_message_site.cpp	book-story,frame-process	
+harry_null_idle_entry.cpp	src/harry_null_idle_entry.cpp	book-story,frame-process	
+harry_null_idle_entry.h	src/harry_null_idle_entry.h	book-story,frame-process	
+harry_scene_references.cpp	src/harry_scene_references.cpp	book-story,loading-save,frame-process	
+harry_scene_references.h	src/harry_scene_references.h	book-story,loading-save,frame-process	
+harry_scripted_ground_controller.cpp	src/harry_scripted_ground_controller.cpp	book-story,actor-asl,input-controls,frame-process	
+harry_scripted_ground_controller.h	src/harry_scripted_ground_controller.h	book-story,actor-asl,input-controls,frame-process	
+harry_scripted_ground_entry.cpp	src/harry_scripted_ground_entry.cpp	book-story,actor-asl,frame-process	
+harry_scripted_ground_entry.h	src/harry_scripted_ground_entry.h	book-story,actor-asl,frame-process	
+harry_spell_target_birth.cpp	src/harry_spell_target_birth.cpp	book-story,frame-process	
+harry_spell_target_birth.h	src/harry_spell_target_birth.h	book-story,frame-process	
+hp1_text_layout.cpp	src/hp1_text_layout.cpp	book-story,text-dialogue,frame-process	
+hp1_text_layout.h	src/hp1_text_layout.h	book-story,text-dialogue,frame-process	
+inherited-list-check.cpp	src/inherited-list-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+inherited-list-source-oracle.h	src/inherited-list-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+inherited-scalar-check.cpp	src/inherited-scalar-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+inherited-scalar-source-oracle.h	src/inherited-scalar-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+insert-after-check.cpp	src/insert-after-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+inspect-special-source.cpp	src/inspect-special-source.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+inspect-waypoint-script.cpp	src/inspect-waypoint-script.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+interpolate157-check.cpp	src/interpolate157-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+iterator-field-check.cpp	src/iterator-field-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+iterator-pose-check.cpp	src/iterator-pose-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+iterator-pose-source-oracle.h	src/iterator-pose-source-oracle.h	book-story,actor-asl,animation-pose,loading-save,frame-process,tools-research	suite-verified
+joined-discovery.cpp	src/joined-discovery.cpp	book-story,loading-save	
+joined-entry-check.cpp	research/catalog/reference-checks.zip!joined-entry-check.cpp	book-story,loading-save	
+kind1-stream-bind-check.cpp	src/kind1-stream-bind-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+label-vm-check.cpp	research/catalog/reference-checks.zip!label-vm-check.cpp	book-story,actor-asl,frame-process	
+language_string_heap.cpp	src/language_string_heap.cpp	book-story,loading-save,frame-process	
+language_string_heap.h	src/language_string_heap.h	book-story,loading-save,frame-process	suite-verified
+legacy-static-regression.cpp	src/legacy-static-regression.cpp	book-story,loading-save	
+level-identity-check.cpp	research/catalog/reference-checks.zip!level-identity-check.cpp	actor-asl	
+level_globals.cpp	src/level_globals.cpp	book-story,frame-process	
+level_globals.h	src/level_globals.h	book-story,frame-process	
+level_records.cpp	src/level_records.cpp	book-story,frame-process	
+level_records.h	src/level_records.h	book-story,loading-save,frame-process	suite-verified
+level_strings.cpp	src/level_strings.cpp	book-story,text-dialogue,frame-process	
+level_strings.h	src/level_strings.h	book-story,text-dialogue,frame-process	
+levelsetup_firstyield.cpp	src/levelsetup_firstyield.cpp	book-story,frame-process	
+levelsetup_firstyield.h	src/levelsetup_firstyield.h	book-story,loading-save,frame-process	
+levelsetup_prefix.cpp	src/levelsetup_prefix.cpp	book-story,frame-process	
+levelsetup_prefix.h	src/levelsetup_prefix.h	book-story,frame-process	
+levelsetup_template.cpp	src/levelsetup_template.cpp	book-story,frame-process	
+levelsetup_template.h	src/levelsetup_template.h	book-story,frame-process	
+local-add-check.cpp	src/local-add-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+local-bitwise-check.cpp	src/local-bitwise-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+local-bitwise-source-oracle.h	src/local-bitwise-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+local-multiply-check.cpp	src/local-multiply-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process,math-util	
+local-reference-check.cpp	src/local-reference-check.cpp	book-story	
+main.cpp	src/main.cpp	book-story,text-dialogue	
+marker-check.cpp	research/catalog/reference-checks.zip!marker-check.cpp	audio,book-story,loading-save	
+mesh-lifetime-check.cpp	src/mesh-lifetime-check.cpp	book-story,actor-asl,render-gpu,frame-process	
+modal-ae-check.cpp	src/modal-ae-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+mode_progression.cpp	src/mode_progression.cpp	book-story,loading-save,frame-process	
+mode_progression.h	src/mode_progression.h	book-story,loading-save,frame-process	
+model-light-check.cpp	src/model-light-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+model_texture_atlas.cpp	src/model_texture_atlas.cpp	book-story,text-dialogue,render-gpu,frame-process	
+model_texture_atlas.h	src/model_texture_atlas.h	book-story,text-dialogue,loading-save,render-gpu,frame-process	
+model_texture_overlay.cpp	src/model_texture_overlay.cpp	book-story,text-dialogue,render-gpu,frame-process	
+model_texture_overlay.h	src/model_texture_overlay.h	book-story,text-dialogue,render-gpu,frame-process	
+motion3d-matrix-check.cpp	src/motion3d-matrix-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process,math-util	
+motion3d-matrix-source-oracle.h	src/motion3d-matrix-source-oracle.h	book-story,loading-save,frame-process,math-util,tools-research	suite-verified
+native-active-trigger-scan.h	src/native-active-trigger-scan.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-82-field.h	src/native-actor-82-field.h	book-story,actor-asl,frame-process	suite-verified
+native-actor-animated-geometry.h	src/native-actor-animated-geometry.h	book-story,actor-asl,animation-pose,loading-save	
+native-actor-animation-context.h	src/native-actor-animation-context.h	book-story,actor-asl,animation-pose,frame-process	
+native-actor-animation-tick.h	src/native-actor-animation-tick.h	book-story,actor-asl,animation-pose,frame-process	suite-verified
+native-actor-box-clip.h	src/native-actor-box-clip.h	book-story,actor-asl,loading-save,frame-process	
+native-actor-c5-point.h	src/native-actor-c5-point.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-camera-bind.h	src/native-actor-camera-bind.h	book-story,camera-cutscene,actor-asl,frame-process	suite-verified
+native-actor-clock-read.h	src/native-actor-clock-read.h	book-story,actor-asl,frame-process	suite-verified
+native-actor-contact-halves.h	src/native-actor-contact-halves.h	book-story,physics-collision,actor-asl,frame-process	suite-verified
+native-actor-context-stack.h	src/native-actor-context-stack.h	book-story,actor-asl,loading-save,frame-process	
+native-actor-direction.h	src/native-actor-direction.h	book-story,actor-asl,frame-process	suite-verified
+native-actor-environment-uv.h	src/native-actor-environment-uv.h	book-story,actor-asl,loading-save	
+native-actor-field-word.h	src/native-actor-field-word.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-half-triple.h	src/native-actor-half-triple.h	book-story,actor-asl,frame-process	suite-verified
+native-actor-insert-after.h	src/native-actor-insert-after.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-insert-before.h	src/native-actor-insert-before.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-iterator.h	src/native-actor-iterator.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-light-boot.h	src/native-actor-light-boot.h	book-story,actor-asl,loading-save,frame-process	
+native-actor-light-gte.h	src/native-actor-light-gte.h	book-story,actor-asl,loading-save	suite-verified
+native-actor-light.h	src/native-actor-light.h	book-story,actor-asl,loading-save,frame-process	
+native-actor-model-packets.h	src/native-actor-model-packets.h	book-story,actor-asl,loading-save	
+native-actor-motion3d.h	src/native-actor-motion3d.h	book-story,actor-asl,frame-process	suite-verified
+native-actor-move-tail.h	src/native-actor-move-tail.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-normal-packets.h	src/native-actor-normal-packets.h	book-story,actor-asl,loading-save	
+native-actor-packet-source.h	src/native-actor-packet-source.h	book-story,actor-asl,loading-save	
+native-actor-physical-word.h	src/native-actor-physical-word.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-reference.h	src/native-actor-reference.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-sound-frame.h	src/native-actor-sound-frame.h	audio,book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-sound-manager.h	src/native-actor-sound-manager.h	audio,book-story,actor-asl,frame-process	suite-verified
+native-actor-sound-request.h	src/native-actor-sound-request.h	audio,book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-sound-start99.h	src/native-actor-sound-start99.h	audio,book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-word134.h	src/native-actor-word134.h	book-story,actor-asl,frame-process	
+native-actor-world-matrices.h	src/native-actor-world-matrices.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-actor-zone-mask.h	src/native-actor-zone-mask.h		
+native-alternate-cell-visibility.h	src/native-alternate-cell-visibility.h	book-story,loading-save,frame-process	
+native-animation-clock-range.h	src/native-animation-clock-range.h	book-story,animation-pose,loading-save,frame-process	suite-verified
+native-animation-source-admission.h	src/native-animation-source-admission.h	book-story,animation-pose,frame-process	
+native-audio-bank-keyon-check.h	src/native-audio-bank-keyon-check.h	audio,book-story,loading-save,input-controls,frame-process	
+native-audio-position9b.h	src/native-audio-position9b.h	audio,book-story,loading-save,frame-process	
+native-audio-query121.h	src/native-audio-query121.h	audio,book-story,loading-save,frame-process	suite-verified
+native-audio-room-asset.h	src/native-audio-room-asset.h	audio,book-story,loading-save,frame-process	
+native-audio-room-bank.h	src/native-audio-room-bank.h	audio,book-story,loading-save,frame-process	
+native-audio-room-output-check.h	src/native-audio-room-output-check.h	audio,book-story,loading-save,frame-process	
+native-audio-room-runtime-impl.h	src/native-audio-room-runtime-impl.h	audio,book-story,loading-save,frame-process	
+native-audio-room-runtime.h	src/native-audio-room-runtime.h	audio,book-story,loading-save,frame-process	
+native-audio-room-transfer.h	src/native-audio-room-transfer.h	audio,book-story,loading-save,frame-process	
+native-bank-completion-keyon-reuse.h	src/native-bank-completion-keyon-reuse.h	audio,book-story,loading-save,input-controls,frame-process	
+native-base-animation.h	src/native-base-animation.h	book-story,animation-pose,loading-save,frame-process	suite-verified
+native-base-clock-read.h	src/native-base-clock-read.h	book-story,frame-process	suite-verified
+native-black-fade-draw.h	src/native-black-fade-draw.h	book-story,loading-save,frame-process	
+native-book-current-update.h	src/native-book-current-update.h	book-story,loading-save,frame-process	suite-verified
+native-book-draw.h	src/native-book-draw.h	book-story,loading-save,frame-process	
+native-book-lighting.h	src/native-book-lighting.h	book-story,loading-save,frame-process	
+native-book-mesh.h	src/native-book-mesh.h	book-story,loading-save,render-gpu,frame-process	
+native-book-presentation.h	src/native-book-presentation.h	book-story,frame-process	suite-verified
+native-book-projection.h	src/native-book-projection.h	book-story,loading-save,frame-process	
+native-broadcast-event.h	src/native-broadcast-event.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-c0-terrain-query.h	src/native-c0-terrain-query.h	book-story,frame-process	suite-verified
+native-c5-supplemental.h	src/native-c5-supplemental.h	book-story,loading-save,frame-process	
+native-camera-no-floor.h	src/native-camera-no-floor.h	book-story,camera-cutscene,physics-collision,loading-save,frame-process	suite-verified
+native-cancelled-bank-keyon.h	src/native-cancelled-bank-keyon.h	audio,book-story,loading-save,input-controls,frame-process	
+native-canonical-save-words.h	src/native-canonical-save-words.h	book-story,loading-save,frame-process	
+native-cell-visibility.h	src/native-cell-visibility.h	book-story,frame-process	
+native-circular-iris-draw.h	src/native-circular-iris-draw.h		
+native-collision-14c.h	src/native-collision-14c.h	book-story,physics-collision,frame-process	suite-verified
+native-collision-c4.h	src/native-collision-c4.h	book-story,physics-collision,loading-save,frame-process	
+native-contact-slope-check.h	src/native-contact-slope-check.h	book-story,physics-collision,math-util	
+native-contact-slope.h	src/native-contact-slope.h	book-story,physics-collision,loading-save,frame-process	
+native-counter-effects.h	src/native-counter-effects.h	book-story,loading-save	
+native-counter-lifecycle.h	src/native-counter-lifecycle.h	book-story,loading-save,frame-process	
+native-counter-packet-frame.h	src/native-counter-packet-frame.h	book-story,loading-save,frame-process	
+native-counter-packets.h	src/native-counter-packets.h	book-story,loading-save	
+native-d9-caller.h	src/native-d9-caller.h	book-story,loading-save,frame-process	
+native-d9-prefix.h	src/native-d9-prefix.h	book-story,loading-save,frame-process	
+native-dialogue-owner.h	src/native-dialogue-owner.h	book-story,text-dialogue,frame-process	suite-verified
+native-display-env.h	src/native-display-env.h	book-story,loading-save	
+native-distance12c.h	src/native-distance12c.h	book-story,frame-process,math-util	suite-verified
+native-door-iris-draw.h	src/native-door-iris-draw.h	book-story,loading-save,frame-process	
+native-draw-env-packet.h	src/native-draw-env-packet.h	book-story,loading-save	
+native-dynamic-actor-vm.h	src/native-dynamic-actor-vm.h	book-story,actor-asl,loading-save,frame-process	
+native-dynamic-floor.h	src/native-dynamic-floor.h	book-story,physics-collision,frame-process	suite-verified
+native-dynamic-wall.h	src/native-dynamic-wall.h	book-story,physics-collision,loading-save,frame-process	
+native-effect-line.h	src/native-effect-line.h	book-story,particles,loading-save	
+native-effect-request-history.h	src/native-effect-request-history.h	book-story,loading-save,frame-process	
+native-field40-startup.h	src/native-field40-startup.h	book-story,loading-save,frame-process	suite-verified
+native-finu-glyph.h	src/native-finu-glyph.h	book-story,text-dialogue,loading-save	
+native-finu-image.h	src/native-finu-image.h	book-story,text-dialogue,loading-save	
+native-floor-observation.h	src/native-floor-observation.h	book-story,physics-collision,frame-process	suite-verified
+native-frame-actor-audio.h	src/native-frame-actor-audio.h	audio,book-story,actor-asl,loading-save,frame-process	suite-verified
+native-frame-source-cache.h	src/native-frame-source-cache.h	book-story,frame-process	suite-verified
+native-front-end-sound.h	src/native-front-end-sound.h	audio,book-story,loading-save,frame-process	
+native-front-end-title.h	src/native-front-end-title.h	book-story,loading-save,frame-process	
+native-front-end.h	src/native-front-end.h	book-story,loading-save	
+native-game-over-check.h	src/native-game-over-check.h		
+native-game-over-entry.h	src/native-game-over-entry.h		
+native-game-over-frame.h	src/native-game-over-frame.h		
+native-game-over-ui.h	src/native-game-over-ui.h		
+native-game-over.h	src/native-game-over.h	book-story,loading-save	
+native-gameplay-mode-post.h	src/native-gameplay-mode-post.h		
+native-graphics-colour.h	src/native-graphics-colour.h	book-story,loading-save	
+native-graphics-display-publish.h	src/native-graphics-display-publish.h	book-story,loading-save	
+native-graphics-display-shader.h	src/native-graphics-display-shader.h	book-story,loading-save,render-gpu	
+native-graphics-first-draw.h	src/native-graphics-first-draw.h	book-story,loading-save	
+native-graphics-first-frame.h	src/native-graphics-first-frame.h	book-story,loading-save,frame-process	
+native-graphics-first-submit.h	src/native-graphics-first-submit.h	book-story,loading-save	
+native-graphics-frame.h	src/native-graphics-frame.h	book-story,loading-save,frame-process	
+native-graphics-game-frame.h	src/native-graphics-game-frame.h	book-story,loading-save,frame-process	
+native-graphics-layout.h	src/native-graphics-layout.h	book-story,loading-save	
+native-graphics-live-layout.h	src/native-graphics-live-layout.h	book-story,loading-save	
+native-graphics-ordering-owner.h	src/native-graphics-ordering-owner.h	book-story,loading-save,frame-process	
+native-graphics-packet-frame.h	src/native-graphics-packet-frame.h	book-story,loading-save,frame-process,ui-menu-settings	
+native-graphics-scene-colour-bridge.h	src/native-graphics-scene-colour-bridge.h	book-story,loading-save	
+native-graphics-sdk-prefix.h	src/native-graphics-sdk-prefix.h	book-story,loading-save	
+native-graphics-startup-tail.h	src/native-graphics-startup-tail.h	book-story,loading-save	
+native-graphics-startup.h	src/native-graphics-startup.h	book-story,loading-save	
+native-ground-shadow-frame.h	src/native-ground-shadow-frame.h	book-story,loading-save,frame-process	
+native-ground-shadow.h	src/native-ground-shadow.h	book-story,loading-save	
+native-heap-reservation-watch.h	src/native-heap-reservation-watch.h		
+native-host-frame-profile.h	src/native-host-frame-profile.h	book-story,loading-save,frame-process	
+native-hud-admission.h	src/native-hud-admission.h	book-story,loading-save,ui-menu-settings	
+native-hud-counters.h	src/native-hud-counters.h	book-story,loading-save,ui-menu-settings	
+native-hud-frame.h	src/native-hud-frame.h	book-story,loading-save,frame-process,ui-menu-settings	
+native-hud-leaves.h	src/native-hud-leaves.h	book-story,loading-save,ui-menu-settings	
+native-hud-numbers.h	src/native-hud-numbers.h	book-story,loading-save,ui-menu-settings	
+native-hud-process-data.h	src/native-hud-process-data.h	book-story,loading-save,frame-process,ui-menu-settings	
+native-hud-special.h	src/native-hud-special.h	book-story,loading-save,ui-menu-settings	
+native-hud-sprite.h	src/native-hud-sprite.h	book-story,loading-save,ui-menu-settings	
+native-hud-state.h	src/native-hud-state.h	book-story,loading-save,ui-menu-settings	
+native-hud-world-input.h	src/native-hud-world-input.h	book-story,loading-save,input-controls,frame-process,ui-menu-settings	
+native-inverse-trigonometry.h	src/native-inverse-trigonometry.h	book-story,animation-pose,loading-save,frame-process	
+native-iterator-field.h	src/native-iterator-field.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-letterbox-packets.h	src/native-letterbox-packets.h	book-story,loading-save	
+native-load-check.h	src/native-load-check.h		
+native-load-game-entry.inc	src/native-load-game-entry.inc		
+native-load-menu-draw.h	src/native-load-menu-draw.h		
+native-load-menu-draw.inc	src/native-load-menu-draw.inc		
+native-load-menu-entry.h	src/native-load-menu-entry.h		
+native-load-slot.h	src/native-load-slot.h		
+native-load-slot.inc	src/native-load-slot.inc		
+native-loading-backdrop.h	src/native-loading-backdrop.h	book-story,loading-save,frame-process	
+native-loading-callback.h	src/native-loading-callback.h	book-story,loading-save,frame-process	
+native-loading-caller.h	src/native-loading-caller.h	book-story,loading-save	
+native-loading-packets.h	src/native-loading-packets.h	book-story,loading-save,frame-process	
+native-loading-prefix.h	src/native-loading-prefix.h	book-story,loading-save,frame-process	
+native-loading-process.h	src/native-loading-process.h	book-story,loading-save,frame-process	
+native-loading-scene-lease.h	src/native-loading-scene-lease.h	book-story,loading-save,frame-process	
+native-loading-text.h	src/native-loading-text.h	book-story,text-dialogue,loading-save,frame-process	
+native-local-reference.h	src/native-local-reference.h	book-story,loading-save,frame-process	suite-verified
+native-main-actor-clock.h	src/native-main-actor-clock.h	book-story,actor-asl,loading-save,frame-process	
+native-main-audio-carry-check.h	src/native-main-audio-carry-check.h	audio,book-story,loading-save,input-controls	
+native-main-book-trace.h	src/native-main-book-trace.h	book-story,loading-save,frame-process	
+native-main-broom-trial.h	src/native-main-broom-trial.h	book-story,loading-save,frame-process	
+native-main-castle-front.h	src/native-main-castle-front.h	book-story,loading-save,frame-process	
+native-main-castle-skulls.h	src/native-main-castle-skulls.h	book-story,loading-save,frame-process	
+native-main-charms-cast.h	src/native-main-charms-cast.h	book-story,loading-save,frame-process	
+native-main-charms-route.h	src/native-main-charms-route.h	book-story,loading-save,frame-process	
+native-main-class-exit-check.h	src/native-main-class-exit-check.h	book-story,loading-save,frame-process	
+native-main-cloak-attic.h	src/native-main-cloak-attic.h	book-story,physics-collision,loading-save	
+native-main-cloak.h	src/native-main-cloak.h	book-story,loading-save	
+native-main-common-tail.h	src/native-main-common-tail.h	book-story,loading-save,frame-process	
+native-main-dada-ascent.h	src/native-main-dada-ascent.h	book-story,loading-save,frame-process	
+native-main-dada-curses.h	src/native-main-dada-curses.h	book-story,loading-save	
+native-main-dada-door56.h	src/native-main-dada-door56.h	book-story,loading-save,input-controls	
+native-main-dada-door86.h	src/native-main-dada-door86.h	book-story,loading-save,input-controls	
+native-main-dada-exit.h	src/native-main-dada-exit.h	book-story,loading-save	
+native-main-dada-hall-platforms.h	src/native-main-dada-hall-platforms.h	book-story,loading-save,frame-process	
+native-main-dada-hall.h	src/native-main-dada-hall.h	book-story,loading-save,frame-process	
+native-main-dada-healing.h	src/native-main-dada-healing.h	book-story,loading-save,frame-process	
+native-main-dada-input-probe.h	src/native-main-dada-input-probe.h	book-story,loading-save,input-controls,frame-process,tools-research	
+native-main-dada-lesson.h	src/native-main-dada-lesson.h	book-story,loading-save	
+native-main-dada-north-exit.h	src/native-main-dada-north-exit.h	book-story,loading-save,input-controls	
+native-main-dada-north-room.h	src/native-main-dada-north-room.h	book-story,loading-save,input-controls	
+native-main-dada-north.h	src/native-main-dada-north.h	book-story,loading-save,input-controls	
+native-main-dada-onward.h	src/native-main-dada-onward.h	book-story,loading-save,frame-process	
+native-main-dada-practice.h	src/native-main-dada-practice.h	book-story,loading-save,frame-process	
+native-main-dada-right.h	src/native-main-dada-right.h	book-story,loading-save,frame-process	
+native-main-dada-second-room.h	src/native-main-dada-second-room.h	book-story,loading-save,frame-process	
+native-main-dada-skull.h	src/native-main-dada-skull.h	book-story,loading-save,input-controls	
+native-main-dada-upper-exit.h	src/native-main-dada-upper-exit.h	book-story,loading-save	
+native-main-dada-upper-tables.h	src/native-main-dada-upper-tables.h	book-story,loading-save	
+native-main-dungeons-entry.h	src/native-main-dungeons-entry.h	book-story,loading-save,frame-process	
+native-main-fireflies-dungeon.h	src/native-main-fireflies-dungeon.h	book-story,loading-save,frame-process	
+native-main-fireflies-final-trolls.h	src/native-main-fireflies-final-trolls.h	book-story,loading-save,frame-process	
+native-main-fireflies-return.h	src/native-main-fireflies-return.h	book-story,loading-save,frame-process	
+native-main-fireflies-route.h	src/native-main-fireflies-route.h	book-story,loading-save,frame-process	
+native-main-fireseeds-collect.h	src/native-main-fireseeds-collect.h	book-story,loading-save,frame-process	
+native-main-fireseeds-return.h	src/native-main-fireseeds-return.h	book-story,loading-save,frame-process	
+native-main-fireseeds.h	src/native-main-fireseeds.h	book-story,loading-save,frame-process	
+native-main-first-match.h	src/native-main-first-match.h	book-story,loading-save,frame-process	
+native-main-first-quidditch.h	src/native-main-first-quidditch.h	book-story,loading-save,frame-process,ui-menu-settings	
+native-main-forest-entry.h	src/native-main-forest-entry.h	book-story,loading-save,frame-process	
+native-main-frame-budget.h	src/native-main-frame-budget.h	book-story,loading-save,frame-process	
+native-main-gargoyle.h	src/native-main-gargoyle.h	book-story,loading-save,frame-process	
+native-main-gpu-memorychest-check.h	src/native-main-gpu-memorychest-check.h	book-story,loading-save,render-gpu	
+native-main-gpu-options-check.h	src/native-main-gpu-options-check.h	book-story,loading-save,render-gpu,ui-menu-settings	
+native-main-gpu-pause-check.h	src/native-main-gpu-pause-check.h	book-story,loading-save,render-gpu,ui-menu-settings	
+native-main-gpu-quit-check.h	src/native-main-gpu-quit-check.h	book-story,loading-save,render-gpu,ui-menu-settings	
+native-main-hagrid-return.h	src/native-main-hagrid-return.h	book-story,loading-save,frame-process	
+native-main-hagrid-route.h	src/native-main-hagrid-route.h	book-story,loading-save,frame-process	
+native-main-herbology-cast.h	src/native-main-herbology-cast.h	book-story,loading-save,frame-process	
+native-main-herbology-route.h	src/native-main-herbology-route.h	book-story,loading-save,frame-process	
+native-main-horklump-entry.h	src/native-main-horklump-entry.h	book-story,loading-save,frame-process	
+native-main-host-check.h	src/native-main-host-check.h	book-story,loading-save,frame-process	
+native-main-house-points.h	src/native-main-house-points.h	book-story,loading-save,frame-process	
+native-main-hub-broom.h	src/native-main-hub-broom.h	book-story,loading-save,frame-process	
+native-main-hub-door.h	src/native-main-hub-door.h	book-story,loading-save,frame-process	
+native-main-lesson-trace.h	src/native-main-lesson-trace.h	book-story,loading-save,frame-process	
+native-main-library-check.h	src/native-main-library-check.h	book-story,loading-save,frame-process	
+native-main-library-return.h	src/native-main-library-return.h	book-story,loading-save,frame-process	
+native-main-malfoy-boss.h	src/native-main-malfoy-boss.h	book-story,loading-save,frame-process	
+native-main-memorychest141-approach.h	src/native-main-memorychest141-approach.h		
+native-main-mode-owner.h	src/native-main-mode-owner.h	book-story,loading-save	
+native-main-next-lesson.h	src/native-main-next-lesson.h	book-story,loading-save,frame-process	
+native-main-pad-boot.h	src/native-main-pad-boot.h	book-story,loading-save,input-controls,frame-process	
+native-main-pad-prefix.h	src/native-main-pad-prefix.h	book-story,loading-save,input-controls	
+native-main-peeves-race.h	src/native-main-peeves-race.h	book-story,physics-collision,loading-save	
+native-main-peeves-wall.h	src/native-main-peeves-wall.h	book-story,physics-collision,loading-save	
+native-main-post-lesson.h	src/native-main-post-lesson.h	book-story,loading-save,frame-process	
+native-main-potions-mix.h	src/native-main-potions-mix.h	book-story,loading-save,frame-process	
+native-main-potions-onward.h	src/native-main-potions-onward.h	book-story,loading-save,frame-process	
+native-main-potions-portrait.h	src/native-main-potions-portrait.h	book-story,loading-save,frame-process	
+native-main-potions-snape.h	src/native-main-potions-snape.h	book-story,loading-save,frame-process	
+native-main-projection.h	src/native-main-projection.h	book-story,loading-save,frame-process	
+native-main-puffapod-check.h	src/native-main-puffapod-check.h	book-story,loading-save,frame-process	
+native-main-quidditch-course.h	src/native-main-quidditch-course.h	book-story,loading-save,frame-process,ui-menu-settings	
+native-main-quidditch-route.h	src/native-main-quidditch-route.h	book-story,loading-save,frame-process,ui-menu-settings	
+native-main-remembrall-entry.h	src/native-main-remembrall-entry.h	book-story,loading-save,frame-process	
+native-main-remembrall-race.h	src/native-main-remembrall-race.h	book-story,loading-save,frame-process	
+native-main-render-failure.h	src/native-main-render-failure.h	book-story,loading-save,render-gpu	
+native-main-resource-allocation.h	src/native-main-resource-allocation.h	book-story,loading-save	
+native-main-room-frame.h	src/native-main-room-frame.h	book-story,loading-save,frame-process	
+native-main-route-save.h	src/native-main-route-save.h	book-story,loading-save,frame-process	
+native-main-sewer.h	src/native-main-sewer.h	book-story,loading-save,frame-process	
+native-main-sloth-return.h	src/native-main-sloth-return.h	book-story,loading-save,frame-process	
+native-main-sound-watch.h	src/native-main-sound-watch.h	audio,book-story,loading-save	
+native-main-source-door-route.h	src/native-main-source-door-route.h	book-story,loading-save	
+native-main-source-door.h	src/native-main-source-door.h	book-story,loading-save,frame-process	
+native-main-source-menu-check.h	src/native-main-source-menu-check.h	book-story,camera-cutscene,loading-save,ui-menu-settings	
+native-main-speech-check.h	src/native-main-speech-check.h	book-story,loading-save,frame-process	
+native-main-spell-check.h	src/native-main-spell-check.h	book-story,loading-save,frame-process	
+native-main-tail-budget.h	src/native-main-tail-budget.h	book-story,loading-save,frame-process	
+native-main-text-reset.h	src/native-main-text-reset.h	book-story,text-dialogue,loading-save,frame-process	
+native-main-transfig-course.h	src/native-main-transfig-course.h	book-story,loading-save	
+native-main-transfig-exit.h	src/native-main-transfig-exit.h	book-story,loading-save	
+native-main-transfig-lesson.h	src/native-main-transfig-lesson.h	book-story,loading-save	
+native-main-transfig-practice.h	src/native-main-transfig-practice.h	book-story,loading-save	
+native-main-upper-castle.h	src/native-main-upper-castle.h	book-story,loading-save	
+native-map-colour.h	src/native-map-colour.h	book-story,loading-save,frame-process	
+native-map-depth-binding.h	src/native-map-depth-binding.h	book-story,loading-save,frame-process	
+native-map-depth-packets.h	src/native-map-depth-packets.h	book-story,loading-save,frame-process	
+native-map-depth-projection.h	src/native-map-depth-projection.h	book-story,loading-save,frame-process	
+native-map-depth-publication.h	src/native-map-depth-publication.h	book-story,loading-save,frame-process	
+native-map-depth-scene.h	src/native-map-depth-scene.h	book-story,loading-save,frame-process	
+native-map-depth-scratch.h	src/native-map-depth-scratch.h	book-story,loading-save,frame-process	
+native-map-light-frame.h	src/native-map-light-frame.h	book-story,loading-save,frame-process	
+native-map-light-publication.h	src/native-map-light-publication.h	book-story,loading-save,frame-process	
+native-map-light-undo.h	src/native-map-light-undo.h	book-story,loading-save,frame-process	
+native-map-light.h	src/native-map-light.h	book-story,loading-save,frame-process	
+native-map-piece-mesh.h	src/native-map-piece-mesh.h	book-story,loading-save,render-gpu,frame-process	
+native-map-pieces.h	src/native-map-pieces.h	book-story,loading-save,frame-process	
+native-map-scene.h	src/native-map-scene.h	book-story,loading-save,frame-process	
+native-menu-palette.h	src/native-menu-palette.h		
+native-menu-text.h	src/native-menu-text.h	book-story,text-dialogue,loading-save,ui-menu-settings	
+native-mixed-actor-order.h	src/native-mixed-actor-order.h	book-story,actor-asl,loading-save,frame-process	
+native-modal-primary-input.h	src/native-modal-primary-input.h		
+native-mode-camera-return.h	src/native-mode-camera-return.h	book-story,camera-cutscene,actor-asl,loading-save	
+native-mode-pad-edges.h	src/native-mode-pad-edges.h		
+native-mode2-return-entry.h	src/native-mode2-return-entry.h	book-story,loading-save	
+native-mode3-return-entry.h	src/native-mode3-return-entry.h	book-story,loading-save	
+native-mode5-map-near.h	src/native-mode5-map-near.h	book-story,loading-save	
+native-mode5-map-packets.h	src/native-mode5-map-packets.h	book-story,loading-save	
+native-mode5-map-selection.h	src/native-mode5-map-selection.h	book-story,loading-save	
+native-mode5-map-witness.h	src/native-mode5-map-witness.h	book-story,loading-save	
+native-mode8-entry.h	src/native-mode8-entry.h	book-story,loading-save,ui-menu-settings	
+native-mode8-main-tail.h	src/native-mode8-main-tail.h		
+native-model-light.h	src/native-model-light.h	book-story,loading-save,frame-process	suite-verified
+native-model-render-capture.h	src/native-model-render-capture.h	book-story,loading-save,render-gpu,frame-process	
+native-no-actor-tail.h	src/native-no-actor-tail.h		
+native-normal-delete.h	src/native-normal-delete.h	book-story,loading-save,frame-process	suite-verified
+native-normal-model-frame.h	src/native-normal-model-frame.h	book-story,loading-save,frame-process	
+native-options-draw.h	src/native-options-draw.h	book-story,loading-save,ui-menu-settings	
+native-options-menu.h	src/native-options-menu.h	book-story,loading-save,ui-menu-settings	
+native-ordering-frame.h	src/native-ordering-frame.h	book-story,loading-save,frame-process	
+native-original-empty-ops.h	src/native-original-empty-ops.h	book-story,loading-save,frame-process	
+native-packet-arenas.h	src/native-packet-arenas.h	book-story,loading-save,frame-process	
+native-packet-draw-plan.h	src/native-packet-draw-plan.h	book-story,loading-save	
+native-packet-draw-result.h	src/native-packet-draw-result.h	book-story,loading-save,frame-process	
+native-packet-draw-shader.h	src/native-packet-draw-shader.h	book-story,loading-save,render-gpu,frame-process,ui-menu-settings	
+native-packet-storage.h	src/native-packet-storage.h	book-story,text-dialogue,loading-save	
+native-pad.h	src/native-pad.h	book-story,input-controls,frame-process	suite-verified
+native-pair-contact.h	src/native-pair-contact.h	book-story,physics-collision,loading-save,frame-process	suite-verified
+native-paletted-image.h	src/native-paletted-image.h	book-story,loading-save,ui-menu-settings	
+native-particle-cell-elision.h	src/native-particle-cell-elision.h	book-story,particles,loading-save,frame-process	
+native-particle-cell.h	src/native-particle-cell.h	book-story,particles,loading-save,frame-process	
+native-particle-emit.h	src/native-particle-emit.h	book-story,particles,loading-save,frame-process	
+native-particle-packet-frame.h	src/native-particle-packet-frame.h	book-story,particles,loading-save,frame-process	
+native-particle-packets.h	src/native-particle-packets.h	book-story,particles,loading-save	
+native-particle-point.h	src/native-particle-point.h	book-story,particles,loading-save,frame-process	suite-verified
+native-particle-sprite.h	src/native-particle-sprite.h	book-story,particles,loading-save,frame-process	
+native-particle-trail.h	src/native-particle-trail.h	book-story,particles,loading-save,frame-process	
+native-particle-update.h	src/native-particle-update.h	book-story,particles,frame-process	suite-verified
+native-particle-xz.h	src/native-particle-xz.h	book-story,particles,loading-save,frame-process	
+native-pause-release.h	src/native-pause-release.h		
+native-paused-menu-frame.h	src/native-paused-menu-frame.h	book-story,loading-save,frame-process,ui-menu-settings	
+native-pc-main.cpp	src/native-pc-main.cpp	book-story,loading-save,frame-process,ui-menu-settings	
+native-pc-session.cpp	src/native-pc-session.cpp	book-story,loading-save	
+native-pc-session.h	src/native-pc-session.h	book-story,loading-save	
+native-pc-startup-probe.cpp	src/native-pc-startup-probe.cpp	book-story,actor-asl,particles,loading-save,frame-process,tools-research	
+native-pc-text.h	src/native-pc-text.h	book-story,text-dialogue,loading-save,frame-process	
+native-player-field.h	src/native-player-field.h	book-story,loading-save,frame-process	suite-verified
+native-portal-visibility.h	src/native-portal-visibility.h	book-story,frame-process	
+native-pose-backup.h	src/native-pose-backup.h	book-story,animation-pose,frame-process	suite-verified
+native-pose-restore.h	src/native-pose-restore.h	book-story,animation-pose,loading-save,frame-process	suite-verified
+native-post-actor-pairs.h	src/native-post-actor-pairs.h	book-story,actor-asl,loading-save	suite-verified
+native-post-static-floor.h	src/native-post-static-floor.h	book-story,physics-collision,frame-process	suite-verified
+native-post-wall-repeat.h	src/native-post-wall-repeat.h	book-story,physics-collision,frame-process	suite-verified
+native-presentation-clock.h	src/native-presentation-clock.h	book-story,loading-save,frame-process	
+native-primary-animation.h	src/native-primary-animation.h	book-story,animation-pose,loading-save,frame-process	suite-verified
+native-primary-collision-word52.h	src/native-primary-collision-word52.h	book-story,physics-collision,frame-process	
+native-primary-input.h	src/native-primary-input.h	book-story,loading-save,input-controls	suite-verified
+native-process-projection.h	src/native-process-projection.h	book-story,frame-process	suite-verified
+native-progress-reentry.h	src/native-progress-reentry.h	book-story,loading-save,frame-process	
+native-raw-word-store.h	src/native-raw-word-store.h	book-story,text-dialogue,loading-save	
+native-reference-expression-probe.h	src/native-reference-expression-probe.h	book-story,loading-save,frame-process,tools-research	
+native-reference-word-read.h	src/native-reference-word-read.h	book-story,text-dialogue,loading-save	
+native-reflection-source.h	src/native-reflection-source.h	book-story,loading-save	
+native-render-visibility-prefix.h	src/native-render-visibility-prefix.h	book-story,render-gpu,frame-process	suite-verified
+native-request-history-index.h	src/native-request-history-index.h	book-story,frame-process	suite-verified
+native-resource-asl.h	src/native-resource-asl.h	book-story,text-dialogue,actor-asl,loading-save	
+native-resource-draw-frame.h	src/native-resource-draw-frame.h	book-story,loading-save,frame-process	
+native-resource-draw.h	src/native-resource-draw.h	book-story,text-dialogue,loading-save	
+native-resource-texel-copy.h	src/native-resource-texel-copy.h	book-story,text-dialogue,loading-save	
+native-rigid-actor-order.h	src/native-rigid-actor-order.h	book-story,actor-asl,loading-save	
+native-runtime-audio-gain.h	src/native-runtime-audio-gain.h	audio,book-story,frame-process	suite-verified
+native-save-decrement.h	src/native-save-decrement.h	book-story,loading-save,frame-process	suite-verified
+native-save-input-owner.h	src/native-save-input-owner.h		
+native-save-menu-draw.h	src/native-save-menu-draw.h	book-story,loading-save,render-gpu,ui-menu-settings	
+native-save-menu.h	src/native-save-menu.h	book-story,loading-save,ui-menu-settings	
+native-save-screen-view.h	src/native-save-screen-view.h	book-story,loading-save,frame-process	
+native-save-screen.h	src/native-save-screen.h	book-story,loading-save	
+native-save-slot-draw.h	src/native-save-slot-draw.h	book-story,loading-save	
+native-save-storage.h	src/native-save-storage.h	book-story,loading-save,frame-process	
+native-save-word6f.h	src/native-save-word6f.h	book-story,loading-save,frame-process	suite-verified
+native-scene-activation.h	src/native-scene-activation.h	book-story,loading-save	suite-verified
+native-scene-camera-reset.h	src/native-scene-camera-reset.h	book-story,camera-cutscene,loading-save,frame-process	
+native-scene-entry-caller.h	src/native-scene-entry-caller.h	book-story,loading-save,frame-process	
+native-scene-entry-fade.h	src/native-scene-entry-fade.h	book-story,loading-save,frame-process	suite-verified
+native-scene-entry-order.h	src/native-scene-entry-order.h	book-story,loading-save,frame-process	
+native-scene-fade-draw.h	src/native-scene-fade-draw.h	book-story,loading-save,frame-process	
+native-scene-fade-init.h	src/native-scene-fade-init.h	book-story,loading-save,frame-process	
+native-scene-fade.h	src/native-scene-fade.h	book-story,loading-save,frame-process	suite-verified
+native-scene-heap-boundary.h	src/native-scene-heap-boundary.h	book-story,loading-save	
+native-scene-load-prelude.h	src/native-scene-load-prelude.h	book-story,loading-save,frame-process	suite-verified
+native-scene-modal-reset.h	src/native-scene-modal-reset.h	book-story,loading-save,frame-process	suite-verified
+native-scene-resource-candidate.h	src/native-scene-resource-candidate.h	book-story,loading-save,frame-process	
+native-scene-reuse.h	src/native-scene-reuse.h	book-story,loading-save,frame-process	
+native-scene-setup.h	src/native-scene-setup.h	book-story,loading-save,frame-process	
+native-scene-sound-stop.h	src/native-scene-sound-stop.h	audio,book-story,loading-save,frame-process	suite-verified
+native-scene-spatial.h	src/native-scene-spatial.h	book-story,loading-save,frame-process	suite-verified
+native-scene-transition.h	src/native-scene-transition.h	book-story,loading-save	suite-verified
+native-screen-effects.h	src/native-screen-effects.h	book-story,loading-save	
+native-screen-overlay.h	src/native-screen-overlay.h	book-story,loading-save,frame-process	
+native-sdk-pad-window.h	src/native-sdk-pad-window.h	book-story,loading-save,input-controls,ui-menu-settings	
+native-secondary-animation.h	src/native-secondary-animation.h	book-story,animation-pose,loading-save,frame-process	suite-verified
+native-selector-math.h	src/native-selector-math.h	book-story,loading-save,frame-process	
+native-soft-reset-post.h	src/native-soft-reset-post.h	book-story,loading-save	
+native-sound-bank-selection.h	src/native-sound-bank-selection.h	audio,book-story,frame-process	suite-verified
+native-sound-descriptor.h	src/native-sound-descriptor.h	audio,book-story,actor-asl,loading-save,frame-process	suite-verified
+native-sound-pan-volume.h	src/native-sound-pan-volume.h	audio,book-story,frame-process	suite-verified
+native-sound-pitch-factor.h	src/native-sound-pitch-factor.h	audio,book-story,actor-asl,frame-process	suite-verified
+native-sound-position.h	src/native-sound-position.h	audio,book-story,loading-save,frame-process	
+native-sound-resume.h	src/native-sound-resume.h	audio,book-story,loading-save,frame-process	
+native-source-audio-policy.h	src/native-source-audio-policy.h	audio,book-story,loading-save,frame-process	
+native-source-frustum.h	src/native-source-frustum.h	book-story,frame-process	
+native-source-image.h	src/native-source-image.h		
+native-source-picture.h	src/native-source-picture.h	book-story,loading-save	
+native-source-projection.h	src/native-source-projection.h	book-story,frame-process	
+native-source-render-phase.h	src/native-source-render-phase.h	book-story,loading-save,render-gpu	
+native-source-trigonometry.h	src/native-source-trigonometry.h	book-story,animation-pose,frame-process	suite-verified
+native-source-visibility-impl.h	src/native-source-visibility-impl.h	book-story,loading-save,frame-process	
+native-source-visibility.h	src/native-source-visibility.h	book-story,loading-save,frame-process	
+native-spawn-list.h	src/native-spawn-list.h	book-story,loading-save,frame-process	
+native-special-actor-gate.h	src/native-special-actor-gate.h	book-story,actor-asl,frame-process	suite-verified
+native-static-floor.h	src/native-static-floor.h	book-story,physics-collision,frame-process	suite-verified
+native-story-book.h	src/native-story-book.h	book-story,loading-save,frame-process	suite-verified
+native-story-image.h	src/native-story-image.h	book-story,frame-process	suite-verified
+native-story-menu-entry.h	src/native-story-menu-entry.h		
+native-story-menu-entry.inc	src/native-story-menu-entry.inc		
+native-story-menu-frame.inc	src/native-story-menu-frame.inc		
+native-story-menu-plan.h	src/native-story-menu-plan.h		
+native-story-menu-tail.inc	src/native-story-menu-tail.inc		
+native-story-mesh-birth.h	src/native-story-mesh-birth.h		
+native-story-texture.h	src/native-story-texture.h	book-story,text-dialogue,loading-save,render-gpu,frame-process	
+native-stream-seek.h	src/native-stream-seek.h	book-story,loading-save,frame-process	
+native-text-speech.h	src/native-text-speech.h	book-story,text-dialogue,loading-save	
+native-texture-effect-boot.h	src/native-texture-effect-boot.h	book-story,text-dialogue,loading-save,render-gpu,frame-process	
+native-texture-effect-step.h	src/native-texture-effect-step.h	book-story,text-dialogue,loading-save,render-gpu,frame-process	
+native-title-backdrop.h	src/native-title-backdrop.h		
+native-title-draw-caller.h	src/native-title-draw-caller.h	book-story,loading-save,frame-process	
+native-title-entry-caller.h	src/native-title-entry-caller.h		
+native-title-geometry.h	src/native-title-geometry.h		
+native-title-loading-prelude.h	src/native-title-loading-prelude.h		
+native-title-logo.h	src/native-title-logo.h		
+native-title-option-text.h	src/native-title-option-text.h		
+native-title-particle-alias.h	src/native-title-particle-alias.h	book-story,particles,loading-save	
+native-title-pictures.h	src/native-title-pictures.h	book-story,loading-save	
+native-title-post.h	src/native-title-post.h		
+native-title-view.h	src/native-title-view.h	book-story,loading-save,frame-process	
+native-title-world-prefix.h	src/native-title-world-prefix.h	book-story,loading-save,frame-process	
+native-title-world-tail.h	src/native-title-world-tail.h	book-story,loading-save,frame-process	
+native-transactional-history.h	src/native-transactional-history.h	book-story,frame-process	suite-verified
+native-trigger-event.h	src/native-trigger-event.h	book-story,actor-asl,loading-save,frame-process	suite-verified
+native-trigger-presence.h	src/native-trigger-presence.h	book-story,actor-asl,frame-process	suite-verified
+native-trigger-store.h	src/native-trigger-store.h	book-story,actor-asl,frame-process	suite-verified
+native-ui-tail-stamp.h	src/native-ui-tail-stamp.h		
+native-untextured-packet.h	src/native-untextured-packet.h	book-story,text-dialogue,loading-save,render-gpu,frame-process	
+native-video-preview.h	src/native-video-preview.h	book-story,loading-save,frame-process,tools-research	
+native-visibility-resource-read.h	src/native-visibility-resource-read.h	book-story,loading-save,frame-process	suite-verified
+native-wall-observation.h	src/native-wall-observation.h	book-story,physics-collision,loading-save,frame-process	suite-verified
+native-wall-tail.h	src/native-wall-tail.h	book-story,physics-collision,frame-process	suite-verified
+native-waypoint-link-backup.h	src/native-waypoint-link-backup.h	book-story,animation-pose,loading-save,frame-process	suite-verified
+native-waypoint-pitch.h	src/native-waypoint-pitch.h	book-story,animation-pose,frame-process	suite-verified
+native-waypoint-word-check.h	src/native-waypoint-word-check.h	book-story,animation-pose	
+native-window-input.h	src/native-window-input.h	book-story,loading-save,input-controls,frame-process	
+native-window-resize.h	src/native-window-resize.h	book-story,loading-save,frame-process	
+native-window-text-packets.h	src/native-window-text-packets.h	book-story,text-dialogue,loading-save	
+native-windows-pad.h	src/native-windows-pad.h	book-story,loading-save,input-controls,frame-process	suite-verified
+native-word-arena-quantum.h	src/native-word-arena-quantum.h	book-story,loading-save,frame-process	suite-verified
+native-world-blend.h	src/native-world-blend.h	book-story,loading-save,frame-process	
+native-world-frame-driver.h	src/native-world-frame-driver.h	book-story,frame-process	
+native-world-label-view.h	src/native-world-label-view.h	book-story,loading-save,frame-process	
+native-world-labels.h	src/native-world-labels.h	book-story,text-dialogue,loading-save,frame-process	suite-verified
+native-world-renderer.cpp	src/native-world-renderer.cpp	book-story,loading-save,render-gpu,frame-process,ui-menu-settings	
+native-world-renderer.h	src/native-world-renderer.h	book-story,loading-save,render-gpu,frame-process	
+native-world-text-window.h	src/native-world-text-window.h	book-story,text-dialogue,loading-save,input-controls,frame-process	
+native-world-text.h	src/native-world-text.h	book-story,text-dialogue,frame-process	suite-verified
+native_actor_contacts.cpp	src/native_actor_contacts.cpp	book-story,physics-collision,actor-asl,frame-process	
+native_actor_contacts.h	src/native_actor_contacts.h	book-story,physics-collision,actor-asl,frame-process	
+native_actor_selector.cpp	src/native_actor_selector.cpp	book-story,actor-asl,frame-process	
+native_actor_selector.h	src/native_actor_selector.h	book-story,actor-asl,frame-process	
+native_audio_decode.cpp	src/native_audio_decode.cpp	audio,book-story,frame-process	
+native_audio_decode.h	src/native_audio_decode.h	audio,book-story,loading-save,frame-process	
+native_audio_envelope.h	src/native_audio_envelope.h	audio,book-story,frame-process	
+native_audio_output.cpp	src/native_audio_output.cpp	audio,book-story,loading-save,render-gpu,ui-menu-settings	
+native_audio_output.h	src/native_audio_output.h	audio,book-story,loading-save,render-gpu,ui-menu-settings	
+native_audio_startup.cpp	src/native_audio_startup.cpp	audio,book-story,loading-save	
+native_audio_startup.h	src/native_audio_startup.h	audio,book-story,loading-save	suite-verified
+native_checkpoint.cpp	src/native_checkpoint.cpp	book-story,frame-process	
+native_checkpoint.h	src/native_checkpoint.h	book-story,frame-process	
+native_cold_scene.cpp	src/native_cold_scene.cpp	book-story,loading-save	suite-verified
+native_cold_scene.h	src/native_cold_scene.h	book-story,loading-save	suite-verified
+native_font_palette.h	src/native_font_palette.h	book-story,text-dialogue,frame-process	
+native_math.h	src/native_math.h	book-story,frame-process	
+native_menu.cpp	src/native_menu.cpp	book-story,frame-process,ui-menu-settings	
+native_menu.h	src/native_menu.h	book-story,frame-process,ui-menu-settings	
+native_menu_view.cpp	src/native_menu_view.cpp	book-story,frame-process,ui-menu-settings	
+native_menu_view.h	src/native_menu_view.h	book-story,frame-process,ui-menu-settings	
+native_navigation.cpp	src/native_navigation.cpp	book-story,frame-process	
+native_navigation.h	src/native_navigation.h	book-story,frame-process	
+native_original_reverb.h	src/native_original_reverb.h	audio,book-story,frame-process	
+native_original_reverb_processor.h	src/native_original_reverb_processor.h	audio,book-story,frame-process	
+native_random.cpp	src/native_random.cpp	book-story,frame-process,math-util	
+native_random.h	src/native_random.h	book-story,frame-process,math-util	suite-verified
+native_reverb_parameters.h	src/native_reverb_parameters.h	audio,book-story,frame-process	
+native_texture_words.cpp	src/native_texture_words.cpp	book-story,text-dialogue,render-gpu,frame-process	
+native_texture_words.h	src/native_texture_words.h	book-story,text-dialogue,render-gpu,frame-process	
+native_tpsx_gpu_image.h	src/native_tpsx_gpu_image.h	book-story,loading-save,render-gpu,frame-process	
+new-game-context-check.cpp	research/catalog/reference-checks.zip!new-game-context-check.cpp	book-story	
+normal-delete-check.cpp	src/normal-delete-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+normal-skip-check.cpp	research/catalog/reference-checks.zip!normal-skip-check.cpp	book-story	
+normal-skip-source-oracle.h	tests/native/normal-skip-source-oracle.h	book-story,tools-research	suite-verified
+normal_actor_deletion.cpp	src/normal_actor_deletion.cpp	book-story,actor-asl,tools-research	
+normal_actor_deletion.h	src/normal_actor_deletion.h	book-story,actor-asl,frame-process	
+npc_animation_restart.cpp	src/npc_animation_restart.cpp	book-story,animation-pose,frame-process	
+npc_animation_restart.h	src/npc_animation_restart.h	book-story,animation-pose,frame-process	
+npc_bank_discovery.h	src/npc_bank_discovery.h	audio,book-story,frame-process	
+npc_first_animation.cpp	src/npc_first_animation.cpp	book-story,animation-pose,frame-process	
+npc_first_animation.h	src/npc_first_animation.h	book-story,animation-pose,frame-process	
+npc_first_query.cpp	src/npc_first_query.cpp	book-story,frame-process	
+npc_first_query.h	src/npc_first_query.h	book-story,frame-process	
+npc_first_resume.cpp	src/npc_first_resume.cpp	book-story,frame-process	
+npc_first_resume.h	src/npc_first_resume.h	book-story,frame-process	
+npc_first_wait.cpp	src/npc_first_wait.cpp	book-story,frame-process	
+npc_first_wait.h	src/npc_first_wait.h	book-story,frame-process	
+npc_floor_domain.cpp	src/npc_floor_domain.cpp	book-story,physics-collision,frame-process	
+npc_floor_domain.h	src/npc_floor_domain.h	book-story,physics-collision,frame-process	
+npc_palette_callback.cpp	src/npc_palette_callback.cpp	book-story,frame-process	
+npc_palette_callback.h	src/npc_palette_callback.h	book-story,frame-process	
+npc_quiet_loop.cpp	src/npc_quiet_loop.cpp	book-story,frame-process,ui-menu-settings	
+npc_quiet_loop.h	src/npc_quiet_loop.h	book-story,frame-process,ui-menu-settings	
+npc_timer_rearm.cpp	src/npc_timer_rearm.cpp	book-story,frame-process	
+npc_timer_rearm.h	src/npc_timer_rearm.h	book-story,frame-process	
+npc_timer_visit.cpp	src/npc_timer_visit.cpp	book-story,frame-process	
+npc_timer_visit.h	src/npc_timer_visit.h	book-story,frame-process	
+npc_visible_startup.cpp	src/npc_visible_startup.cpp	book-story,frame-process	
+npc_visible_startup.h	src/npc_visible_startup.h	book-story,frame-process	
+null-clock-domain-check.cpp	src/null-clock-domain-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+offset-particle-check.cpp	src/offset-particle-check.cpp	book-story,actor-asl,particles,loading-save,input-controls,frame-process	
+op101-source-oracle.h	src/op101-source-oracle.h	book-story,loading-save,frame-process,tools-research	
+op86-service-check.cpp	research/catalog/reference-checks.zip!op86-service-check.cpp	book-story	
+op86-transaction-check.cpp	research/catalog/reference-checks.zip!op86-transaction-check.cpp	actor-asl	
+opcode02-native-check.cpp	research/catalog/reference-checks.zip!opcode02-native-check.cpp	book-story,actor-asl	
+original-e1-leaves.h	tests/native/original-e1-leaves.h	book-story,input-controls	suite-verified
+original-wordarena-oracle.h	src/original-wordarena-oracle.h	book-story,actor-asl,loading-save,tools-research	
+owned-multibirth-check.cpp	src/owned-multibirth-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+owner-check.cpp	research/catalog/reference-checks.zip!owner-check.cpp	audio,book-story,loading-save	
+pad-poll-check.cpp	src/pad-poll-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+pad-poll-source-oracle.h	src/pad-poll-source-oracle.h	book-story,loading-save,input-controls,frame-process,tools-research	suite-verified
+pad-source-check.cpp	src/pad-source-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+pair-base-sphere-check.cpp	src/pair-base-sphere-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+pair-base-sphere-source-oracle.h	src/pair-base-sphere-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+pair-contact-check.cpp	src/pair-contact-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+pair-contact-source-oracle.h	src/pair-contact-source-oracle.h	book-story,physics-collision,loading-save,frame-process,tools-research	suite-verified
+parent-check.cpp	research/catalog/reference-checks.zip!parent-check.cpp	book-story,loading-save	
+parent-field-check.cpp	src/parent-field-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+parent-field-source-oracle.h	src/parent-field-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+parent-writeback-reference.h	tests/native/parent-writeback-reference.h	book-story,actor-asl	suite-verified
+particle-actor-check.cpp	src/particle-actor-check.cpp	book-story,actor-asl,particles,loading-save,frame-process	
+particle-actor-point.h	src/particle-actor-point.h	book-story,actor-asl,particles,frame-process	
+particle-actor-source-oracle.h	src/particle-actor-source-oracle.h	book-story,actor-asl,particles,loading-save,frame-process,tools-research	suite-verified
+particle-point-check.cpp	src/particle-point-check.cpp	book-story,actor-asl,particles,loading-save,input-controls,frame-process	
+particle-point-kernel.h	src/particle-point-kernel.h	book-story,particles,loading-save,frame-process	suite-verified
+particle-update-check.cpp	src/particle-update-check.cpp	book-story,actor-asl,particles,loading-save,input-controls,frame-process	
+particle-update-source-oracle.h	src/particle-update-source-oracle.h	book-story,particles,loading-save,frame-process,tools-research	suite-verified
+particle_boot.cpp	src/particle_boot.cpp	book-story,particles,frame-process	
+particle_boot.h	src/particle_boot.h	book-story,particles,loading-save,frame-process	
+particle_reference_bank.h	src/particle_reference_bank.h	audio,book-story,particles,loading-save,frame-process	suite-verified
+particle_templates.cpp	src/particle_templates.cpp	book-story,particles,frame-process	
+particle_templates.h	src/particle_templates.h	book-story,particles,loading-save,frame-process	suite-verified
+pc-lifecycle-check.cpp	src/pc-lifecycle-check.cpp	book-story,actor-asl,particles,loading-save,frame-process	
+physical-words-check.cpp	src/physical-words-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+physical-words-source-oracle.h	src/physical-words-source-oracle.h	book-story,loading-save,frame-process,tools-research	
+player-field-check.cpp	src/player-field-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+player_control_gate.cpp	src/player_control_gate.cpp	book-story,input-controls,frame-process	
+player_control_gate.h	src/player_control_gate.h	book-story,input-controls,frame-process	
+player_ground_motion.cpp	src/player_ground_motion.cpp	book-story,frame-process	
+player_ground_motion.h	src/player_ground_motion.h	book-story,frame-process	
+player_motion_animation.cpp	src/player_motion_animation.cpp	book-story,animation-pose,frame-process	
+player_motion_animation.h	src/player_motion_animation.h	book-story,animation-pose,frame-process	
+player_pose.cpp	src/player_pose.cpp	book-story,actor-asl,animation-pose,loading-save	
+player_pose.h	src/player_pose.h	book-story,actor-asl,animation-pose,loading-save	suite-verified
+player_scripted_ground_motion.cpp	src/player_scripted_ground_motion.cpp	book-story,actor-asl,frame-process	
+player_scripted_ground_motion.h	src/player_scripted_ground_motion.h	book-story,actor-asl,frame-process	
+policy-volume-check.cpp	research/catalog/reference-checks.zip!policy-volume-check.cpp	book-story,input-controls	
+pose-backup-check.cpp	src/pose-backup-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+pose-restore-check.cpp	src/pose-restore-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+pose-sign-source-oracle.h	src/pose-sign-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+post-dynamic-floor-check.cpp	src/post-dynamic-floor-check.cpp		
+post-normal-check.cpp	src/post-normal-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+post-pairs-check.cpp	src/post-pairs-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+post-repeat-check.cpp	src/post-repeat-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+post-repeat-source-oracle.h	src/post-repeat-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+post-static-floor-check.cpp	src/post-static-floor-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+primary-animation-check.cpp	src/primary-animation-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+primary-animation-source-oracle.h	src/primary-animation-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+primary-input-check.cpp	src/primary-input-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+process-budget-check.cpp	src/process-budget-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+process-effect-check.cpp	src/process-effect-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+process-effect-source-oracle.h	src/process-effect-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-failing
+process-random-check.cpp	src/process-random-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process,math-util	
+process-random-source-oracle.h	src/process-random-source-oracle.h	book-story,loading-save,frame-process,math-util,tools-research	suite-verified
+process-tail-check.cpp	src/process-tail-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+process-word167-check.cpp	src/process-word167-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+process-word167-source-oracle.h	src/process-word167-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+process_frame_budget.cpp	src/process_frame_budget.cpp	book-story,loading-save,frame-process,ui-menu-settings	suite-verified
+process_frame_budget.h	src/process_frame_budget.h	book-story,loading-save,input-controls,frame-process	suite-verified
+product-check.cpp	research/catalog/reference-checks.zip!product-check.cpp	book-story,loading-save	
+progress-allocation-check.cpp	src/progress-allocation-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+progress-allocation-source-oracle.h	src/progress-allocation-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+progress-context-check.cpp	research/catalog/reference-checks.zip!progress-context-check.cpp	book-story,loading-save	
+progress_backup.cpp	src/progress_backup.cpp	book-story,loading-save,frame-process	
+progress_backup.h	src/progress_backup.h	book-story,loading-save,frame-process	
+progress_rebind.cpp	src/progress_rebind.cpp	book-story,loading-save,frame-process	
+progress_rebind.h	src/progress_rebind.h	book-story,loading-save,frame-process	suite-verified
+progression_seed.cpp	src/progression_seed.cpp	book-story,loading-save,frame-process	
+progression_seed.h	src/progression_seed.h	book-story,loading-save,frame-process	
+projection-source-oracle.h	tests/native/projection-source-oracle.h	book-story,tools-research	suite-verified
+r604-ops-check.cpp	src/r604-ops-check.cpp		
+r604-source-oracle.h	src/r604-source-oracle.h	book-story,loading-save,tools-research	
+r605-ops-check.cpp	src/r605-ops-check.cpp		
+r606-ops-check.cpp	src/r606-ops-check.cpp		
+r606-pieces-check.cpp	src/r606-pieces-check.cpp		
+r607-actor-light-gte-check.cpp	src/r607-actor-light-gte-check.cpp	book-story,actor-asl,loading-save	
+r607-alt-enter-check.cpp	src/r607-alt-enter-check.cpp		
+r607-anim-sphere-check.cpp	src/r607-anim-sphere-check.cpp		
+r607-c5-scale-check.cpp	src/r607-c5-scale-check.cpp		
+r607-distance76-check.cpp	src/r607-distance76-check.cpp		
+r607-flagops-check.cpp	src/r607-flagops-check.cpp		
+r607-front-end-check.cpp	src/r607-front-end-check.cpp		
+r607-group-release-check.cpp	src/r607-group-release-check.cpp		
+r607-lowops-check.cpp	src/r607-lowops-check.cpp		
+r607-map-colour-check.cpp	src/r607-map-colour-check.cpp		
+r607-map-fog-render-check.cpp	src/r607-map-fog-render-check.cpp		
+r607-map-light-render-check.cpp	src/r607-map-light-render-check.cpp		
+r607-op101-check.cpp	src/r607-op101-check.cpp		
+r607-op136-3-check.cpp	src/r607-op136-3-check.cpp		
+r607-op13d-check.cpp	src/r607-op13d-check.cpp		
+r607-op152-check.cpp	src/r607-op152-check.cpp		
+r607-op153-check.cpp	src/r607-op153-check.cpp		
+r607-op159-check.cpp	src/r607-op159-check.cpp		
+r607-op167-1b2-203-check.cpp	src/r607-op167-1b2-203-check.cpp		
+r607-op16f-check.cpp	src/r607-op16f-check.cpp		
+r607-op181-check.cpp	src/r607-op181-check.cpp		
+r607-op1a6-check.cpp	src/r607-op1a6-check.cpp		
+r607-op1a9-check.cpp	src/r607-op1a9-check.cpp		
+r607-op1aa-check.cpp	src/r607-op1aa-check.cpp		
+r607-op1ae-check.cpp	src/r607-op1ae-check.cpp		
+r607-op1b5-check.cpp	src/r607-op1b5-check.cpp		
+r607-op1b7-check.cpp	src/r607-op1b7-check.cpp		
+r607-op1bc-check.cpp	src/r607-op1bc-check.cpp		
+r607-op1ce-check.cpp	src/r607-op1ce-check.cpp		
+r607-op1d2-check.cpp	src/r607-op1d2-check.cpp		
+r607-op1ec-check.cpp	src/r607-op1ec-check.cpp		
+r607-op1ef-check.cpp	src/r607-op1ef-check.cpp		
+r607-op207-check.cpp	src/r607-op207-check.cpp		
+r607-op208-check.cpp	src/r607-op208-check.cpp		
+r607-op3a-check.cpp	src/r607-op3a-check.cpp		
+r607-op6b-check.cpp	src/r607-op6b-check.cpp		
+r607-op6e-check.cpp	src/r607-op6e-check.cpp		
+r607-op73-check.cpp	src/r607-op73-check.cpp		
+r607-op78-check.cpp	src/r607-op78-check.cpp		
+r607-op7a-check.cpp	src/r607-op7a-check.cpp		
+r607-op81-check.cpp	src/r607-op81-check.cpp		
+r607-op93-1e8-check.cpp	src/r607-op93-1e8-check.cpp		
+r607-opc4-check.cpp	src/r607-opc4-check.cpp		
+r607-opcc-check.cpp	src/r607-opcc-check.cpp		
+r607-ope5-check.cpp	src/r607-ope5-check.cpp		
+r607-ope6-check.cpp	src/r607-ope6-check.cpp		
+r607-opfa-172-check.cpp	src/r607-opfa-172-check.cpp		
+r607-ops-check.cpp	src/r607-ops-check.cpp		
+r607-options-check.cpp	src/r607-options-check.cpp		
+r607-overlay-render-check.cpp	src/r607-overlay-render-check.cpp		
+r607-parentlocal-check.cpp	src/r607-parentlocal-check.cpp		
+r607-pc-text-check.cpp	src/r607-pc-text-check.cpp		
+r607-ride-check.cpp	src/r607-ride-check.cpp		
+r607-save-menu-check.cpp	src/r607-save-menu-check.cpp		
+r607-save-storage-check.cpp	src/r607-save-storage-check.cpp		
+r607-screen-overlay-check.cpp	src/r607-screen-overlay-check.cpp		
+r607-selector112-check.cpp	src/r607-selector112-check.cpp		
+r607-shift-check.cpp	src/r607-shift-check.cpp		
+r607-slot-details-check.cpp	src/r607-slot-details-check.cpp		
+r607-sound-policy-e5-check.cpp	src/r607-sound-policy-e5-check.cpp		
+r607-stream-completion-check.cpp	src/r607-stream-completion-check.cpp		
+r607-stream-decode-check.cpp	src/r607-stream-decode-check.cpp		
+r607-stream-gain-check.cpp	src/r607-stream-gain-check.cpp		
+r607-title-check.cpp	src/r607-title-check.cpp		
+r608-actor-link-source-check.cpp	src/r608-actor-link-source-check.cpp		
+random-other-check.cpp	src/random-other-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process,math-util	
+random-other-source-oracle.h	src/random-other-source-oracle.h	book-story,loading-save,frame-process,math-util,tools-research	suite-verified
+random-trigger-check.cpp	src/random-trigger-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process,math-util	
+random-trigger-source-oracle.h	src/random-trigger-source-oracle.h	book-story,actor-asl,loading-save,frame-process,math-util,tools-research	suite-verified
+range1ca-check.cpp	src/range1ca-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+recovered_gameplay.cpp	src/recovered_gameplay.cpp	book-story,text-dialogue,loading-save	
+recovered_gameplay.h	src/recovered_gameplay.h	book-story,text-dialogue,loading-save	suite-verified
+recovered_text.cpp	src/recovered_text.cpp	book-story,text-dialogue,frame-process	
+recovered_text.h	src/recovered_text.h	book-story,text-dialogue,frame-process	
+reference-collision-check.cpp	research/catalog/reference-checks.zip!reference-collision-check.cpp	book-story,physics-collision,actor-asl,loading-save,frame-process,tools-research	
+regression-check.cpp	research/catalog/reference-checks.zip!regression-check.cpp	book-story,actor-asl	
+regression-join-check.cpp	research/catalog/reference-checks.zip!regression-join-check.cpp	book-story,actor-asl	
+render-visibility-check.cpp	research/catalog/reference-checks.zip!render-visibility-check.cpp	book-story,render-gpu	
+render-visibility-source-oracle.h	tests/native/render-visibility-source-oracle.h	book-story,render-gpu,tools-research	suite-verified
+renderer_d3d11.cpp	src/renderer_d3d11.cpp	book-story,loading-save,render-gpu	
+renderer_d3d11.h	src/renderer_d3d11.h	book-story,loading-save,render-gpu	suite-verified
+request-index-check.cpp	research/catalog/reference-checks.zip!request-index-check.cpp	book-story	
+resource-read-check.cpp	research/catalog/reference-checks.zip!resource-read-check.cpp	book-story,loading-save	
+resource-read-source-oracle.h	tests/native/resource-read-source-oracle.h	book-story,loading-save,tools-research	suite-verified
+root-actor-reference-check.cpp	src/root-actor-reference-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+root-before-ed-check.cpp	src/root-before-ed-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+root-distance-check.cpp	src/root-distance-check.cpp	book-story,math-util	
+root-distance-source-oracle.h	src/root-distance-source-oracle.h	book-story,loading-save,frame-process,math-util,tools-research	suite-verified
+root-geometry-check.cpp	src/root-geometry-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+root-geometry-source-oracle.h	src/root-geometry-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+root-pose-check.cpp	src/root-pose-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+root-pose-source-oracle.h	src/root-pose-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+root1c-check.cpp	src/root1c-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+runtime-gain-check.cpp	src/runtime-gain-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+save-control-store-check.cpp	research/catalog/reference-checks.zip!save-control-store-check.cpp	book-story,loading-save,input-controls	
+save-word-service-check.cpp	research/catalog/reference-checks.zip!save-word-service-check.cpp	actor-asl,loading-save	
+save6f-check.cpp	src/save6f-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+save_control_store.cpp	src/save_control_store.cpp	book-story,loading-save,input-controls,frame-process	
+save_control_store.h	src/save_control_store.h	book-story,loading-save,input-controls,frame-process	suite-verified
+scalar-read-check.cpp	src/scalar-read-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+scene-audio-queue-check.cpp	src/scene-audio-queue-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+scene-birth-check.cpp	src/scene-birth-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+scene-e3-check.cpp	research/catalog/reference-checks.zip!scene-e3-check.cpp	book-story,loading-save	
+scene-entry-check.cpp	src/scene-entry-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+scene-entry-fade-check.cpp	src/scene-entry-fade-check.cpp	book-story,loading-save,math-util	
+scene-entry-fade-source-oracle.h	src/scene-entry-fade-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+scene-environment-check.cpp	src/scene-environment-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+scene-fade-check.cpp	src/scene-fade-check.cpp	book-story,loading-save,math-util	
+scene-fade-source-oracle.h	src/scene-fade-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+scene-load-prelude-check.cpp	src/scene-load-prelude-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+scene-load-prelude-source-oracle.h	src/scene-load-prelude-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+scene-reference-check.cpp	src/scene-reference-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+scene-reference-source-oracle.h	src/scene-reference-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+scene-shared-check.cpp	research/catalog/reference-checks.zip!scene-shared-check.cpp	book-story,loading-save	
+scene-sound-group-check.cpp	src/scene-sound-group-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+scene-sound-stop-check.cpp	src/scene-sound-stop-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+scene-spatial-distance-check.cpp	src/scene-spatial-distance-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process,math-util	
+scene-spatial-first-pass-check.cpp	src/scene-spatial-first-pass-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+scene-transition-prefix-check.cpp	src/scene-transition-prefix-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+scene-transition-source-oracle.h	src/scene-transition-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+scene-transition-vm-check.cpp	src/scene-transition-vm-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+scene_asset.cpp	src/scene_asset.cpp	book-story,loading-save,frame-process	
+scene_asset.h	src/scene_asset.h	book-story,loading-save,frame-process	
+scene_audio_control.cpp	src/scene_audio_control.cpp	audio,book-story,loading-save,input-controls,frame-process	
+scene_audio_control.h	src/scene_audio_control.h	audio,book-story,loading-save,input-controls,frame-process	
+scene_door_load.cpp	src/scene_door_load.cpp	book-story,loading-save,frame-process	
+scene_door_load.h	src/scene_door_load.h	book-story,loading-save,frame-process	
+scene_door_marker.cpp	src/scene_door_marker.cpp	book-story,loading-save,frame-process	
+scene_door_marker.h	src/scene_door_marker.h	book-story,loading-save,frame-process	
+scene_loader_entry.cpp	src/scene_loader_entry.cpp	book-story,loading-save,frame-process	
+scene_loader_entry.h	src/scene_loader_entry.h	book-story,loading-save,frame-process	
+scene_marker_helper.cpp	src/scene_marker_helper.cpp	book-story,loading-save	
+scene_marker_helper.h	src/scene_marker_helper.h	book-story,loading-save	suite-verified
+scene_resource_buffers.cpp	src/scene_resource_buffers.cpp	book-story,text-dialogue,loading-save	
+scene_resource_buffers.h	src/scene_resource_buffers.h	book-story,text-dialogue,loading-save	
+scene_resource_program.cpp	src/scene_resource_program.cpp	book-story,loading-save,frame-process	
+scene_resource_program.h	src/scene_resource_program.h	book-story,text-dialogue,loading-save	
+scene_shared_store.h	src/scene_shared_store.h	book-story,loading-save,frame-process	suite-verified
+second-c0-check.cpp	src/second-c0-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+secondary-animation-check.cpp	src/secondary-animation-check.cpp	book-story,actor-asl,animation-pose,loading-save,frame-process	
+secondary-animation-source-oracle.h	src/secondary-animation-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+secondary-pose-source-check.cpp	research/catalog/reference-checks.zip!secondary-pose-source-check.cpp	book-story,animation-pose,input-controls	
+secondary-pose-source-oracle.h	tests/native/secondary-pose-source-oracle.h	book-story,animation-pose,input-controls,tools-research	suite-verified
+select158-check.cpp	src/select158-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+selected_progress_reset.cpp	src/selected_progress_reset.cpp	book-story,loading-save,frame-process	
+selected_progress_reset.h	src/selected_progress_reset.h	book-story,loading-save,frame-process	
+selected_save_startup.cpp	src/selected_save_startup.cpp	book-story,loading-save,frame-process	
+selected_save_startup.h	src/selected_save_startup.h	book-story,loading-save,frame-process	
+selected_wad_stream.cpp	src/selected_wad_stream.cpp	book-story,loading-save,frame-process	
+selected_wad_stream.h	src/selected_wad_stream.h	book-story,loading-save,frame-process	suite-verified
+selected_wad_stream_detail.h	src/selected_wad_stream_detail.h	book-story,loading-save,frame-process	suite-verified
+selector_target_continuation.cpp	src/selector_target_continuation.cpp	book-story,frame-process	
+selector_target_continuation.h	src/selector_target_continuation.h	book-story,frame-process	
+selector_target_counter8192.cpp	src/selector_target_counter8192.cpp	book-story,frame-process	
+selector_target_counter8192.h	src/selector_target_counter8192.h	book-story,frame-process	
+selector_target_empty_follow.cpp	src/selector_target_empty_follow.cpp	book-story,frame-process	
+selector_target_empty_follow.h	src/selector_target_empty_follow.h	book-story,frame-process	
+selector_target_message.cpp	src/selector_target_message.cpp	book-story,frame-process	
+selector_target_message.h	src/selector_target_message.h	book-story,frame-process	
+selector_target_message_continuation.cpp	src/selector_target_message_continuation.cpp	book-story,frame-process	
+selector_target_message_continuation.h	src/selector_target_message_continuation.h	book-story,frame-process	
+selector_target_near157.cpp	src/selector_target_near157.cpp	book-story,frame-process	
+selector_target_near157.h	src/selector_target_near157.h	book-story,frame-process	
+selector_target_post324.cpp	src/selector_target_post324.cpp	book-story,frame-process	
+selector_target_post324.h	src/selector_target_post324.h	book-story,frame-process	
+selector_target_route.h	src/selector_target_route.h	book-story,frame-process	
+selector_target_scene.cpp	src/selector_target_scene.cpp	book-story,loading-save,frame-process	
+selector_target_scene.h	src/selector_target_scene.h	book-story,loading-save,frame-process	
+selector_target_startup.cpp	src/selector_target_startup.cpp	book-story,frame-process	
+selector_target_startup.h	src/selector_target_startup.h	book-story,frame-process	
+selector_target_terminal158.cpp	src/selector_target_terminal158.cpp	book-story,frame-process	
+selector_target_terminal158.h	src/selector_target_terminal158.h	book-story,frame-process	
+self-field-check.cpp	src/self-field-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+self-field-source-oracle.h	src/self-field-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-failing
+self-pose-check.cpp	src/self-pose-check.cpp	book-story,animation-pose	
+self-pose-source-oracle.h	src/self-pose-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+self133-check.cpp	src/self133-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+self133-source-oracle.h	src/self133-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+shared-actor-context-check.cpp	research/catalog/reference-checks.zip!shared-actor-context-check.cpp	book-story,actor-asl	
+shared-static-actors-check.cpp	research/catalog/reference-checks.zip!shared-static-actors-check.cpp	book-story,actor-asl	
+signed-angle-check.cpp	src/signed-angle-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+signed-particle-check.cpp	src/signed-particle-check.cpp	book-story,actor-asl,particles,loading-save,input-controls,frame-process	
+signed-remainder-check.cpp	tests/native/signed-remainder-check.cpp	book-story,input-controls	
+signed-remainder-source-oracle.h	tests/native/signed-remainder-source-oracle.h	book-story,input-controls,tools-research	suite-verified
+sound-channel-selection-check.cpp	src/sound-channel-selection-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+sound-descriptor-selection-check.cpp	src/sound-descriptor-selection-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+sound-early-check.cpp	src/sound-early-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+sound-pan-volume-check.cpp	src/sound-pan-volume-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+sound-parameter-commands-check.cpp	src/sound-parameter-commands-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+sound-pitch-factor-check.cpp	src/sound-pitch-factor-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+sound-range-admission-check.cpp	src/sound-range-admission-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+sound-remap-check.cpp	src/sound-remap-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+sound-remap-source-oracle.h	src/sound-remap-source-oracle.h	audio,book-story,loading-save,frame-process,tools-research	suite-verified
+sound-request-preparation-check.cpp	src/sound-request-preparation-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+sound-start-tail-check.cpp	src/sound-start-tail-check.cpp	audio,book-story,actor-asl,loading-save,input-controls,frame-process	
+sound-stop-source-oracle.h	src/sound-stop-source-oracle.h	audio,book-story,loading-save,frame-process,tools-research	suite-verified
+source_action_input.cpp	src/source_action_input.cpp	book-story,input-controls,frame-process	
+source_action_input.h	src/source_action_input.h	book-story,input-controls,frame-process	
+source_actor_frame_clock.cpp	src/source_actor_frame_clock.cpp	book-story,actor-asl,frame-process	
+source_actor_frame_clock.h	src/source_actor_frame_clock.h	book-story,actor-asl,loading-save,frame-process	
+source_angles.cpp	src/source_angles.cpp	book-story,animation-pose,frame-process	
+source_angles.h	src/source_angles.h	book-story,animation-pose,frame-process	suite-verified
+source_audio_provider.cpp	src/source_audio_provider.cpp	audio,book-story,frame-process	
+source_audio_provider.h	src/source_audio_provider.h	audio,book-story,frame-process	
+source_audio_query.cpp	src/source_audio_query.cpp	audio,book-story,frame-process	
+source_audio_query.h	src/source_audio_query.h	audio,book-story,frame-process	
+source_audio_queue.cpp	src/source_audio_queue.cpp	audio,book-story,frame-process	
+source_audio_queue.h	src/source_audio_queue.h	audio,book-story,frame-process	
+source_audio_spatial.cpp	src/source_audio_spatial.cpp	audio,book-story,frame-process	
+source_audio_spatial.h	src/source_audio_spatial.h	audio,book-story,frame-process	
+special-pass-check.cpp	src/special-pass-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+special-pass-source-oracle.h	src/special-pass-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+stack-write-check.cpp	research/catalog/reference-checks.zip!stack-write-check.cpp	book-story,input-controls	
+stage-check.cpp	research/catalog/reference-checks.zip!stage-check.cpp	book-story,loading-save	
+startup-block-check.cpp	research/catalog/reference-checks.zip!startup-block-check.cpp	book-story	
+startup_command_block.h	src/startup_command_block.h	book-story,frame-process	
+static-floor-check.cpp	src/static-floor-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+static-floor-source-oracle.h	src/static-floor-source-oracle.h	book-story,physics-collision,loading-save,frame-process,tools-research	suite-verified
+static_actor_prefix.cpp	src/static_actor_prefix.cpp	book-story,actor-asl,frame-process	
+static_actor_prefix.h	src/static_actor_prefix.h	book-story,actor-asl,frame-process	
+stop-animation-check.cpp	src/stop-animation-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+stop-animation-source-oracle.h	src/stop-animation-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+story-command-check.cpp	src/story-command-check.cpp	book-story,actor-asl,particles,loading-save,frame-process	
+story-command-source-oracle.h	src/story-command-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+story-image-check.cpp	research/catalog/reference-checks.zip!story-image-check.cpp	book-story,actor-asl,frame-process	
+stream-open-prefix-check.cpp	src/stream-open-prefix-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+stream_child_audio_entry.cpp	src/stream_child_audio_entry.cpp	audio,book-story,loading-save,frame-process	
+stream_child_audio_entry.h	src/stream_child_audio_entry.h	audio,book-story,loading-save,frame-process	
+stream_child_deletion.cpp	src/stream_child_deletion.cpp	book-story,loading-save,frame-process	
+stream_child_deletion.h	src/stream_child_deletion.h	book-story,loading-save,frame-process	
+stream_child_order.cpp	src/stream_child_order.cpp	book-story,loading-save,frame-process	
+stream_child_order.h	src/stream_child_order.h	book-story,loading-save,frame-process	
+stream_child_phase12288.cpp	src/stream_child_phase12288.cpp	book-story,loading-save,frame-process	
+stream_child_phase12288.h	src/stream_child_phase12288.h	book-story,loading-save,frame-process	
+stream_child_resume.cpp	src/stream_child_resume.cpp	book-story,loading-save,frame-process	
+stream_child_resume.h	src/stream_child_resume.h	book-story,loading-save,frame-process	
+stream_child_startup.cpp	src/stream_child_startup.cpp	book-story,loading-save,frame-process	
+stream_child_startup.h	src/stream_child_startup.h	book-story,loading-save,frame-process	
+stream_program_site.cpp	src/stream_program_site.cpp	book-story,loading-save,frame-process	
+stream_program_site.h	src/stream_program_site.h	book-story,loading-save,frame-process	
+switch17-check.cpp	src/switch17-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+tables-check.cpp	research/catalog/reference-checks.zip!tables-check.cpp	book-story,animation-pose,loading-save	
+tail-controls-check.cpp	research/catalog/reference-checks.zip!tail-controls-check.cpp	book-story,actor-asl,input-controls	
+template-copy-check.cpp	src/template-copy-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+template-reference-check.cpp	research/catalog/reference-checks.zip!template-reference-check.cpp	book-story	
+temporary-parent-check.cpp	src/temporary-parent-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+temporary-parent-source-oracle.h	src/temporary-parent-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+terrain-boundary-check.cpp	src/terrain-boundary-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+terrain-boundary-source-oracle.h	src/terrain-boundary-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+terrain_collision.cpp	src/terrain_collision.cpp	book-story,physics-collision,frame-process	
+terrain_collision.h	src/terrain_collision.h	book-story,physics-collision,frame-process	
+text_decode.cpp	src/text_decode.cpp	book-story,text-dialogue,frame-process	
+text_decode.h	src/text_decode.h	book-story,text-dialogue,frame-process	
+text_glyph_data.inc	src/text_glyph_data.inc		
+texture-relative-check.cpp	research/catalog/reference-checks.zip!texture-relative-check.cpp	book-story,text-dialogue,loading-save,render-gpu	
+tpsx_image.cpp	src/tpsx_image.cpp	book-story,loading-save,frame-process	
+tpsx_image.h	src/tpsx_image.h	book-story,loading-save,frame-process	
+tpsx_load_prefix.cpp	src/tpsx_load_prefix.cpp	book-story,loading-save,frame-process	
+tpsx_load_prefix.h	src/tpsx_load_prefix.h	book-story,loading-save,frame-process	suite-verified
+tpsx_wad.cpp	src/tpsx_wad.cpp	book-story,loading-save,frame-process	
+tpsx_wad.h	src/tpsx_wad.h	book-story,loading-save,frame-process	
+transactional-history-check.cpp	src/transactional-history-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+trigger-batch-check.cpp	src/trigger-batch-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+trigger-event-check.cpp	src/trigger-event-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+trigger-plan-check.cpp	src/trigger-plan-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+trigger-presence-check.cpp	research/catalog/reference-checks.zip!trigger-presence-check.cpp	book-story,actor-asl,input-controls	
+trigger-presence-source-oracle.h	tests/native/trigger-presence-source-oracle.h	book-story,actor-asl,input-controls,tools-research	suite-verified
+trigonometry-check.cpp	src/trigonometry-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+trop_load.cpp	src/trop_load.cpp	book-story,loading-save	
+trop_load.h	src/trop_load.h	book-story,loading-save	suite-verified
+user_preferences.cpp	src/user_preferences.cpp	book-story,frame-process	
+user_preferences.h	src/user_preferences.h	book-story,frame-process	
+visibility-arena-source-check.cpp	research/catalog/reference-checks.zip!visibility-arena-source-check.cpp	book-story	
+wall-domain-check.cpp	src/wall-domain-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+wall-tail-check.cpp	src/wall-tail-check.cpp	book-story,physics-collision,actor-asl,loading-save,input-controls,frame-process	
+waypoint-clamp-check.cpp	src/waypoint-clamp-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+waypoint-clamp-source-oracle.h	src/waypoint-clamp-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-failing
+waypoint-count-check.cpp	src/waypoint-count-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+waypoint-count-source-oracle.h	src/waypoint-count-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+waypoint-distance-check.cpp	src/waypoint-distance-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process,math-util	
+waypoint-distance-source-oracle.h	src/waypoint-distance-source-oracle.h	book-story,animation-pose,loading-save,frame-process,math-util,tools-research	suite-verified
+waypoint-link-backup-check.cpp	src/waypoint-link-backup-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+waypoint-loop-check.cpp	src/waypoint-loop-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+waypoint-rectangle-check.cpp	src/waypoint-rectangle-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+waypoint-reference-check.cpp	src/waypoint-reference-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+waypoint-retreat-check.cpp	src/waypoint-retreat-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+waypoint-retreat-source-oracle.h	src/waypoint-retreat-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+waypoint-turn-check.cpp	src/waypoint-turn-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+waypoint-turn-source-oracle.h	src/waypoint-turn-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+waypoint-word-check.cpp	src/waypoint-word-check.cpp	book-story,animation-pose	
+windows-pad-check.cpp	src/windows-pad-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+word-find-check.cpp	src/word-find-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+word-find-source-oracle.h	src/word-find-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+word-scene-check.cpp	src/word-scene-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+word-scene-source-oracle.h	src/word-scene-source-oracle.h	book-story,loading-save,frame-process,tools-research	suite-verified
+word134-check.cpp	src/word134-check.cpp	book-story,actor-asl,loading-save,input-controls,frame-process	
+word_arena.cpp	src/word_arena.cpp	book-story,frame-process	
+word_arena.h	src/word_arena.h	book-story,loading-save,frame-process	suite-verified
+word_arena_reference_bank.h	src/word_arena_reference_bank.h	audio,book-story,loading-save,frame-process	
+wordarena-copy-check.cpp	research/catalog/reference-checks.zip!wordarena-copy-check.cpp	book-story	
+wordarena-reference-check.cpp	research/catalog/reference-checks.zip!wordarena-reference-check.cpp	book-story	
+wordarena-store-check.cpp	research/catalog/reference-checks.zip!wordarena-store-check.cpp	book-story	
+world-blend-source-oracle.h	src/world-blend-source-oracle.h	book-story,loading-save,frame-process,tools-research	
+world-matrices-check.cpp	src/world-matrices-check.cpp	book-story,frame-process	
+world_basis.h	src/world_basis.h	book-story,frame-process	
+writeback-publication-check.cpp	research/catalog/reference-checks.zip!writeback-publication-check.cpp	book-story,actor-asl	
+xspl_load.cpp	src/xspl_load.cpp	book-story,text-dialogue,loading-save,frame-process	
+xspl_load.h	src/xspl_load.h	book-story,text-dialogue,loading-save,frame-process	suite-verified
+yaw-add-check.cpp	src/yaw-add-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+yaw-add-source-oracle.h	src/yaw-add-source-oracle.h	book-story,animation-pose,loading-save,frame-process,tools-research	suite-verified
+yaw15d-check.cpp	src/yaw15d-check.cpp	book-story,actor-asl,animation-pose,loading-save,input-controls,frame-process	
+activation-fixture.h	research/catalog/reference-sources.zip!activation-fixture.h	offline reference	
+activation-source-oracle.h	research/catalog/reference-sources.zip!activation-source-oracle.h	offline reference	
+actor-animated-light-original-check.h	research/catalog/reference-sources.zip!actor-animated-light-original-check.h	offline reference	
+actor-animated-original-check.h	research/catalog/reference-sources.zip!actor-animated-original-check.h	offline reference	
+actor-animated-original-oracle.h	research/catalog/reference-sources.zip!actor-animated-original-oracle.h	offline reference	
+actor-environment-geometry-original-check.h	research/catalog/reference-sources.zip!actor-environment-geometry-original-check.h	offline reference	
+actor-environment-light-original-check.h	research/catalog/reference-sources.zip!actor-environment-light-original-check.h	offline reference	
+actor-environment-model-original-check.h	research/catalog/reference-sources.zip!actor-environment-model-original-check.h	offline reference	
+actor-environment-original-oracle.h	research/catalog/reference-sources.zip!actor-environment-original-oracle.h	offline reference	
+actor-environment-pose-original-check.h	research/catalog/reference-sources.zip!actor-environment-pose-original-check.h	offline reference	
+actor-light-gte-reference.cpp	research/catalog/reference-sources.zip!actor-light-gte-reference.cpp	offline reference	
+actor-light-original-check.h	research/catalog/reference-sources.zip!actor-light-original-check.h	offline reference	
+actor-light-original-oracle.h	research/catalog/reference-sources.zip!actor-light-original-oracle.h	offline reference	
+actor-packets-joined-original-oracle.h	research/catalog/reference-sources.zip!actor-packets-joined-original-oracle.h	offline reference	
+actor-packets-original-oracle.h	research/catalog/reference-sources.zip!actor-packets-original-oracle.h	offline reference	
+actor-pose-geometry-original-check.h	research/catalog/reference-sources.zip!actor-pose-geometry-original-check.h	offline reference	
+actor-pose-gte-reference.cpp	research/catalog/reference-sources.zip!actor-pose-gte-reference.cpp	offline reference	
+actor-pose-light-original-check.h	research/catalog/reference-sources.zip!actor-pose-light-original-check.h	offline reference	
+actor-pose-original-check.h	research/catalog/reference-sources.zip!actor-pose-original-check.h	offline reference	
+actor-pose-original-oracle.h	research/catalog/reference-sources.zip!actor-pose-original-oracle.h	offline reference	
+black-fade-source-oracle.h	research/catalog/reference-sources.zip!black-fade-source-oracle.h	offline reference	
+book-draw-source-oracle.h	research/catalog/reference-sources.zip!book-draw-source-oracle.h	offline reference	
+book-lighting-source-oracle.h	research/catalog/reference-sources.zip!book-lighting-source-oracle.h	offline reference	
+book-projection-source-oracle.h	research/catalog/reference-sources.zip!book-projection-source-oracle.h	offline reference	
+check-activation.cpp	research/catalog/reference-sources.zip!check-activation.cpp	offline reference	
+check-actor-animated-original.cpp	research/catalog/reference-sources.zip!check-actor-animated-original.cpp	offline reference	
+check-actor-animated-rigid-regression.cpp	research/catalog/reference-sources.zip!check-actor-animated-rigid-regression.cpp	offline reference	
+check-actor-animated-scene.cpp	research/catalog/reference-sources.zip!check-actor-animated-scene.cpp	offline reference	
+check-actor-box-original.cpp	research/catalog/reference-sources.zip!check-actor-box-original.cpp	offline reference	
+check-actor-environment-geometry.cpp	research/catalog/reference-sources.zip!check-actor-environment-geometry.cpp	offline reference	
+check-actor-environment-original.cpp	research/catalog/reference-sources.zip!check-actor-environment-original.cpp	offline reference	
+check-actor-environment-scene.cpp	research/catalog/reference-sources.zip!check-actor-environment-scene.cpp	offline reference	
+check-actor-fade-suffix.cpp	research/catalog/reference-sources.zip!check-actor-fade-suffix.cpp	offline reference	
+check-actor-light-boot-live.cpp	research/catalog/reference-sources.zip!check-actor-light-boot-live.cpp	offline reference	
+check-actor-light-boot-original.cpp	research/catalog/reference-sources.zip!check-actor-light-boot-original.cpp	offline reference	
+check-actor-light-original.cpp	research/catalog/reference-sources.zip!check-actor-light-original.cpp	offline reference	
+check-actor-light-scene.cpp	research/catalog/reference-sources.zip!check-actor-light-scene.cpp	offline reference	
+check-actor-normal-packets-original.cpp	research/catalog/reference-sources.zip!check-actor-normal-packets-original.cpp	offline reference	
+check-actor-packets-renderer.cpp	research/catalog/reference-sources.zip!check-actor-packets-renderer.cpp	offline reference	
+check-actor-packets-scene.cpp	research/catalog/reference-sources.zip!check-actor-packets-scene.cpp	offline reference	
+check-actor-pose-original.cpp	research/catalog/reference-sources.zip!check-actor-pose-original.cpp	offline reference	
+check-actor-pose-scene.cpp	research/catalog/reference-sources.zip!check-actor-pose-scene.cpp	offline reference	
+check-alternate-dead-zone.cpp	research/catalog/reference-sources.zip!check-alternate-dead-zone.cpp	offline reference	
+check-audio-shutdown.cpp	research/catalog/reference-sources.zip!check-audio-shutdown.cpp	offline reference	
+check-bank-group-cycle.cpp	research/catalog/reference-sources.zip!check-bank-group-cycle.cpp	offline reference	
+check-bank-group-release.cpp	research/catalog/reference-sources.zip!check-bank-group-release.cpp	offline reference	
+check-bank-immediate-cleanup.cpp	research/catalog/reference-sources.zip!check-bank-immediate-cleanup.cpp	offline reference	
+check-bank-pan.cpp	research/catalog/reference-sources.zip!check-bank-pan.cpp	offline reference	
+check-bank-repeat.cpp	research/catalog/reference-sources.zip!check-bank-repeat.cpp	offline reference	
+check-bank-toggle.cpp	research/catalog/reference-sources.zip!check-bank-toggle.cpp	offline reference	
+check-black-fade-original.cpp	research/catalog/reference-sources.zip!check-black-fade-original.cpp	offline reference	
+check-black-fade-owner.cpp	research/catalog/reference-sources.zip!check-black-fade-owner.cpp	offline reference	
+check-book-draw-original.cpp	research/catalog/reference-sources.zip!check-book-draw-original.cpp	offline reference	
+check-book-gpu-packet-regression-20261128.cpp	research/catalog/reference-sources.zip!check-book-gpu-packet-regression-20261128.cpp	offline reference	
+check-book-gpu-packet-regression-complete-20261128.cpp	research/catalog/reference-sources.zip!check-book-gpu-packet-regression-complete-20261128.cpp	offline reference	
+check-book-gpu-packet-regression-current-20261128.cpp	research/catalog/reference-sources.zip!check-book-gpu-packet-regression-current-20261128.cpp	offline reference	
+check-book-gpu-packet-regression-final-20261128.cpp	research/catalog/reference-sources.zip!check-book-gpu-packet-regression-final-20261128.cpp	offline reference	
+check-book-gpu-packet-regression-prefix-flags-20261128.cpp	research/catalog/reference-sources.zip!check-book-gpu-packet-regression-prefix-flags-20261128.cpp	offline reference	
+check-book-gpu-packet-regression-private-prefix-20261128.cpp	research/catalog/reference-sources.zip!check-book-gpu-packet-regression-private-prefix-20261128.cpp	offline reference	
+check-book-gpu-packet-regression-qualified-20261128.cpp	research/catalog/reference-sources.zip!check-book-gpu-packet-regression-qualified-20261128.cpp	offline reference	
+check-book-gpu-packet-regression-trace2-20261128.cpp	research/catalog/reference-sources.zip!check-book-gpu-packet-regression-trace2-20261128.cpp	offline reference	
+check-book-lighting-original.cpp	research/catalog/reference-sources.zip!check-book-lighting-original.cpp	offline reference	
+check-book-projection-original.cpp	research/catalog/reference-sources.zip!check-book-projection-original.cpp	offline reference	
+check-button-prompt-cpu-frame.cpp	research/catalog/reference-sources.zip!check-button-prompt-cpu-frame.cpp	offline reference	
+check-button-prompt-live.cpp	research/catalog/reference-sources.zip!check-button-prompt-live.cpp	offline reference	
+check-button-prompt-original.cpp	research/catalog/reference-sources.zip!check-button-prompt-original.cpp	offline reference	
+check-button-prompt-paired.cpp	research/catalog/reference-sources.zip!check-button-prompt-paired.cpp	offline reference	
+check-button-prompt-saves.cpp	research/catalog/reference-sources.zip!check-button-prompt-saves.cpp	offline reference	
+check-charms-cancelled-flush.cpp	research/catalog/reference-sources.zip!check-charms-cancelled-flush.cpp	offline reference	
+check-charms-keyoff-preflush.cpp	research/catalog/reference-sources.zip!check-charms-keyoff-preflush.cpp	offline reference	
+check-common-picture-scratch-original.cpp	research/catalog/reference-sources.zip!check-common-picture-scratch-original.cpp	offline reference	
+check-common-preparation-order.cpp	research/catalog/reference-sources.zip!check-common-preparation-order.cpp	offline reference	
+check-counter-packets-original.cpp	research/catalog/reference-sources.zip!check-counter-packets-original.cpp	offline reference	
+check-counter-packets-scene.cpp	research/catalog/reference-sources.zip!check-counter-packets-scene.cpp	offline reference	
+check-cpu-frame-saves.cpp	research/catalog/reference-sources.zip!check-cpu-frame-saves.cpp	offline reference	
+check-cpu-frame-scene.cpp	research/catalog/reference-sources.zip!check-cpu-frame-scene.cpp	offline reference	
+check-cpu-resource-history.cpp	research/catalog/reference-sources.zip!check-cpu-resource-history.cpp	offline reference	
+check-dada-light-frame-original.cpp	research/catalog/reference-sources.zip!check-dada-light-frame-original.cpp	offline reference	
+check-dada-light-undo-original.cpp	research/catalog/reference-sources.zip!check-dada-light-undo-original.cpp	offline reference	
+check-dada-particle-clip-elision-original.cpp	research/catalog/reference-sources.zip!check-dada-particle-clip-elision-original.cpp	offline reference	
+check-dada-particle-elision-original.cpp	research/catalog/reference-sources.zip!check-dada-particle-elision-original.cpp	offline reference	
+check-dada-particle-unknown-original.cpp	research/catalog/reference-sources.zip!check-dada-particle-unknown-original.cpp	offline reference	
+check-disc-tick.cpp	research/catalog/reference-sources.zip!check-disc-tick.cpp	offline reference	
+check-dispatch.cpp	research/catalog/reference-sources.zip!check-dispatch.cpp	offline reference	
+check-display-env-original.cpp	research/catalog/reference-sources.zip!check-display-env-original.cpp	offline reference	
+check-distance-source-frame.cpp	research/catalog/reference-sources.zip!check-distance-source-frame.cpp	offline reference	
+check-door-iris-original.cpp	research/catalog/reference-sources.zip!check-door-iris-original.cpp	offline reference	
+check-draw-env-packet-original.cpp	research/catalog/reference-sources.zip!check-draw-env-packet-original.cpp	offline reference	
+check-entry-order-live.cpp	research/catalog/reference-sources.zip!check-entry-order-live.cpp	offline reference	
+check-entry-order-original.cpp	research/catalog/reference-sources.zip!check-entry-order-original.cpp	offline reference	
+check-fade-frame-order.cpp	research/catalog/reference-sources.zip!check-fade-frame-order.cpp	offline reference	
+check-fade-prefix-live.cpp	research/catalog/reference-sources.zip!check-fade-prefix-live.cpp	offline reference	
+check-final-music-query-original.cpp	research/catalog/reference-sources.zip!check-final-music-query-original.cpp	offline reference	
+check-finu-glyph-original.cpp	research/catalog/reference-sources.zip!check-finu-glyph-original.cpp	offline reference	
+check-fireflies-bank-reuse-proof.cpp	research/catalog/reference-sources.zip!check-fireflies-bank-reuse-proof.cpp	offline reference	
+check-fireflies-empty-source-tail.cpp	research/catalog/reference-sources.zip!check-fireflies-empty-source-tail.cpp	offline reference	
+check-first-render-live.cpp	research/catalog/reference-sources.zip!check-first-render-live.cpp	offline reference	
+check-first-render-slices.cpp	research/catalog/reference-sources.zip!check-first-render-slices.cpp	offline reference	
+check-font-cpu-frame.cpp	research/catalog/reference-sources.zip!check-font-cpu-frame.cpp	offline reference	
+check-font-frame-saves.cpp	research/catalog/reference-sources.zip!check-font-frame-saves.cpp	offline reference	
+check-font-label-positive.cpp	research/catalog/reference-sources.zip!check-font-label-positive.cpp	offline reference	
+check-font-palette-layout.cpp	research/catalog/reference-sources.zip!check-font-palette-layout.cpp	offline reference	
+check-forgotten-collision.cpp	research/catalog/reference-sources.zip!check-forgotten-collision.cpp	offline reference	
+check-frame-schedule.cpp	research/catalog/reference-sources.zip!check-frame-schedule.cpp	offline reference	
+check-framebuffer-feedback-live.cpp	research/catalog/reference-sources.zip!check-framebuffer-feedback-live.cpp	offline reference	
+check-full-start.cpp	research/catalog/reference-sources.zip!check-full-start.cpp	offline reference	
+check-game-frame-live.cpp	research/catalog/reference-sources.zip!check-game-frame-live.cpp	offline reference	
+check-game-frame-qualified-live.cpp	research/catalog/reference-sources.zip!check-game-frame-qualified-live.cpp	offline reference	
+check-gargoyle-cancelled-flush.cpp	research/catalog/reference-sources.zip!check-gargoyle-cancelled-flush.cpp	offline reference	
+check-gargoyle-cancelled-join.cpp	research/catalog/reference-sources.zip!check-gargoyle-cancelled-join.cpp	offline reference	
+check-gpu-batch-feedback.cpp	research/catalog/reference-sources.zip!check-gpu-batch-feedback.cpp	offline reference	
+check-gpu-batch-normal.cpp	research/catalog/reference-sources.zip!check-gpu-batch-normal.cpp	offline reference	
+check-gpu-cache-feedback.cpp	research/catalog/reference-sources.zip!check-gpu-cache-feedback.cpp	offline reference	
+check-gpu-cache-normal.cpp	research/catalog/reference-sources.zip!check-gpu-cache-normal.cpp	offline reference	
+check-gpu-phases-live.cpp	research/catalog/reference-sources.zip!check-gpu-phases-live.cpp	offline reference	
+check-graphics-colour-original.cpp	research/catalog/reference-sources.zip!check-graphics-colour-original.cpp	offline reference	
+check-graphics-colour-publication-live.cpp	research/catalog/reference-sources.zip!check-graphics-colour-publication-live.cpp	offline reference	
+check-graphics-display-ordering-original.cpp	research/catalog/reference-sources.zip!check-graphics-display-ordering-original.cpp	offline reference	
+check-graphics-first-display-native.cpp	research/catalog/reference-sources.zip!check-graphics-first-display-native.cpp	offline reference	
+check-graphics-first-display-original.cpp	research/catalog/reference-sources.zip!check-graphics-first-display-original.cpp	offline reference	
+check-graphics-first-draw-native.cpp	research/catalog/reference-sources.zip!check-graphics-first-draw-native.cpp	offline reference	
+check-graphics-first-draw-original.cpp	research/catalog/reference-sources.zip!check-graphics-first-draw-original.cpp	offline reference	
+check-graphics-first-frame-native.cpp	research/catalog/reference-sources.zip!check-graphics-first-frame-native.cpp	offline reference	
+check-graphics-first-frame-original.cpp	research/catalog/reference-sources.zip!check-graphics-first-frame-original.cpp	offline reference	
+check-graphics-first-submit-native.cpp	research/catalog/reference-sources.zip!check-graphics-first-submit-native.cpp	offline reference	
+check-graphics-first-submit-original.cpp	research/catalog/reference-sources.zip!check-graphics-first-submit-original.cpp	offline reference	
+check-graphics-frame-original.cpp	research/catalog/reference-sources.zip!check-graphics-frame-original.cpp	offline reference	
+check-graphics-layout-original.cpp	research/catalog/reference-sources.zip!check-graphics-layout-original.cpp	offline reference	
+check-graphics-live-layout-original.cpp	research/catalog/reference-sources.zip!check-graphics-live-layout-original.cpp	offline reference	
+check-graphics-packet-draw-native.cpp	research/catalog/reference-sources.zip!check-graphics-packet-draw-native.cpp	offline reference	
+check-graphics-packet-frame-native.cpp	research/catalog/reference-sources.zip!check-graphics-packet-frame-native.cpp	offline reference	
+check-graphics-sdk-prefix-original.cpp	research/catalog/reference-sources.zip!check-graphics-sdk-prefix-original.cpp	offline reference	
+check-graphics-shared-colour-original.cpp	research/catalog/reference-sources.zip!check-graphics-shared-colour-original.cpp	offline reference	
+check-graphics-startup-original.cpp	research/catalog/reference-sources.zip!check-graphics-startup-original.cpp	offline reference	
+check-graphics-startup-tail-native.cpp	research/catalog/reference-sources.zip!check-graphics-startup-tail-native.cpp	offline reference	
+check-graphics-startup-tail-original.cpp	research/catalog/reference-sources.zip!check-graphics-startup-tail-original.cpp	offline reference	
+check-ground-shadow-original.cpp	research/catalog/reference-sources.zip!check-ground-shadow-original.cpp	offline reference	
+check-ground-shadow-scene.cpp	research/catalog/reference-sources.zip!check-ground-shadow-scene.cpp	offline reference	
+check-group-pause.cpp	research/catalog/reference-sources.zip!check-group-pause.cpp	offline reference	
+check-hud-admission-original.cpp	research/catalog/reference-sources.zip!check-hud-admission-original.cpp	offline reference	
+check-hud-commit-live.cpp	research/catalog/reference-sources.zip!check-hud-commit-live.cpp	offline reference	
+check-hud-counters-headers.cpp	research/catalog/reference-sources.zip!check-hud-counters-headers.cpp	offline reference	
+check-hud-counters-original.cpp	research/catalog/reference-sources.zip!check-hud-counters-original.cpp	offline reference	
+check-hud-first-live.cpp	research/catalog/reference-sources.zip!check-hud-first-live.cpp	offline reference	
+check-hud-format-original.cpp	research/catalog/reference-sources.zip!check-hud-format-original.cpp	offline reference	
+check-hud-frame-headers.cpp	research/catalog/reference-sources.zip!check-hud-frame-headers.cpp	offline reference	
+check-hud-frame-original.cpp	research/catalog/reference-sources.zip!check-hud-frame-original.cpp	offline reference	
+check-hud-headers.cpp	research/catalog/reference-sources.zip!check-hud-headers.cpp	offline reference	
+check-hud-houses-original.cpp	research/catalog/reference-sources.zip!check-hud-houses-original.cpp	offline reference	
+check-hud-leaves-headers.cpp	research/catalog/reference-sources.zip!check-hud-leaves-headers.cpp	offline reference	
+check-hud-leaves-original.cpp	research/catalog/reference-sources.zip!check-hud-leaves-original.cpp	offline reference	
+check-hud-leaves-state-original.cpp	research/catalog/reference-sources.zip!check-hud-leaves-state-original.cpp	offline reference	
+check-hud-numbers-original.cpp	research/catalog/reference-sources.zip!check-hud-numbers-original.cpp	offline reference	
+check-hud-owner-headers.cpp	research/catalog/reference-sources.zip!check-hud-owner-headers.cpp	offline reference	
+check-hud-owner-live.cpp	research/catalog/reference-sources.zip!check-hud-owner-live.cpp	offline reference	
+check-hud-process-data-original.cpp	research/catalog/reference-sources.zip!check-hud-process-data-original.cpp	offline reference	
+check-hud-process-headers.cpp	research/catalog/reference-sources.zip!check-hud-process-headers.cpp	offline reference	
+check-hud-process-live.cpp	research/catalog/reference-sources.zip!check-hud-process-live.cpp	offline reference	
+check-hud-qualified-live.cpp	research/catalog/reference-sources.zip!check-hud-qualified-live.cpp	offline reference	
+check-hud-special-original.cpp	research/catalog/reference-sources.zip!check-hud-special-original.cpp	offline reference	
+check-hud-special-render-original.cpp	research/catalog/reference-sources.zip!check-hud-special-render-original.cpp	offline reference	
+check-hud-sprite-live.cpp	research/catalog/reference-sources.zip!check-hud-sprite-live.cpp	offline reference	
+check-hud-sprite-original.cpp	research/catalog/reference-sources.zip!check-hud-sprite-original.cpp	offline reference	
+check-hud-state-live.cpp	research/catalog/reference-sources.zip!check-hud-state-live.cpp	offline reference	
+check-hud-state-original.cpp	research/catalog/reference-sources.zip!check-hud-state-original.cpp	offline reference	
+check-language-reentry-immutable.cpp	research/catalog/reference-sources.zip!check-language-reentry-immutable.cpp	offline reference	
+check-language-reentry-original.cpp	research/catalog/reference-sources.zip!check-language-reentry-original.cpp	offline reference	
+check-letterbox-cpu-frame.cpp	research/catalog/reference-sources.zip!check-letterbox-cpu-frame.cpp	offline reference	
+check-letterbox-live-retry.cpp	research/catalog/reference-sources.zip!check-letterbox-live-retry.cpp	offline reference	
+check-letterbox-live.cpp	research/catalog/reference-sources.zip!check-letterbox-live.cpp	offline reference	
+check-letterbox-original.cpp	research/catalog/reference-sources.zip!check-letterbox-original.cpp	offline reference	
+check-letterbox-paired.cpp	research/catalog/reference-sources.zip!check-letterbox-paired.cpp	offline reference	
+check-letterbox-saves.cpp	research/catalog/reference-sources.zip!check-letterbox-saves.cpp	offline reference	
+check-live-reverb-send.cpp	research/catalog/reference-sources.zip!check-live-reverb-send.cpp	offline reference	
+check-loaded-texture-effects-original.cpp	research/catalog/reference-sources.zip!check-loaded-texture-effects-original.cpp	offline reference	
+check-loading-IRQ.cpp	research/catalog/reference-sources.zip!check-loading-IRQ.cpp	offline reference	
+check-loading-backdrop-live.cpp	research/catalog/reference-sources.zip!check-loading-backdrop-live.cpp	offline reference	
+check-loading-backdrop-original.cpp	research/catalog/reference-sources.zip!check-loading-backdrop-original.cpp	offline reference	
+check-loading-callback-original.cpp	research/catalog/reference-sources.zip!check-loading-callback-original.cpp	offline reference	
+check-loading-caller-live.cpp	research/catalog/reference-sources.zip!check-loading-caller-live.cpp	offline reference	
+check-loading-caller-original.cpp	research/catalog/reference-sources.zip!check-loading-caller-original.cpp	offline reference	
+check-loading-packets.cpp	research/catalog/reference-sources.zip!check-loading-packets.cpp	offline reference	
+check-loading-post-entry.cpp	research/catalog/reference-sources.zip!check-loading-post-entry.cpp	offline reference	
+check-loading-prefix.cpp	research/catalog/reference-sources.zip!check-loading-prefix.cpp	offline reference	
+check-loading-process-live.cpp	research/catalog/reference-sources.zip!check-loading-process-live.cpp	offline reference	
+check-loading-process-original.cpp	research/catalog/reference-sources.zip!check-loading-process-original.cpp	offline reference	
+check-loading-scanout-handoff.cpp	research/catalog/reference-sources.zip!check-loading-scanout-handoff.cpp	offline reference	
+check-loading-scene-lease.cpp	research/catalog/reference-sources.zip!check-loading-scene-lease.cpp	offline reference	
+check-loading-text-original.cpp	research/catalog/reference-sources.zip!check-loading-text-original.cpp	offline reference	
+check-main-actor-clock-immutable.cpp	research/catalog/reference-sources.zip!check-main-actor-clock-immutable.cpp	offline reference	
+check-main-actor-clock-original.cpp	research/catalog/reference-sources.zip!check-main-actor-clock-original.cpp	offline reference	
+check-main-allocation-order-live.cpp	research/catalog/reference-sources.zip!check-main-allocation-order-live.cpp	offline reference	
+check-main-audio-options-immutable.cpp	research/catalog/reference-sources.zip!check-main-audio-options-immutable.cpp	offline reference	
+check-main-audio-options-original.cpp	research/catalog/reference-sources.zip!check-main-audio-options-original.cpp	offline reference	
+check-main-common-tail-immutable.cpp	research/catalog/reference-sources.zip!check-main-common-tail-immutable.cpp	offline reference	
+check-main-common-tail-original.cpp	research/catalog/reference-sources.zip!check-main-common-tail-original.cpp	offline reference	
+check-main-frame-fixed-clock.cpp	research/catalog/reference-sources.zip!check-main-frame-fixed-clock.cpp	offline reference	
+check-main-load-budget-immutable.cpp	research/catalog/reference-sources.zip!check-main-load-budget-immutable.cpp	offline reference	
+check-main-load-budget-original.cpp	research/catalog/reference-sources.zip!check-main-load-budget-original.cpp	offline reference	
+check-main-pad-boot-immutable.cpp	research/catalog/reference-sources.zip!check-main-pad-boot-immutable.cpp	offline reference	
+check-main-pad-boot-original.cpp	research/catalog/reference-sources.zip!check-main-pad-boot-original.cpp	offline reference	
+check-main-pad-prefix-captured-original.cpp	research/catalog/reference-sources.zip!check-main-pad-prefix-captured-original.cpp	offline reference	
+check-main-pad-prefix-live.cpp	research/catalog/reference-sources.zip!check-main-pad-prefix-live.cpp	offline reference	
+check-main-pad-window-headers.cpp	research/catalog/reference-sources.zip!check-main-pad-window-headers.cpp	offline reference	
+check-main-pad-window-live.cpp	research/catalog/reference-sources.zip!check-main-pad-window-live.cpp	offline reference	
+check-main-pad-window-original.cpp	research/catalog/reference-sources.zip!check-main-pad-window-original.cpp	offline reference	
+check-main-projection-immutable.cpp	research/catalog/reference-sources.zip!check-main-projection-immutable.cpp	offline reference	
+check-main-projection-original.cpp	research/catalog/reference-sources.zip!check-main-projection-original.cpp	offline reference	
+check-main-room-audio-chain-original.cpp	research/catalog/reference-sources.zip!check-main-room-audio-chain-original.cpp	offline reference	
+check-main-room-audio-headers.cpp	research/catalog/reference-sources.zip!check-main-room-audio-headers.cpp	offline reference	
+check-main-room-audio-original.cpp	research/catalog/reference-sources.zip!check-main-room-audio-original.cpp	offline reference	
+check-main-room-frame-live.cpp	research/catalog/reference-sources.zip!check-main-room-frame-live.cpp	offline reference	
+check-main-room-hook-headers.cpp	research/catalog/reference-sources.zip!check-main-room-hook-headers.cpp	offline reference	
+check-main-room-prefix-original.cpp	research/catalog/reference-sources.zip!check-main-room-prefix-original.cpp	offline reference	
+check-main-room-query121-original.cpp	research/catalog/reference-sources.zip!check-main-room-query121-original.cpp	offline reference	
+check-main-room-transfer-original.cpp	research/catalog/reference-sources.zip!check-main-room-transfer-original.cpp	offline reference	
+check-main-tail-budget-captured-original.cpp	research/catalog/reference-sources.zip!check-main-tail-budget-captured-original.cpp	offline reference	
+check-main-tail-budget-headers.cpp	research/catalog/reference-sources.zip!check-main-tail-budget-headers.cpp	offline reference	
+check-main-tail-budget-live.cpp	research/catalog/reference-sources.zip!check-main-tail-budget-live.cpp	offline reference	
+check-main-tail-budget-placement-original.cpp	research/catalog/reference-sources.zip!check-main-tail-budget-placement-original.cpp	offline reference	
+check-main-text-effects-immutable.cpp	research/catalog/reference-sources.zip!check-main-text-effects-immutable.cpp	offline reference	
+check-main-text-effects-original.cpp	research/catalog/reference-sources.zip!check-main-text-effects-original.cpp	offline reference	
+check-manager-pause.cpp	research/catalog/reference-sources.zip!check-manager-pause.cpp	offline reference	
+check-map-depth-binding-original.cpp	research/catalog/reference-sources.zip!check-map-depth-binding-original.cpp	offline reference	
+check-map-depth-composed-original.cpp	research/catalog/reference-sources.zip!check-map-depth-composed-original.cpp	offline reference	
+check-map-depth-frame-guard.cpp	research/catalog/reference-sources.zip!check-map-depth-frame-guard.cpp	offline reference	
+check-map-depth-packets-original.cpp	research/catalog/reference-sources.zip!check-map-depth-packets-original.cpp	offline reference	
+check-map-depth-projection-original.cpp	research/catalog/reference-sources.zip!check-map-depth-projection-original.cpp	offline reference	
+check-map-depth-publication-original.cpp	research/catalog/reference-sources.zip!check-map-depth-publication-original.cpp	offline reference	
+check-map-depth-scene-original.cpp	research/catalog/reference-sources.zip!check-map-depth-scene-original.cpp	offline reference	
+check-map-depth-scratch.cpp	research/catalog/reference-sources.zip!check-map-depth-scratch.cpp	offline reference	
+check-map-light-publication-original.cpp	research/catalog/reference-sources.zip!check-map-light-publication-original.cpp	offline reference	
+check-map-near-renderer.cpp	research/catalog/reference-sources.zip!check-map-near-renderer.cpp	offline reference	
+check-map-selection-renderer.cpp	research/catalog/reference-sources.zip!check-map-selection-renderer.cpp	offline reference	
+check-member-pause.cpp	research/catalog/reference-sources.zip!check-member-pause.cpp	offline reference	
+check-menu-bank-entry.cpp	research/catalog/reference-sources.zip!check-menu-bank-entry.cpp	offline reference	
+check-menu-bank-runtime.cpp	research/catalog/reference-sources.zip!check-menu-bank-runtime.cpp	offline reference	
+check-menu-text-live.cpp	research/catalog/reference-sources.zip!check-menu-text-live.cpp	offline reference	
+check-menu-text-original.cpp	research/catalog/reference-sources.zip!check-menu-text-original.cpp	offline reference	
+check-modal-primary-live.cpp	research/catalog/reference-sources.zip!check-modal-primary-live.cpp	offline reference	
+check-modal-primary-original.cpp	research/catalog/reference-sources.zip!check-modal-primary-original.cpp	offline reference	
+check-mode-pad-edges-live.cpp	research/catalog/reference-sources.zip!check-mode-pad-edges-live.cpp	offline reference	
+check-mode-pad-edges-original.cpp	research/catalog/reference-sources.zip!check-mode-pad-edges-original.cpp	offline reference	
+check-mode5-map-original.cpp	research/catalog/reference-sources.zip!check-mode5-map-original.cpp	offline reference	
+check-mode5-near-original.cpp	research/catalog/reference-sources.zip!check-mode5-near-original.cpp	offline reference	
+check-mode5-near-scene.cpp	research/catalog/reference-sources.zip!check-mode5-near-scene.cpp	offline reference	
+check-mode5-selection-original.cpp	research/catalog/reference-sources.zip!check-mode5-selection-original.cpp	offline reference	
+check-mode5-selection-scene.cpp	research/catalog/reference-sources.zip!check-mode5-selection-scene.cpp	offline reference	
+check-mode5-storage-original.cpp	research/catalog/reference-sources.zip!check-mode5-storage-original.cpp	offline reference	
+check-model-render-phase.cpp	research/catalog/reference-sources.zip!check-model-render-phase.cpp	offline reference	
+check-native-disc.cpp	research/catalog/reference-sources.zip!check-native-disc.cpp	offline reference	
+check-native-graph-retirement.cpp	research/catalog/reference-sources.zip!check-native-graph-retirement.cpp	offline reference	
+check-native-packet-shader.cpp	research/catalog/reference-sources.zip!check-native-packet-shader.cpp	offline reference	
+check-native-pitch-zero-eof.cpp	research/catalog/reference-sources.zip!check-native-pitch-zero-eof.cpp	offline reference	
+check-native-pitch-zero.cpp	research/catalog/reference-sources.zip!check-native-pitch-zero.cpp	offline reference	
+check-normal-model-frame-scene.cpp	research/catalog/reference-sources.zip!check-normal-model-frame-scene.cpp	offline reference	
+check-one-shot-end.cpp	research/catalog/reference-sources.zip!check-one-shot-end.cpp	offline reference	
+check-options-audio-entry.cpp	research/catalog/reference-sources.zip!check-options-audio-entry.cpp	offline reference	
+check-options-draw-live.cpp	research/catalog/reference-sources.zip!check-options-draw-live.cpp	offline reference	
+check-options-draw-original.cpp	research/catalog/reference-sources.zip!check-options-draw-original.cpp	offline reference	
+check-options-gpu-normal.cpp	research/catalog/reference-sources.zip!check-options-gpu-normal.cpp	offline reference	
+check-options-source-audio-live.cpp	research/catalog/reference-sources.zip!check-options-source-audio-live.cpp	offline reference	
+check-ordering-frame-original.cpp	research/catalog/reference-sources.zip!check-ordering-frame-original.cpp	offline reference	
+check-packet-arenas-original.cpp	research/catalog/reference-sources.zip!check-packet-arenas-original.cpp	offline reference	
+check-packet-storage-original.cpp	research/catalog/reference-sources.zip!check-packet-storage-original.cpp	offline reference	
+check-particle-cell-original.cpp	research/catalog/reference-sources.zip!check-particle-cell-original.cpp	offline reference	
+check-particle-packets-original.cpp	research/catalog/reference-sources.zip!check-particle-packets-original.cpp	offline reference	
+check-particle-packets-scene.cpp	research/catalog/reference-sources.zip!check-particle-packets-scene.cpp	offline reference	
+check-pause-dispatch.cpp	research/catalog/reference-sources.zip!check-pause-dispatch.cpp	offline reference	
+check-pause-release-live.cpp	research/catalog/reference-sources.zip!check-pause-release-live.cpp	offline reference	
+check-pause-release-original.cpp	research/catalog/reference-sources.zip!check-pause-release-original.cpp	offline reference	
+check-paused-gpu-live.cpp	research/catalog/reference-sources.zip!check-paused-gpu-live.cpp	offline reference	
+check-paused-gpu-normal.cpp	research/catalog/reference-sources.zip!check-paused-gpu-normal.cpp	offline reference	
+check-paused-order-original.cpp	research/catalog/reference-sources.zip!check-paused-order-original.cpp	offline reference	
+check-presentation-clock.cpp	research/catalog/reference-sources.zip!check-presentation-clock.cpp	offline reference	
+check-presentation-modes.cpp	research/catalog/reference-sources.zip!check-presentation-modes.cpp	offline reference	
+check-process-word167-continuity.cpp	research/catalog/reference-sources.zip!check-process-word167-continuity.cpp	offline reference	
+check-progress-reentry-immutable.cpp	research/catalog/reference-sources.zip!check-progress-reentry-immutable.cpp	offline reference	
+check-progress-reentry-original.cpp	research/catalog/reference-sources.zip!check-progress-reentry-original.cpp	offline reference	
+check-progress.cpp	research/catalog/reference-sources.zip!check-progress.cpp	offline reference	
+check-read.cpp	research/catalog/reference-sources.zip!check-read.cpp	offline reference	
+check-refill.cpp	research/catalog/reference-sources.zip!check-refill.cpp	offline reference	
+check-reflection-binding-scene.cpp	research/catalog/reference-sources.zip!check-reflection-binding-scene.cpp	offline reference	
+check-reflection-source.cpp	research/catalog/reference-sources.zip!check-reflection-source.cpp	offline reference	
+check-resource-asl-original.cpp	research/catalog/reference-sources.zip!check-resource-asl-original.cpp	offline reference	
+check-resource-asl-scene.cpp	research/catalog/reference-sources.zip!check-resource-asl-scene.cpp	offline reference	
+check-resource-copy-coordinates.cpp	research/catalog/reference-sources.zip!check-resource-copy-coordinates.cpp	offline reference	
+check-resource-copy-refusals.cpp	research/catalog/reference-sources.zip!check-resource-copy-refusals.cpp	offline reference	
+check-resource-draw-original.cpp	research/catalog/reference-sources.zip!check-resource-draw-original.cpp	offline reference	
+check-resource-draw-scene.cpp	research/catalog/reference-sources.zip!check-resource-draw-scene.cpp	offline reference	
+check-resource-init-inventory.cpp	research/catalog/reference-sources.zip!check-resource-init-inventory.cpp	offline reference	
+check-resource-init-scene.cpp	research/catalog/reference-sources.zip!check-resource-init-scene.cpp	offline reference	
+check-resource-model-census.cpp	research/catalog/reference-sources.zip!check-resource-model-census.cpp	offline reference	
+check-reverb-mode.cpp	research/catalog/reference-sources.zip!check-reverb-mode.cpp	offline reference	
+check-rigid-actor-order-original.cpp	research/catalog/reference-sources.zip!check-rigid-actor-order-original.cpp	offline reference	
+check-room-bank-io-headers.cpp	research/catalog/reference-sources.zip!check-room-bank-io-headers.cpp	offline reference	
+check-room-bank-io-live.cpp	research/catalog/reference-sources.zip!check-room-bank-io-live.cpp	offline reference	
+check-room-bank-output-live.cpp	research/catalog/reference-sources.zip!check-room-bank-output-live.cpp	offline reference	
+check-room-bank-voice-headers.cpp	research/catalog/reference-sources.zip!check-room-bank-voice-headers.cpp	offline reference	
+check-room-opaque-counter.cpp	research/catalog/reference-sources.zip!check-room-opaque-counter.cpp	offline reference	
+check-room-service-owner-headers.cpp	research/catalog/reference-sources.zip!check-room-service-owner-headers.cpp	offline reference	
+check-room-service-owner-original.cpp	research/catalog/reference-sources.zip!check-room-service-owner-original.cpp	offline reference	
+check-runtime-menu-entry.cpp	research/catalog/reference-sources.zip!check-runtime-menu-entry.cpp	offline reference	
+check-runtime-pause-entry.cpp	research/catalog/reference-sources.zip!check-runtime-pause-entry.cpp	offline reference	
+check-save-menu-draw-original.cpp	research/catalog/reference-sources.zip!check-save-menu-draw-original.cpp	offline reference	
+check-save-menu-gpu-live.cpp	research/catalog/reference-sources.zip!check-save-menu-gpu-live.cpp	offline reference	
+check-save-slot-draw-original.cpp	research/catalog/reference-sources.zip!check-save-slot-draw-original.cpp	offline reference	
+check-scanout-window-live.cpp	research/catalog/reference-sources.zip!check-scanout-window-live.cpp	offline reference	
+check-scene-caller-entry-immutable.cpp	research/catalog/reference-sources.zip!check-scene-caller-entry-immutable.cpp	offline reference	
+check-scene-caller-entry-live.cpp	research/catalog/reference-sources.zip!check-scene-caller-entry-live.cpp	offline reference	
+check-scene-caller-entry-original.cpp	research/catalog/reference-sources.zip!check-scene-caller-entry-original.cpp	offline reference	
+check-scene-caller-loader-immutable.cpp	research/catalog/reference-sources.zip!check-scene-caller-loader-immutable.cpp	offline reference	
+check-scene-caller-loader-live.cpp	research/catalog/reference-sources.zip!check-scene-caller-loader-live.cpp	offline reference	
+check-scene-caller-loader-original.cpp	research/catalog/reference-sources.zip!check-scene-caller-loader-original.cpp	offline reference	
+check-scene-caller-prefix-live.cpp	research/catalog/reference-sources.zip!check-scene-caller-prefix-live.cpp	offline reference	
+check-scene-caller-prefix-original.cpp	research/catalog/reference-sources.zip!check-scene-caller-prefix-original.cpp	offline reference	
+check-scene-camera-reset-immutable.cpp	research/catalog/reference-sources.zip!check-scene-camera-reset-immutable.cpp	offline reference	
+check-scene-camera-reset-live.cpp	research/catalog/reference-sources.zip!check-scene-camera-reset-live.cpp	offline reference	
+check-scene-camera-reset-original.cpp	research/catalog/reference-sources.zip!check-scene-camera-reset-original.cpp	offline reference	
+check-scene-entry-caller-original.cpp	research/catalog/reference-sources.zip!check-scene-entry-caller-original.cpp	offline reference	
+check-scene-entry-tail-immutable.cpp	research/catalog/reference-sources.zip!check-scene-entry-tail-immutable.cpp	offline reference	
+check-scene-entry-tail-live.cpp	research/catalog/reference-sources.zip!check-scene-entry-tail-live.cpp	offline reference	
+check-scene-entry-tail-original.cpp	research/catalog/reference-sources.zip!check-scene-entry-tail-original.cpp	offline reference	
+check-scene-heap-boundary.cpp	research/catalog/reference-sources.zip!check-scene-heap-boundary.cpp	offline reference	
+check-scene-mode-loader-inventory.cpp	research/catalog/reference-sources.zip!check-scene-mode-loader-inventory.cpp	offline reference	
+check-scene-render-mode-census.cpp	research/catalog/reference-sources.zip!check-scene-render-mode-census.cpp	offline reference	
+check-scene-reuse.cpp	research/catalog/reference-sources.zip!check-scene-reuse.cpp	offline reference	
+check-scene-setup-live.cpp	research/catalog/reference-sources.zip!check-scene-setup-live.cpp	offline reference	
+check-scene-setup-original.cpp	research/catalog/reference-sources.zip!check-scene-setup-original.cpp	offline reference	
+check-screen-effects-live.cpp	research/catalog/reference-sources.zip!check-screen-effects-live.cpp	offline reference	
+check-screen-effects-original.cpp	research/catalog/reference-sources.zip!check-screen-effects-original.cpp	offline reference	
+check-sound-distance-original.cpp	research/catalog/reference-sources.zip!check-sound-distance-original.cpp	offline reference	
+check-source-bank-keyon-flush.cpp	research/catalog/reference-sources.zip!check-source-bank-keyon-flush.cpp	offline reference	
+check-source-bank-request.cpp	research/catalog/reference-sources.zip!check-source-bank-request.cpp	offline reference	
+check-source-d1-return.cpp	research/catalog/reference-sources.zip!check-source-d1-return.cpp	offline reference	
+check-source-detached-bank-handler.cpp	research/catalog/reference-sources.zip!check-source-detached-bank-handler.cpp	offline reference	
+check-source-detached-bank.cpp	research/catalog/reference-sources.zip!check-source-detached-bank.cpp	offline reference	
+check-source-detached-sample.cpp	research/catalog/reference-sources.zip!check-source-detached-sample.cpp	offline reference	
+check-source-disc.cpp	research/catalog/reference-sources.zip!check-source-disc.cpp	offline reference	
+check-source-flush.cpp	research/catalog/reference-sources.zip!check-source-flush.cpp	offline reference	
+check-source-frame.cpp	research/catalog/reference-sources.zip!check-source-frame.cpp	offline reference	
+check-source-lifecycle-flush.cpp	research/catalog/reference-sources.zip!check-source-lifecycle-flush.cpp	offline reference	
+check-source-next.cpp	research/catalog/reference-sources.zip!check-source-next.cpp	offline reference	
+check-source-pending-event.cpp	research/catalog/reference-sources.zip!check-source-pending-event.cpp	offline reference	
+check-source-post-data.cpp	research/catalog/reference-sources.zip!check-source-post-data.cpp	offline reference	
+check-source-ready.cpp	research/catalog/reference-sources.zip!check-source-ready.cpp	offline reference	
+check-source-running-flush.cpp	research/catalog/reference-sources.zip!check-source-running-flush.cpp	offline reference	
+check-source-runtime.cpp	research/catalog/reference-sources.zip!check-source-runtime.cpp	offline reference	
+check-source-sample-event.cpp	research/catalog/reference-sources.zip!check-source-sample-event.cpp	offline reference	
+check-source-second-flush.cpp	research/catalog/reference-sources.zip!check-source-second-flush.cpp	offline reference	
+check-source-stream-flush.cpp	research/catalog/reference-sources.zip!check-source-stream-flush.cpp	offline reference	
+check-source-text-decline.cpp	research/catalog/reference-sources.zip!check-source-text-decline.cpp	offline reference	
+check-special-delete-original.cpp	research/catalog/reference-sources.zip!check-special-delete-original.cpp	offline reference	
+check-start.cpp	research/catalog/reference-sources.zip!check-start.cpp	offline reference	
+check-stateful-adpcm.cpp	research/catalog/reference-sources.zip!check-stateful-adpcm.cpp	offline reference	
+check-story-texture-gpu.cpp	research/catalog/reference-sources.zip!check-story-texture-gpu.cpp	offline reference	
+check-story-texture-original.cpp	research/catalog/reference-sources.zip!check-story-texture-original.cpp	offline reference	
+check-stream-allocation-failure.cpp	research/catalog/reference-sources.zip!check-stream-allocation-failure.cpp	offline reference	
+check-stream-completion.cpp	research/catalog/reference-sources.zip!check-stream-completion.cpp	offline reference	
+check-stream-flow.cpp	research/catalog/reference-sources.zip!check-stream-flow.cpp	offline reference	
+check-stream-pan-dispatch.cpp	research/catalog/reference-sources.zip!check-stream-pan-dispatch.cpp	offline reference	
+check-texture-effect-step-atlas.cpp	research/catalog/reference-sources.zip!check-texture-effect-step-atlas.cpp	offline reference	
+check-texture-effect-step-headers.cpp	research/catalog/reference-sources.zip!check-texture-effect-step-headers.cpp	offline reference	
+check-texture-effect-step-original.cpp	research/catalog/reference-sources.zip!check-texture-effect-step-original.cpp	offline reference	
+check-untextured-packet-original.cpp	research/catalog/reference-sources.zip!check-untextured-packet-original.cpp	offline reference	
+check-window-asl-glyphs.cpp	research/catalog/reference-sources.zip!check-window-asl-glyphs.cpp	offline reference	
+check-window-tap.cpp	research/catalog/reference-sources.zip!check-window-tap.cpp	offline reference	
+check-window-text-cpu-frame.cpp	research/catalog/reference-sources.zip!check-window-text-cpu-frame.cpp	offline reference	
+check-window-text-original.cpp	research/catalog/reference-sources.zip!check-window-text-original.cpp	offline reference	
+check-window-text-positive.cpp	research/catalog/reference-sources.zip!check-window-text-positive.cpp	offline reference	
+check-window-text-saves.cpp	research/catalog/reference-sources.zip!check-window-text-saves.cpp	offline reference	
+check-windows-walk.cpp	research/catalog/reference-sources.zip!check-windows-walk.cpp	offline reference	
+check-world-blend-ordered.cpp	research/catalog/reference-sources.zip!check-world-blend-ordered.cpp	offline reference	
+check-world-label-controls.cpp	research/catalog/reference-sources.zip!check-world-label-controls.cpp	offline reference	
+counter-packets-original-oracle.h	research/catalog/reference-sources.zip!counter-packets-original-oracle.h	offline reference	
+counter-phase-geometry-original-check.h	research/catalog/reference-sources.zip!counter-phase-geometry-original-check.h	offline reference	
+counter-phase-model-original-check.h	research/catalog/reference-sources.zip!counter-phase-model-original-check.h	offline reference	
+counter-phase-original-oracle.h	research/catalog/reference-sources.zip!counter-phase-original-oracle.h	offline reference	
+curses-actor-box-original-oracle.h	research/catalog/reference-sources.zip!curses-actor-box-original-oracle.h	offline reference	
+curses-integer-nclip-reference.cpp	research/catalog/reference-sources.zip!curses-integer-nclip-reference.cpp	offline reference	
+curses-mode5-map-original-oracle.h	research/catalog/reference-sources.zip!curses-mode5-map-original-oracle.h	offline reference	
+curses-rigid-actor-original-oracle.h	research/catalog/reference-sources.zip!curses-rigid-actor-original-oracle.h	offline reference	
+dada-particle-projection-oracle.h	research/catalog/reference-sources.zip!dada-particle-projection-oracle.h	offline reference	
+disc-tick-fixture.h	research/catalog/reference-sources.zip!disc-tick-fixture.h	offline reference	
+disc-tick-native-fixture.h	research/catalog/reference-sources.zip!disc-tick-native-fixture.h	offline reference	
+disc-tick-read-fixture.h	research/catalog/reference-sources.zip!disc-tick-read-fixture.h	offline reference	
+disc-tick-source-oracle.h	research/catalog/reference-sources.zip!disc-tick-source-oracle.h	offline reference	
+draft-dada-skull.h	research/catalog/reference-sources.zip!draft-dada-skull.h	offline reference	
+forgotten-read-oracle.h	research/catalog/reference-sources.zip!forgotten-read-oracle.h	offline reference	
+framebuffer-feedback-pixel-check.h	research/catalog/reference-sources.zip!framebuffer-feedback-pixel-check.h	offline reference	
+full-start-fixture.h	research/catalog/reference-sources.zip!full-start-fixture.h	offline reference	
+graphics-startup-source-oracle.h	research/catalog/reference-sources.zip!graphics-startup-source-oracle.h	offline reference	
+graphics-startup-tail-source-oracle.h	research/catalog/reference-sources.zip!graphics-startup-tail-source-oracle.h	offline reference	
+ground-shadow-geometry-original-check.h	research/catalog/reference-sources.zip!ground-shadow-geometry-original-check.h	offline reference	
+ground-shadow-model-original-check.h	research/catalog/reference-sources.zip!ground-shadow-model-original-check.h	offline reference	
+ground-shadow-original-oracle.h	research/catalog/reference-sources.zip!ground-shadow-original-oracle.h	offline reference	
+inspect-m008-original-frame.cpp	research/catalog/reference-sources.zip!inspect-m008-original-frame.cpp	offline reference	
+loading-backdrop-source-oracle.h	research/catalog/reference-sources.zip!loading-backdrop-source-oracle.h	offline reference	
+main-frame-fixed-clock-fixture.h	research/catalog/reference-sources.zip!main-frame-fixed-clock-fixture.h	offline reference	
+main-text-effects-original-initial-20261128.cpp	research/catalog/reference-sources.zip!main-text-effects-original-initial-20261128.cpp	offline reference	
+map-depth-gte-reference.cpp	research/catalog/reference-sources.zip!map-depth-gte-reference.cpp	offline reference	
+map-depth-original-oracle.h	research/catalog/reference-sources.zip!map-depth-original-oracle.h	offline reference	
+map-depth-packets-original-oracle.h	research/catalog/reference-sources.zip!map-depth-packets-original-oracle.h	offline reference	
+map-depth-scene-original-oracle.h	research/catalog/reference-sources.zip!map-depth-scene-original-oracle.h	offline reference	
+map-near-original-oracle.h	research/catalog/reference-sources.zip!map-near-original-oracle.h	offline reference	
+map-selection-mode5-original-oracle.h	research/catalog/reference-sources.zip!map-selection-mode5-original-oracle.h	offline reference	
+native-disc-fixture.h	research/catalog/reference-sources.zip!native-disc-fixture.h	offline reference	
+native-disc-read-fixture.h	research/catalog/reference-sources.zip!native-disc-read-fixture.h	offline reference	
+native-disc-source-oracle.h	research/catalog/reference-sources.zip!native-disc-source-oracle.h	offline reference	
+particle-packets-original-oracle.h	research/catalog/reference-sources.zip!particle-packets-original-oracle.h	offline reference	
+particle-phase-geometry-original-check.h	research/catalog/reference-sources.zip!particle-phase-geometry-original-check.h	offline reference	
+particle-phase-model-original-check.h	research/catalog/reference-sources.zip!particle-phase-model-original-check.h	offline reference	
+presentation-time-replay-check.h	research/catalog/reference-sources.zip!presentation-time-replay-check.h	offline reference	
+progress-source-oracle.h	research/catalog/reference-sources.zip!progress-source-oracle.h	offline reference	
+read-fixture.h	research/catalog/reference-sources.zip!read-fixture.h	offline reference	
+read-source-oracle.h	research/catalog/reference-sources.zip!read-source-oracle.h	offline reference	
+refill-source-oracle.h	research/catalog/reference-sources.zip!refill-source-oracle.h	offline reference	
+reflection-binding-original-oracle.h	research/catalog/reference-sources.zip!reflection-binding-original-oracle.h	offline reference	
+resource-draw-geometry-original-check.h	research/catalog/reference-sources.zip!resource-draw-geometry-original-check.h	offline reference	
+resource-draw-model-original-check.h	research/catalog/reference-sources.zip!resource-draw-model-original-check.h	offline reference	
+resource-draw-original-oracle.h	research/catalog/reference-sources.zip!resource-draw-original-oracle.h	offline reference	
+save-slot-draw-header-check.cpp	research/catalog/reference-sources.zip!save-slot-draw-header-check.cpp	offline reference	
+save-slot-original-executor.h	research/catalog/reference-sources.zip!save-slot-original-executor.h	offline reference	
+scene-entry-caller-original-oracle.h	research/catalog/reference-sources.zip!scene-entry-caller-original-oracle.h	offline reference	
+scene-setup-source-oracle.h	research/catalog/reference-sources.zip!scene-setup-source-oracle.h	offline reference	
+start-source-oracle.h	research/catalog/reference-sources.zip!start-source-oracle.h	offline reference	
+story-texture-source-oracle.h	research/catalog/reference-sources.zip!story-texture-source-oracle.h	offline reference	
+stream-flow-fixture.h	research/catalog/reference-sources.zip!stream-flow-fixture.h	offline reference	
+window-text-pixel-check.h	research/catalog/reference-sources.zip!window-text-pixel-check.h	offline reference	

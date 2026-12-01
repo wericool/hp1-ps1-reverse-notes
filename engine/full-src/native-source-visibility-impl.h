@@ -44,6 +44,10 @@ bool NativeColdSceneContext::prepare_source_visibility(const std::filesystem::pa
 }
 bool NativeColdSceneContext::advance_source_visibility(std::uint64_t sequence,const ProcessFrameBudgetProfile& budget,
     OwnedProcessFrameBudget& process,NativeSourceViewState& view,std::string& error,bool source_gpu_map_lights){
+    return advance_source_visibility_impl(sequence,budget,process,view,error,source_gpu_map_lights,false,false);
+}
+bool NativeColdSceneContext::advance_source_visibility_impl(std::uint64_t sequence,const ProcessFrameBudgetProfile& budget,
+    OwnedProcessFrameBudget& process,NativeSourceViewState& view,std::string& error,bool source_gpu_map_lights,bool map_only,bool map_already_prepared){
     error.clear();if(!budget.ready()||!impl_||impl_->native_retired||!impl_->visibility.known||!impl_->visibility.resources_prepared||
         !view.known||!view.projection.known||view.process_id!=process.snapshot().process_id||!process.snapshot().initialized||process.snapshot().step_open||
         process.snapshot().loop_open||impl_->frame_prefix.active||impl_->post_actor.active||sequence<impl_->sequence()||sequence<=view.sequence){error="Visibility phase requires current closed world/process before actor quanta sequence="+std::to_string(sequence)+
@@ -61,13 +65,27 @@ bool NativeColdSceneContext::advance_source_visibility(std::uint64_t sequence,co
             try{return native_portal_detail::read(region.bytes,region.byte_known,region.base,slot+off,n);}
             catch(const std::exception& e){throw std::runtime_error(std::string(e.what())+" actor="+std::to_string(slot)+" offset="+std::to_string(off));}};
         const auto camera=pools.snapshot().shared_words[6][1];state.camera_present=camera!=0;
-        if(camera){
+        const auto* menuWorld=impl_->pending_menu_world();
+        if(map_only||map_already_prepared){
+            if(map_only==map_already_prepared||!impl_->mode2_main_process||!menuWorld||!impl_->cpu_frame.begun||impl_->cpu_frame.published||
+               !menuWorld->world_prefix.returned||!camera||menuWorld->world_prefix.camera_slot!=camera||menuWorld->world_prefix.ordinal!=impl_->cpu_frame.ordinal||
+               menuWorld->world_prefix.process!=view.process_id||(map_only&&(menuWorld->world_prefix.sequence!=view.sequence||menuWorld->world_prefix.map_returned))||
+               (map_already_prepared&&(!menuWorld->world_prefix.map_returned||menuWorld->world_prefix.map_sequence!=view.sequence||state.sequence!=view.sequence))){error="Title visibility split lost actual current13C90/1A114/map call";return false;}
+        }
+        if(camera&&!map_already_prepared){
             const NativeActorUpdateMember* member=nullptr;bool cameraSpecial=false;
             for(const auto& m:order.normal)if(m.slot==camera){if(member){error="Ambiguous normal camera membership";return false;}member=&m;}
             for(const auto& m:order.special)if(m.slot==camera){if(member){error="Ambiguous special camera membership";return false;}member=&m;cameraSpecial=true;}
             if(!member){error="Visibility camera is not a live current actor";return false;}
             const auto& region=cameraSpecial?pools.snapshot().special:pools.snapshot().normal;ActorInstancePose pose;
             for(unsigned i=0;i<3;++i){pose.position[i]=native_cell_detail::s32(read(region,camera,0x34+4*i));pose.angles_q12[i]=native_cell_detail::s32(read(region,camera,0x24+4*i));}
+            NativeFrustumPlan frustum;
+            if(map_only){
+                // Actual13C90/1A114 already returned using retained240D4 eye.
+                // Do not call combined240D4+13C90 or recompute a future eye.
+                frustum.points=processView.points;frustum.point_known=processView.points_known;frustum.bounds=menuWorld->world_prefix.bounds;
+                frustum.portal_directions=menuWorld->world_prefix.directions;frustum.fallback=menuWorld->world_prefix.fallback;
+            }else{
             SourceCameraView cameraView;if(!prepare_source_camera_view(tables,pose,cameraView,error))return false;
             const auto put=[](auto& bytes,unsigned at,std::uint32_t value,unsigned n){for(unsigned b=0;b<n;++b)bytes[at+b]=std::uint8_t(value>>(8*b));};
             for(unsigned i=0;i<9;++i)put(processView.view,2*i,std::uint16_t(cameraView.rotation_q12[i]),2);
@@ -78,7 +96,8 @@ bool NativeColdSceneContext::advance_source_visibility(std::uint64_t sequence,co
             if(!native_sdk_rotation_5df44(tables,{native_cell_detail::s16(0u-native_cell_detail::sar(std::uint32_t(pose.angles_q12[0]),12)),native_cell_detail::s16(0u-native_cell_detail::sar(std::uint32_t(pose.angles_q12[1]),12)),-2048},rotation,error))return false;
             for(unsigned i=0;i<9;++i)put(fi.inverse,2*i,std::uint16_t(rotation[i]),2);
             for(unsigned i=0;i<3;++i)put(fi.inverse,20+4*i,processView.eye[i],4);
-            NativeFrustumPlan frustum;if(!plan_native_source_frustum(fi,frustum,error))return false;
+            if(!plan_native_source_frustum(fi,frustum,error))return false;
+            }
             NativeCellInput input;input.view=processView.view;input.view_known=processView.view_known;input.basis=processView.basis;input.basis_known=processView.basis_known;input.rotated=processView.rotated;input.rotated_known=processView.rotated_known;
             input.cells={loaded.map.aux_coordinate,loaded.map.aux_bytes,loaded.map.aux_known};input.records=state.records;input.vectors=state.vectors;input.stamp_known=input.fallback_known=true;input.stamp=state.stamp;input.fallback=frustum.fallback;input.max_links=100000;
             NativeCellPlan result;state.portal=!frustum.fallback&&trop.snapshot().descriptor_count;
@@ -104,6 +123,20 @@ bool NativeColdSceneContext::advance_source_visibility(std::uint64_t sequence,co
                 state.records,state.candidates,processView.word_78a08,impl_->distance12c_profile,tables,lightPublication,error))return false;
             NativeSourceVisibilityAccess::scene(scene)=std::move(lightPublication.scene);
             lightState.count=lightPublication.frame.count;lightState.sequence=sequence;++lightState.frames;lightState.total_lit+=lightPublication.frame.lit;
+        }
+        const auto publishLights=[&](){
+            if(!source_gpu_map_lights)return;
+            NativeSourceVisibilityAccess::pool(impl_->pool)=std::move(lightPublication.pool);
+            impl_->frame_prefix.actor_lights=lightPublication.lights;impl_->map_light=lightState;
+            if(lightState.frames==1||lightPublication.frame.lit||lightState.frames%120==0)
+                std::printf("SOURCE_MAP_LIGHT_FRAME owner=%u frame=%llu sequence=%llu candidates=%u lit=%u undo_count=%u total_lit=%llu source=1DFFC/1E368/1E004/1E0B4 old_colours_restored=1 source_lights_cleared=1\n",impl_->scene_reference_owner,
+                    static_cast<unsigned long long>(lightState.frames),static_cast<unsigned long long>(sequence),impl_->visibility.candidates,
+                    lightPublication.frame.lit,lightState.count,static_cast<unsigned long long>(lightState.total_lit));
+        };
+        if(map_only){
+            state.sequence=processView.sequence=sequence;
+            impl_->visibility=std::move(state);impl_->scene=std::move(scene);impl_->trop=std::move(trop);view=std::move(processView);publishLights();
+            error.clear();return true;
         }
         auto& raw=NativeActorFramePrefixAccess::pools(pools);const auto width=native_portal_detail::read(loaded.bytes,loaded.known_bytes,loaded.base,loaded.base+loaded.map.header+16,4);
         const auto& arena=impl_->actor_arena.snapshot();
@@ -144,14 +177,7 @@ bool NativeColdSceneContext::advance_source_visibility(std::uint64_t sequence,co
         processView.word_78a08=native_render_tail_word(processView.word_78a08,processView.word_77610,std::uint16_t(random));
         raw.last_sequence=sequence;state.sequence=processView.sequence=sequence;++state.renders;++processView.renders;
         impl_->visibility=std::move(state);impl_->scene=std::move(scene);impl_->trop=std::move(trop);impl_->actor_pools=std::move(pools);impl_->actor_vm=std::move(states);view=std::move(processView);process=std::move(processOwner);
-        if(source_gpu_map_lights){
-            NativeSourceVisibilityAccess::pool(impl_->pool)=std::move(lightPublication.pool);
-            impl_->frame_prefix.actor_lights=lightPublication.lights;impl_->map_light=lightState;
-            if(lightState.frames==1||lightPublication.frame.lit||lightState.frames%120==0)
-                std::printf("SOURCE_MAP_LIGHT_FRAME owner=%u frame=%llu sequence=%llu candidates=%u lit=%u undo_count=%u total_lit=%llu source=1DFFC/1E368/1E004/1E0B4 old_colours_restored=1 source_lights_cleared=1\n",impl_->scene_reference_owner,
-                    static_cast<unsigned long long>(lightState.frames),static_cast<unsigned long long>(sequence),impl_->visibility.candidates,
-                    lightPublication.frame.lit,lightState.count,static_cast<unsigned long long>(lightState.total_lit));
-        }
+        publishLights();
         error.clear();return true;
     }catch(const std::exception& e){error=e.what();return false;}
 }

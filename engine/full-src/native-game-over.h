@@ -15,7 +15,8 @@
 // then GP+580 == 0 -> 775F8 := 3, 77600 := 3 (mode 3 enter = the level reloads from the restored image), GP+580 == 1 ->
 // 775F8 := 2, 77600 := 2 (title) with 2A2C8(1).
 // NATIVE POLICY (presentation): the PC draws GAMEOVER.IMG itself and the 2A2C8 fades are a fixed 16-frame black ramp; the
-// T0I0M999 scene of 17754 is not loaded (its only reader in mode 8 is the 78AE0 word, which mode 8 never uses).
+// This legacy adapter skips T0I0M999. The source entry MUST load that WAD;
+// absence of a mode8 map reader does not make loader/resource effects optional.
 #include "levelsetup_prefix.h"
 #include "native-save-menu.h"
 #include <algorithm>
